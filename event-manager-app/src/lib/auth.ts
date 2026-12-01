@@ -1,0 +1,53 @@
+/**
+ * Simple auth utilities without Context
+ * Works better with Expo Router's file-based routing
+ */
+import { storage } from '@/lib/storage';
+import { User } from '@/types';
+
+export const AUTH_BYPASS_FOR_PREVIEW = __DEV__;
+
+// Mock users for development
+export const mockUsers: User[] = [
+  { id: 'user-001', email: 'partner@event.local', name: 'Alex Partner', phone: undefined, role: 'partner', referralCount: 0, tier: 'bronze', createdAt: new Date() },
+  { id: 'user-002', email: 'soundmaster@event.local', name: 'SoundMaster', phone: undefined, role: 'partner', referralCount: 12, tier: 'silver', createdAt: new Date() },
+  { id: 'user-003', email: 'admin@event.local', name: 'Admin User', phone: undefined, role: 'admin', referralCount: 45, tier: 'gold', createdAt: new Date() },
+];
+
+let currentUser: User | null = null;
+
+export const getAuth = {
+  getCurrentUser: (): User | null => {
+    return AUTH_BYPASS_FOR_PREVIEW ? mockUsers[0] : currentUser;
+  },
+  
+  setUser: (user: User | null) => {
+    currentUser = user;
+  },
+  
+  login: async (email: string, password: string): Promise<boolean> => {
+    const found = mockUsers.find(u => u.email === email && password.length > 0);
+    if (found) {
+      currentUser = found;
+      await storage.setItem('auth:user', JSON.stringify({ user: found, createdAt: found.createdAt.toISOString() }));
+      return true;
+    }
+    return false;
+  },
+  
+  logout: async () => {
+    currentUser = null;
+    await storage.removeItem('auth:user');
+  },
+  
+  init: async () => {
+    const stored = await storage.getItem('auth:user');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      currentUser = {
+        ...parsed.user,
+        createdAt: new Date(parsed.user.createdAt),
+      };
+    }
+  }
+};

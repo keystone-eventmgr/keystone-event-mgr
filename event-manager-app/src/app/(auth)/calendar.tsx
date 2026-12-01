@@ -1,0 +1,2745 @@
+/**
+ * Calendar Screen - Apple Human Interface Design Inspired
+ * Interactive Month Grid + 24-Hour Schedule Timeline
+ * + Daily Service Requests & Work Orders Dispatch
+ */
+import { Text, View, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState, useMemo } from 'react';
+import { calendarApi } from '@/lib/calendar';
+import { requestsApi } from '@/lib/requests';
+import type { AvailabilitySlot, Booking, ServiceRequest, User } from '@/types';
+import { useReferralSystem } from '@/lib/referral-hook';
+import { getAuth } from '@/lib/auth';
+import { EVENT_SERVICE_CATEGORIES, servicesCatalog } from '@/lib/services';
+import { conflictsApi, type ConflictRecord, type ConflictResolutionChoice } from '@/lib/conflicts';
+import { ConflictResolverDrawer } from '@/components/ConflictResolverDrawer';
+import { AgendaView } from '@/components/AgendaView';
+import { DayPopover } from '@/components/DayPopover';
+import { BookingDetailDrawer } from '@/components/BookingDetailDrawer';
+import { MessageThreadPane } from '@/components/MessageThreadPane';
+import { PartnerWeekView } from '@/components/PartnerWeekView';
+import { CalendarMapGuide } from '@/components/CalendarMapGuide';
+import { useResponsive } from '@/lib/useResponsive';
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const POPULAR_WORK_ORDERS = [
+  'Event Planning',
+  'Venue Management',
+  'Catering Services',
+  'Audiovisual (AV) Services',
+  'Photography & Videography',
+  'Security Services',
+  'Event Marketing & Promotion',
+  'Teardown & Demobilization',
+];
+
+const VENDOR_PROVIDERS = [
+  'Broadcast to All Network Providers',
+  'Apex Strategy & Event Planning',
+  'GrandSpace Venue & Staging',
+  'Grand Gourmet Catering & Bar',
+  'SoundMaster Audio Equipment',
+  'StreamCast 4K Live Broadcast',
+  'Headline Entertainment & Talent',
+  'PhotoSnap Studios & Media',
+  'FastPass Registration & Ops',
+  'Elite Event Security & Logistics',
+  'BrandReach Marketing & Sponsors',
+  'CleanWrap Teardown & Evaluation',
+];
+
+const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
+  const date1 = d1 instanceof Date ? d1 : new Date(d1);
+  const date2 = d2 instanceof Date ? d2 : new Date(d2);
+  return (
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate()
+  );
+};
+
+export default function CalendarScreen() {
+  const { isMobile, isTablet } = useResponsive();
+  const [user] = useState<User | null>(() => getAuth.getCurrentUser());
+  const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
+
+  // Month & Date Navigation State
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => new Date(2026, 10, 1)); // Nov 2026
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date(2026, 10, 18)); // Nov 18, 2026
+
+  const params = useLocalSearchParams<{ mode?: string }>();
+
+  // Primary View Mode: 'calendar' (schedule & views) | 'map' (interactive venue navigator)
+  const [userSelectedTab, setUserSelectedTab] = useState<'calendar' | 'map' | null>(null);
+  const primaryTab: 'calendar' | 'map' = userSelectedTab ?? (params?.mode === 'map' ? 'map' : 'calendar');
+  const setPrimaryTab = (tab: 'calendar' | 'map') => setUserSelectedTab(tab);
+
+  // View Mode: 'week' (Screen P2) | 'month' (calendar grid) | 'agenda' (X8 chronological scan)
+  const [viewMode, setViewMode] = useState<'week' | 'month' | 'agenda'>('week');
+
+  // View Filter: 'all' (24 hours) or 'business' (8 AM to 8 PM)
+  const [timelineFilter, setTimelineFilter] = useState<'all' | 'business'>('all');
+
+  // Active Tab for Selected Date Focus: 'timeline' | 'requests' | 'work_orders'
+  const [dayFocusTab, setDayFocusTab] = useState<'timeline' | 'requests' | 'work_orders'>('timeline');
+
+  // Data State
+  const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [requests, setRequests] = useState<ServiceRequest[]>([]);
+  const [conflicts, setConflicts] = useState<ConflictRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Wireframe X1 Conflict Drawer State
+  const [selectedConflict, setSelectedConflict] = useState<ConflictRecord | null>(null);
+  const [conflictDrawerVisible, setConflictDrawerVisible] = useState(false);
+
+  // Wireframe X9 Day Popover State
+  const [popoverVisible, setPopoverVisible] = useState(false);
+  const [popoverDate, setPopoverDate] = useState<Date | null>(null);
+
+  // Wireframe X2 Booking Detail Drawer & X12 Message Thread States
+  const [drawerBooking, setDrawerBooking] = useState<Booking | null>(null);
+  const [threadVisible, setThreadVisible] = useState(false);
+  const [threadContextCode, setThreadContextCode] = useState('BK-2041');
+  const [threadPartyA, setThreadPartyA] = useState('Your Team');
+  const [threadPartyB, setThreadPartyB] = useState('Vendor Partner');
+
+  // Booking Modal States
+  const [activeModal, setActiveModal] = useState<'book' | 'details' | 'work_order' | null>(null);
+  const [targetHour, setTargetHour] = useState<string | null>(null);
+  const [clientName, setClientName] = useState('');
+  const [serviceAmount, setServiceAmount] = useState('200');
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+
+  // Work Order Creation States
+  const [woServiceName, setWoServiceName] = useState('Event Planning');
+  const [woCategory, setWoCategory] = useState('Planning & Strategy');
+  const [woTargetProvider, setWoTargetProvider] = useState(VENDOR_PROVIDERS[0]);
+  const [woStartTime, setWoStartTime] = useState('14:00');
+  const [woEndTime, setWoEndTime] = useState('17:00');
+  const [woBudget, setWoBudget] = useState('500');
+  const [woNotes, setWoNotes] = useState('Scheduling, vendor coordination, timeline management, and milestone tracking.');
+
+  // Load Availability, Bookings, Requests and Conflicts
+  const refreshData = useCallback(async (userId: string) => {
+    try {
+      const [availData, bookingsData, requestsData, conflictData] = await Promise.all([
+        calendarApi.getAvailability(userId),
+        calendarApi.getBookings(userId),
+        requestsApi.getAllRequests(userId),
+        conflictsApi.getConflicts(),
+      ]);
+      setSlots(availData);
+      setBookings(bookingsData);
+      setRequests(requestsData);
+      setConflicts(conflictData);
+    } catch (e) {
+      console.error('Failed to load calendar data', e);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+
+    let isMounted = true;
+    Promise.all([
+      calendarApi.getAvailability(user.id),
+      calendarApi.getBookings(user.id),
+      requestsApi.getAllRequests(user.id),
+      conflictsApi.getConflicts(),
+    ])
+      .then(([availData, bookingsData, requestsData, conflictData]) => {
+        if (isMounted) {
+          setSlots(availData);
+          setBookings(bookingsData);
+          setRequests(requestsData);
+          setConflicts(conflictData);
+          setLoading(false);
+        }
+      })
+      .catch(e => {
+        console.error('Failed to initialize calendar data', e);
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
+
+  // Calendar Month Days Calculation
+  const calendarDays = useMemo(() => {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const days: {
+      date: Date;
+      isCurrentMonth: boolean;
+      dayNumber: number;
+      hasAvailability: boolean;
+      hasBookings: boolean;
+      hasPendingRequests: boolean;
+    }[] = [];
+
+    // Leading days from previous month
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      const day = daysInPrevMonth - i;
+      const date = new Date(year, month - 1, day);
+      days.push({
+        date,
+        isCurrentMonth: false,
+        dayNumber: day,
+        hasAvailability: slots.some(s => isSameDay(s.date, date)),
+        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
+        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+      });
+    }
+
+    // Current month days
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+      days.push({
+        date,
+        isCurrentMonth: true,
+        dayNumber: day,
+        hasAvailability: slots.some(s => isSameDay(s.date, date)),
+        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
+        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+      });
+    }
+
+    // Trailing days to fill grid
+    const remainingCells = (7 - (days.length % 7)) % 7;
+    for (let day = 1; day <= remainingCells; day++) {
+      const date = new Date(year, month + 1, day);
+      days.push({
+        date,
+        isCurrentMonth: false,
+        dayNumber: day,
+        hasAvailability: slots.some(s => isSameDay(s.date, date)),
+        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
+        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+      });
+    }
+
+    return days;
+  }, [currentMonth, slots, bookings, requests]);
+
+  // Selected Day's Requests and Work Orders
+  const selectedDayIncomingRequests = useMemo(() => {
+    return requests.filter(r => isSameDay(r.date, selectedDate) && r.type !== 'work_order');
+  }, [requests, selectedDate]);
+
+  const selectedDayWorkOrders = useMemo(() => {
+    return requests.filter(r => isSameDay(r.date, selectedDate) && r.type === 'work_order');
+  }, [requests, selectedDate]);
+
+  // Selected Day's Bookings and Slots
+  const selectedDayBookings = useMemo(() => {
+    return bookings.filter(b => isSameDay(b.date, selectedDate) && b.status !== 'cancelled');
+  }, [bookings, selectedDate]);
+
+  const selectedDaySlots = useMemo(() => {
+    return slots.filter(s => isSameDay(s.date, selectedDate));
+  }, [slots, selectedDate]);
+
+  // 24 Hours Array
+  const hoursList = useMemo(() => {
+    const list = Array.from({ length: 24 }, (_, i) => {
+      const hourStr = i.toString().padStart(2, '0');
+      const nextHourStr = (i + 1).toString().padStart(2, '0');
+      const label12h = i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`;
+      return {
+        hourNumber: i,
+        startTime: `${hourStr}:00`,
+        endTime: `${nextHourStr}:00`,
+        label12h,
+      };
+    });
+
+    if (timelineFilter === 'business') {
+      return list.filter(h => h.hourNumber >= 8 && h.hourNumber <= 20);
+    }
+    return list;
+  }, [timelineFilter]);
+
+  // Month navigation handlers
+  const handlePrevMonth = () => {
+    setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+
+  const handleJumpToday = () => {
+    const today = new Date(2026, 10, 18);
+    setCurrentMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelectedDate(today);
+  };
+
+  // Timeline interaction handlers
+  const handleOpenBookingModal = (hour: string) => {
+    setTargetHour(hour);
+    setClientName('');
+    setServiceAmount('200');
+    setActiveModal('book');
+  };
+
+  const handleConfirmBooking = async () => {
+    if (!targetHour || !user) return;
+    const amountNum = parseFloat(serviceAmount) || 200;
+    const startHourNum = parseInt(targetHour.split(':')[0], 10);
+    const endHourStr = `${(startHourNum + 1).toString().padStart(2, '0')}:00`;
+
+    try {
+      await calendarApi.createBooking({
+        providerId: user.id,
+        partnerId: clientName.trim() || 'Direct Client',
+        date: selectedDate,
+        startTime: targetHour,
+        endTime: endHourStr,
+        totalAmount: amountNum,
+      });
+
+      const commission = calculateCommission(amountNum);
+      Alert.alert(
+        'Booking Confirmed',
+        `Successfully booked for ${targetHour} - ${endHourStr}.\nEarned +$${commission.toFixed(2)} referral bonus!`
+      );
+      setActiveModal(null);
+      await refreshData(user.id);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Could not create booking';
+      Alert.alert('Booking Notice', message);
+    }
+  };
+
+  const handleCancelBooking = async (bookingId: string) => {
+    if (!user) return;
+    try {
+      await calendarApi.cancelBooking(bookingId);
+      Alert.alert('Booking Cancelled', 'The slot is now available.');
+      setActiveModal(null);
+      await refreshData(user.id);
+    } catch {
+      Alert.alert('Error', 'Failed to cancel booking.');
+    }
+  };
+
+  const handleToggleAvailability = async (hour: string) => {
+    if (!user) return;
+    const hourNum = parseInt(hour.split(':')[0], 10);
+    const endHourStr = `${(hourNum + 1).toString().padStart(2, '0')}:00`;
+
+    const existingSlot = selectedDaySlots.find(s => {
+      const sH = parseInt(s.startTime.split(':')[0], 10);
+      const eH = parseInt(s.endTime.split(':')[0], 10);
+      return hourNum >= sH && hourNum < eH;
+    });
+
+    if (existingSlot) {
+      await calendarApi.removeAvailabilitySlot(user.id, existingSlot);
+    } else {
+      await calendarApi.addAvailabilitySlot(user.id, {
+        date: selectedDate,
+        startTime: hour,
+        endTime: endHourStr,
+      });
+    }
+    await refreshData(user.id);
+  };
+
+  // SERVICE REQUEST WORKFLOW HANDLERS
+  const handleAcceptRequest = async (request: ServiceRequest) => {
+    if (!user) return;
+    try {
+      // 1. Create calendar booking for this accepted service request
+      let createdBookingId: string | undefined;
+      if (request.startTime && request.endTime) {
+        const booking = await calendarApi.createBooking({
+          providerId: user.id,
+          partnerId: request.requesterId,
+          date: request.date,
+          startTime: request.startTime,
+          endTime: request.endTime,
+          totalAmount: request.estimatedAmount,
+        });
+        createdBookingId = booking.id;
+      }
+
+      // 2. Mark request as accepted in requestsApi
+      await requestsApi.respondToRequest(request.id, 'accept', createdBookingId);
+
+      const bonus = calculateCommission(request.estimatedAmount);
+      Alert.alert(
+        'Request Accepted',
+        `Scheduled "${request.serviceName}" for ${request.startTime} - ${request.endTime}.\nEarned +$${bonus.toFixed(2)} referral reward credit!`
+      );
+      await refreshData(user.id);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Could not accept request';
+      Alert.alert('Scheduling Notice', message);
+    }
+  };
+
+  const handleRejectRequest = async (request: ServiceRequest) => {
+    if (!user) return;
+    try {
+      await requestsApi.respondToRequest(request.id, 'reject');
+      Alert.alert('Request Declined', `Declined request from ${request.requesterId}`);
+      await refreshData(user.id);
+    } catch {
+      Alert.alert('Error', 'Failed to decline request');
+    }
+  };
+
+  // WORK ORDER DISPATCH HANDLER
+  const handleDispatchWorkOrder = async () => {
+    if (!user) return;
+    if (!woServiceName.trim()) {
+      Alert.alert('Missing Field', 'Please provide a service title for your work order.');
+      return;
+    }
+
+    try {
+      const budgetNum = parseFloat(woBudget) || 300;
+      await requestsApi.createWorkOrder({
+        providerId: woTargetProvider,
+        requesterId: user.name || 'Alex Partner',
+        serviceName: woServiceName.trim(),
+        category: woCategory,
+        date: selectedDate,
+        startTime: woStartTime,
+        endTime: woEndTime,
+        estimatedAmount: budgetNum,
+        message: woNotes.trim() || `Dispatched service work order for ${selectedDate.toDateString()}`,
+      });
+
+      Alert.alert(
+        'Work Order Dispatched',
+        `Successfully placed work order for "${woServiceName}" on ${selectedDate.toLocaleDateString()}.`
+      );
+      setActiveModal(null);
+      setDayFocusTab('work_orders');
+      await refreshData(user.id);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Could not dispatch work order';
+      Alert.alert('Error', message);
+    }
+  };
+
+  // Helpers
+  const formatMonthTitle = (date: Date) => {
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  };
+
+  const formatSelectedDateFull = (date: Date) => {
+    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  // Top Conflict Banner for Wireframe R1/X1
+  const topConflict = useMemo(() => {
+    return conflicts.find(c => !c.resolved) || null;
+  }, [conflicts]);
+
+  const handleResolveConflict = async (
+    conflictId: string,
+    choice: ConflictResolutionChoice
+  ) => {
+    try {
+      await conflictsApi.resolveConflict(conflictId, choice);
+      Alert.alert(
+        'Conflict Resolved',
+        choice === 'move_internal'
+          ? 'Internal rehearsal moved to 13:00–14:00.'
+          : choice === 'ask_proposal'
+          ? 'Delivery proposal request sent to provider.'
+          : 'Flagged (!) on calendar as acknowledged overlap.'
+      );
+      if (user) await refreshData(user.id);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Failed to resolve conflict';
+      Alert.alert('Resolution Error', msg);
+    }
+  };
+
+  const popoverBookings = useMemo(() => {
+    if (!popoverDate) return [];
+    return bookings.filter(b => isSameDay(b.date, popoverDate) && b.status !== 'cancelled');
+  }, [bookings, popoverDate]);
+
+  const popoverRequests = useMemo(() => {
+    if (!popoverDate) return [];
+    return requests.filter(r => isSameDay(r.date, popoverDate) && r.status !== 'rejected');
+  }, [requests, popoverDate]);
+
+  const popoverConflict = useMemo(() => {
+    if (!popoverDate) return undefined;
+    return conflicts.find(c => isSameDay(c.date, popoverDate) && !c.resolved);
+  }, [conflicts, popoverDate]);
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.loadingText}>Loading calendar schedule...</Text>
+      </View>
+    );
+  }
+
+  const commissionPreview = calculateCommission(parseFloat(serviceAmount) || 200);
+
+  return (
+    <View style={styles.outerContainer}>
+      <Stack.Screen options={{ title: 'My Calendar & Locations' }} />
+
+      {/* FROZEN / PINNED ACCESSIBLE NAVIGATION HEADER */}
+      <View style={styles.frozenHeaderBar}>
+        <View style={styles.frozenHeaderInner}>
+          {/* PRIMARY MENU: [ 📅 | 🗺️ ] ON MOBILE/TABLET, ICON + TEXT ON DESKTOP */}
+          <View style={styles.primaryMenuContainer}>
+            <TouchableOpacity
+              style={[
+                styles.primaryMenuBtn,
+                (isMobile || isTablet) && styles.primaryMenuBtnIconOnly,
+                primaryTab === 'calendar' && styles.primaryMenuBtnActive,
+              ]}
+              onPress={() => setPrimaryTab('calendar')}
+              accessibilityLabel="Calendar view"
+              accessibilityRole="tab"
+            >
+              <Text style={isMobile || isTablet ? styles.primaryMenuIconOnly : styles.primaryMenuIcon}>
+                📅
+              </Text>
+              {!isMobile && !isTablet && (
+                <Text
+                  style={[
+                    styles.primaryMenuText,
+                    primaryTab === 'calendar' && styles.primaryMenuTextActive,
+                  ]}
+                >
+                  Calendar
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.primaryMenuBtn,
+                (isMobile || isTablet) && styles.primaryMenuBtnIconOnly,
+                primaryTab === 'map' && styles.primaryMenuBtnActive,
+              ]}
+              onPress={() => setPrimaryTab('map')}
+              accessibilityLabel="Map view"
+              accessibilityRole="tab"
+            >
+              <Text style={isMobile || isTablet ? styles.primaryMenuIconOnly : styles.primaryMenuIcon}>
+                🗺️
+              </Text>
+              {!isMobile && !isTablet && (
+                <Text
+                  style={[
+                    styles.primaryMenuText,
+                    primaryTab === 'map' && styles.primaryMenuTextActive,
+                  ]}
+                >
+                  Map
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* SECONDARY VIEW SELECTOR (CLEAN [ Week | Month | List ]) */}
+          {primaryTab === 'calendar' ? (
+            <View style={styles.viewModeSwitcher}>
+              <TouchableOpacity
+                style={[styles.viewModePill, viewMode === 'week' && styles.viewModePillActive]}
+                onPress={() => setViewMode('week')}
+                accessibilityLabel="Week view"
+              >
+                <Text style={[styles.viewModePillText, viewMode === 'week' && styles.viewModePillTextActive]}>
+                  Week
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.viewModePill, viewMode === 'month' && styles.viewModePillActive]}
+                onPress={() => setViewMode('month')}
+                accessibilityLabel="Month grid view"
+              >
+                <Text style={[styles.viewModePillText, viewMode === 'month' && styles.viewModePillTextActive]}>
+                  Month
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.viewModePill, viewMode === 'agenda' && styles.viewModePillActive]}
+                onPress={() => setViewMode('agenda')}
+                accessibilityLabel="List agenda view"
+              >
+                <Text style={[styles.viewModePillText, viewMode === 'agenda' && styles.viewModePillTextActive]}>
+                  List
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.mapActivePill}>
+              <Text style={styles.mapActivePillText}>📍 Live Venue Navigation Active</Text>
+            </View>
+          )}
+        </View>
+      </View>
+
+      <ScrollView style={styles.container} contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}>
+        {/* WIREFRAME R1 / X1 TOP CONFLICT ALERT BANNER */}
+        {topConflict && !topConflict.resolved && (
+          <View style={styles.topConflictAlert}>
+            <View style={styles.topConflictLeft}>
+              <View style={styles.topConflictBadge}>
+                <Text style={styles.topConflictBadgeText}>(!)</Text>
+              </View>
+              <Text style={styles.topConflictText}>
+                {topConflict.dateString === '2026-12-15'
+                  ? 'Dec 15 — Catering delivery overlaps Keynote rehearsal 12:00–13:00.'
+                  : `${topConflict.itemA.title} overlaps ${topConflict.itemB.title}`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.topConflictResolveBtn}
+              onPress={() => {
+                setSelectedConflict(topConflict);
+                setConflictDrawerVisible(true);
+              }}
+            >
+              <Text style={styles.topConflictResolveText}>Resolve</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {primaryTab === 'map' ? (
+          <CalendarMapGuide
+            onSelectEventDetails={() => {
+              router.push('/(auth)/event-detail' as any);
+            }}
+          />
+        ) : viewMode === 'week' ? (
+          <PartnerWeekView
+            onViewChange={(v) => {
+              if (v === 'month') setViewMode('month');
+              else if (v === 'week') setViewMode('week');
+              else if (v === 'day') setViewMode('agenda');
+            }}
+            onOpenEventDetails={() => {
+              router.push('/(auth)/event-detail' as any);
+            }}
+          />
+        ) : viewMode === 'agenda' ? (
+        <AgendaView
+          bookings={bookings}
+          requests={requests}
+          conflicts={conflicts}
+          onOpenConflict={c => {
+            setSelectedConflict(c);
+            setConflictDrawerVisible(true);
+          }}
+          onOpenBooking={b => {
+            setSelectedBooking(b);
+            setDrawerBooking(b);
+          }}
+          onOpenRequest={r => {
+            setSelectedDate(new Date(r.date));
+            setDayFocusTab(r.type === 'work_order' ? 'work_orders' : 'requests');
+            setViewMode('month');
+          }}
+          onSwitchViewMode={mode => setViewMode(mode)}
+        />
+      ) : (
+        <View style={[styles.calendarLayoutWrapper, isTablet && styles.calendarTabletDualPane]}>
+          <View style={[styles.calendarLeftPane, isTablet && styles.calendarLeftPaneTablet]}>
+            {/* APPLE-INSPIRED MONTH CARD (OPTION A - DEEP SLATE & WARM GOLD) */}
+            <View style={styles.monthCard}>
+        {/* Navigation Bar */}
+        <View style={styles.monthHeader}>
+          <Text style={styles.monthTitle}>{formatMonthTitle(currentMonth)}</Text>
+          <View style={styles.monthControls}>
+            <TouchableOpacity style={styles.todayButton} onPress={handleJumpToday}>
+              <Text style={styles.todayButtonText}>Today</Text>
+            </TouchableOpacity>
+            <Text style={styles.yearTitle}>{currentMonth.getFullYear()}</Text>
+            <TouchableOpacity style={styles.navArrow} onPress={handlePrevMonth} accessibilityLabel="Previous month">
+              <Text style={styles.navArrowText}>‹</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.navArrow} onPress={handleNextMonth} accessibilityLabel="Next month">
+              <Text style={styles.navArrowText}>›</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Weekday Row */}
+        <View style={styles.weekdaysRow}>
+          {WEEKDAYS.map(day => (
+            <Text key={day} style={styles.weekdayLabel}>{day}</Text>
+          ))}
+        </View>
+
+        {/* Month Day Grid */}
+        <View style={styles.daysGrid}>
+          {calendarDays.map((item, index) => {
+            if (!item.isCurrentMonth) {
+              return <View key={index} style={styles.dayCell} />;
+            }
+
+            const isSelected = isSameDay(item.date, selectedDate);
+            const isToday = isSameDay(item.date, new Date(2026, 10, 18));
+
+            return (
+              <TouchableOpacity
+                key={index}
+                style={[styles.dayCell]}
+                onPress={() => {
+                  if (isSelected) {
+                    setPopoverDate(item.date);
+                    setPopoverVisible(true);
+                  } else {
+                    setSelectedDate(item.date);
+                  }
+                }}
+                onLongPress={() => {
+                  setPopoverDate(item.date);
+                  setPopoverVisible(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <View style={[
+                  styles.dayNumberWrapper,
+                  isSelected && styles.dayNumberSelected,
+                  (!isSelected && isToday) && styles.dayNumberToday,
+                ]}>
+                  <Text style={[
+                    styles.dayText,
+                    isSelected && styles.dayTextSelected,
+                    (!isSelected && isToday) && styles.dayTextToday,
+                  ]}>
+                    {item.dayNumber}
+                  </Text>
+                </View>
+
+                {isToday && <Text style={styles.todayLabel}>today</Text>}
+
+                {/* Dot Indicators */}
+                <View style={styles.dotsContainer}>
+                  {item.hasBookings && <View style={[styles.dot, styles.dotBooking]} />}
+                  {item.hasAvailability && <View style={[styles.dot, styles.dotAvailability]} />}
+                  {item.hasPendingRequests && <View style={[styles.dot, styles.dotPendingRequest]} />}
+                </View>
+
+                {(item.hasBookings || item.hasPendingRequests) && (
+                  <TouchableOpacity
+                    style={styles.popoverAffordanceBtn}
+                    onPress={() => {
+                      setPopoverDate(item.date);
+                      setPopoverVisible(true);
+                    }}
+                  >
+                    <Text style={styles.popoverAffordanceText}>+more</Text>
+                  </TouchableOpacity>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Apple-Inspired Status Dots Legend */}
+        <View style={styles.legendContainer}>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.dotBooking]} />
+            <Text style={styles.legendText}>Booked</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.dotAvailability]} />
+            <Text style={styles.legendText}>Available</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.dotPendingRequest]} />
+            <Text style={styles.legendText}>Pending Request</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* SELECTED DATE OVERVIEW & WORK ORDER DISPATCH BAR */}
+      <View style={styles.dateBanner}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.dateBannerTitle}>{formatSelectedDateFull(selectedDate)}</Text>
+          <Text style={styles.dateBannerSubtitle}>
+            {selectedDayBookings.length} booking{selectedDayBookings.length === 1 ? '' : 's'} • {selectedDayIncomingRequests.filter(r => r.status === 'open').length} pending request{selectedDayIncomingRequests.filter(r => r.status === 'open').length === 1 ? '' : 's'} • {selectedDayWorkOrders.length} work order{selectedDayWorkOrders.length === 1 ? '' : 's'}
+          </Text>
+        </View>
+
+        {/* Action Button: Create Work Order */}
+        <TouchableOpacity
+          style={styles.createWorkOrderBtn}
+          onPress={() => setActiveModal('work_order')}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.createWorkOrderBtnText}>+ New Work Order</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+
+    <View style={[styles.calendarRightPane, isTablet && styles.calendarRightPaneTablet]}>
+      {/* APPLE-INSPIRED SECTION NAVIGATION SEGMENT */}
+      <View style={styles.viewSegmentCard}>
+        <TouchableOpacity
+          style={[styles.segmentBtn, dayFocusTab === 'timeline' && styles.segmentBtnActive]}
+          onPress={() => setDayFocusTab('timeline')}
+        >
+          <Text style={[styles.segmentBtnText, dayFocusTab === 'timeline' && styles.segmentBtnTextActive]}>
+            Schedule Timeline ({selectedDayBookings.length})
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.segmentBtn, dayFocusTab === 'requests' && styles.segmentBtnActive]}
+          onPress={() => setDayFocusTab('requests')}
+        >
+          <Text style={[styles.segmentBtnText, dayFocusTab === 'requests' && styles.segmentBtnTextActive]}>
+            Service Requests ({selectedDayIncomingRequests.length})
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.segmentBtn, dayFocusTab === 'work_orders' && styles.segmentBtnActive]}
+          onPress={() => setDayFocusTab('work_orders')}
+        >
+          <Text style={[styles.segmentBtnText, dayFocusTab === 'work_orders' && styles.segmentBtnTextActive]}>
+            Work Orders ({selectedDayWorkOrders.length})
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* ZERO-STATE OPEN DAY NOTICE */}
+      {selectedDayBookings.length === 0 && selectedDaySlots.length === 0 && selectedDayIncomingRequests.length === 0 && selectedDayWorkOrders.length === 0 && (
+        <View style={styles.emptyDayNoticeCard}>
+          <Text style={styles.emptyDayIcon}>🗓️</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.emptyDayTitle}>Open Calendar Day</Text>
+            <Text style={styles.emptyDaySubtitle}>
+              No confirmed bookings or requests for this date. You can add open availability or dispatch a work order.
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.emptyDayActionBtn}
+            onPress={() => setActiveModal('work_order')}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.emptyDayActionBtnText}>+ Work Order</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* 1. SERVICE REQUESTS SECTION (FOR ACCEPTING OR REJECTING) */}
+      {dayFocusTab === 'requests' && (
+        <View style={styles.sectionContainer}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionHeading}>Incoming Service Requests</Text>
+            <Text style={styles.sectionCountBadge}>
+              {selectedDayIncomingRequests.filter(r => r.status === 'open').length} Available for Acceptance
+            </Text>
+          </View>
+
+          {selectedDayIncomingRequests.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTitle}>No incoming requests for this date</Text>
+              <Text style={styles.emptySubtitle}>
+                Clients and event managers requesting your services will appear here for one-click acceptance.
+              </Text>
+            </View>
+          ) : (
+            selectedDayIncomingRequests.map(req => {
+              const isOpen = req.status === 'open';
+              const reqCommission = calculateCommission(req.estimatedAmount);
+
+              return (
+                <View key={req.id} style={styles.requestCard}>
+                  <View style={styles.requestHeaderRow}>
+                    <View style={styles.requestTypeBadge}>
+                      <Text style={styles.requestTypeBadgeText}>INCOMING REQUEST</Text>
+                    </View>
+                    <View style={[
+                      styles.requestStatusBadge,
+                      req.status === 'accepted' ? styles.statusAccepted : styles.statusOpen
+                    ]}>
+                      <Text style={styles.requestStatusText}>{req.status.toUpperCase()}</Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.requestServiceName}>{req.serviceName}</Text>
+                  <Text style={styles.requestClientInfo}>From: {req.requesterId} • Category: {req.category || 'Event Service'}</Text>
+                  
+                  {req.startTime && req.endTime && (
+                    <Text style={styles.requestTimeText}>
+                      ⏱ Time: {req.startTime} - {req.endTime}
+                    </Text>
+                  )}
+
+                  <Text style={styles.requestMessage}>{req.message}</Text>
+
+                  <View style={styles.requestPricingRow}>
+                    <View>
+                      <Text style={styles.requestAmountLabel}>Estimated Budget</Text>
+                      <Text style={styles.requestAmountValue}>${req.estimatedAmount.toFixed(2)}</Text>
+                    </View>
+                    <View style={styles.requestBonusBox}>
+                      <Text style={styles.requestBonusText}>
+                        ✨ +${reqCommission.toFixed(2)} ({rewardRate * 100}%) Referral Reward
+                      </Text>
+                    </View>
+                  </View>
+
+                  {isOpen && (
+                    <View style={styles.requestActionRow}>
+                      <TouchableOpacity
+                        style={styles.requestAcceptBtn}
+                        onPress={() => handleAcceptRequest(req)}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={styles.requestAcceptBtnText}>✓ Accept & Schedule on Calendar</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.requestDeclineBtn}
+                        onPress={() => handleRejectRequest(req)}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={styles.requestDeclineBtnText}>Decline</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              );
+            })
+          )}
+        </View>
+      )}
+
+      {/* 2. WORK ORDERS SECTION (REQUIRED SERVICES DISPATCHED BY PARTNER) */}
+      {dayFocusTab === 'work_orders' && (
+        <View style={styles.sectionContainer}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionHeading}>Services Required (Work Orders)</Text>
+            <TouchableOpacity
+              style={styles.sectionAddWorkOrderBtn}
+              onPress={() => setActiveModal('work_order')}
+            >
+              <Text style={styles.sectionAddWorkOrderText}>+ Create Work Order</Text>
+            </TouchableOpacity>
+          </View>
+
+          {selectedDayWorkOrders.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyTitle}>No work orders dispatched for this date</Text>
+              <Text style={styles.emptySubtitle}>
+                Need AV gear, catering, security, or lighting? Create a work order to source verified providers.
+              </Text>
+              <TouchableOpacity
+                style={styles.emptyActionBtn}
+                onPress={() => setActiveModal('work_order')}
+              >
+                <Text style={styles.emptyActionBtnText}>Create Work Order Now</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            selectedDayWorkOrders.map(wo => (
+              <View key={wo.id} style={styles.workOrderCard}>
+                <View style={styles.requestHeaderRow}>
+                  <View style={styles.workOrderTypeBadge}>
+                    <Text style={styles.workOrderTypeBadgeText}>WORK ORDER</Text>
+                  </View>
+                  <View style={styles.workOrderStatusBadge}>
+                    <Text style={styles.workOrderStatusText}>{wo.status.toUpperCase()}</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.requestServiceName}>{wo.serviceName}</Text>
+                <Text style={styles.requestClientInfo}>Dispatched to: {wo.providerId} • {wo.category}</Text>
+                
+                {wo.startTime && wo.endTime && (
+                  <Text style={styles.requestTimeText}>
+                    ⏱ Scheduled: {wo.startTime} - {wo.endTime}
+                  </Text>
+                )}
+
+                <Text style={styles.requestMessage}>{wo.message}</Text>
+
+                <View style={styles.requestPricingRow}>
+                  <View>
+                    <Text style={styles.requestAmountLabel}>Target Budget</Text>
+                    <Text style={styles.requestAmountValue}>${wo.estimatedAmount.toFixed(2)}</Text>
+                  </View>
+                  <View style={styles.workOrderVendorBadge}>
+                    <Text style={styles.workOrderVendorText}>✓ Partner Verified Vendor</Text>
+                  </View>
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+      )}
+
+      {/* 3. 24-HOUR TIMELINE VIEW */}
+      {dayFocusTab === 'timeline' && (
+        <View style={styles.timelineCard}>
+          <View style={styles.timelineHeaderRow}>
+            <Text style={styles.timelineHeaderLabel}>TIME</Text>
+            <View style={styles.timelineControlsRow}>
+              <TouchableOpacity
+                style={[styles.smallFilterPill, timelineFilter === 'all' && styles.smallFilterPillActive]}
+                onPress={() => setTimelineFilter('all')}
+              >
+                <Text style={[styles.smallFilterPillText, timelineFilter === 'all' && styles.smallFilterPillTextActive]}>
+                  24h
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.smallFilterPill, timelineFilter === 'business' && styles.smallFilterPillActive]}
+                onPress={() => setTimelineFilter('business')}
+              >
+                <Text style={[styles.smallFilterPillText, timelineFilter === 'business' && styles.smallFilterPillTextActive]}>
+                  8 AM - 8 PM
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {hoursList.map(h => {
+            const hourNum = h.hourNumber;
+
+            // Check if an existing booking overlaps this hour
+            const bookingForHour = selectedDayBookings.find(b => {
+              const startH = parseInt(b.startTime.split(':')[0], 10);
+              const endH = parseInt(b.endTime.split(':')[0], 10);
+              return hourNum >= startH && hourNum < endH;
+            });
+
+            // Check if provider set availability on this hour
+            const slotForHour = selectedDaySlots.find(s => {
+              const startH = parseInt(s.startTime.split(':')[0], 10);
+              const endH = parseInt(s.endTime.split(':')[0], 10);
+              return hourNum >= startH && hourNum < endH;
+            });
+
+            return (
+              <View key={h.startTime} style={styles.timelineRow}>
+                {/* Left: Time Label */}
+                <View style={styles.timeColumn}>
+                  <Text style={styles.time12h}>{h.label12h}</Text>
+                  <Text style={styles.time24h}>{h.startTime}</Text>
+                </View>
+
+                {/* Right: Slot Event / Action Container */}
+                <View style={styles.slotCanvas}>
+                  {bookingForHour ? (
+                    /* BOOKED EVENT CARD */
+                    <TouchableOpacity
+                      style={styles.bookedEventCard}
+                      onPress={() => {
+                        setSelectedBooking(bookingForHour);
+                        setDrawerBooking(bookingForHour);
+                      }}
+                      activeOpacity={0.8}
+                    >
+                      <View style={styles.bookedAccentLine} />
+                      <View style={styles.bookedDetails}>
+                        <View style={styles.bookedHeaderRow}>
+                          <Text style={styles.bookedTitle}>{bookingForHour.partnerId}</Text>
+                          <View style={styles.badgeConfirmed}>
+                            <Text style={styles.badgeConfirmedText}>{bookingForHour.status.toUpperCase()}</Text>
+                          </View>
+                        </View>
+                        <Text style={styles.bookedTimeSpan}>
+                          {bookingForHour.startTime} - {bookingForHour.endTime} • ${bookingForHour.totalAmount}
+                        </Text>
+                        <Text style={styles.bookedReferralBonus}>
+                          ✨ +${(bookingForHour.totalAmount * rewardRate).toFixed(2)} ({rewardRate * 100}%) Referral Reward
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ) : slotForHour ? (
+                    /* AVAILABLE PROVIDER SLOT */
+                    <View style={styles.availableSlotCard}>
+                      <View style={styles.availableInfo}>
+                        <View style={styles.availableBadge}>
+                          <View style={styles.dotAvailabilitySmall} />
+                          <Text style={styles.availableBadgeText}>AVAILABLE SLOT</Text>
+                        </View>
+                        <Text style={styles.availableTimeText}>{h.startTime} - {h.endTime}</Text>
+                      </View>
+                      <View style={styles.slotActionButtons}>
+                        <TouchableOpacity
+                          style={styles.bookSlotButton}
+                          onPress={() => handleOpenBookingModal(h.startTime)}
+                        >
+                          <Text style={styles.bookSlotButtonText}>Book</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.removeSlotButton}
+                          onPress={() => handleToggleAvailability(h.startTime)}
+                        >
+                          <Text style={styles.removeSlotButtonText}>✕</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ) : (
+                    /* FREE HOUR ROW */
+                    <View style={styles.freeHourRow}>
+                      <Text style={styles.freeHourText}>No events scheduled</Text>
+                      <View style={styles.freeHourActions}>
+                        <TouchableOpacity
+                          style={styles.freeAddAvailBtn}
+                          onPress={() => handleToggleAvailability(h.startTime)}
+                        >
+                          <Text style={styles.freeAddAvailText}>+ Availability</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.freeBookBtn}
+                          onPress={() => handleOpenBookingModal(h.startTime)}
+                        >
+                          <Text style={styles.freeBookText}>+ Book</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      )}
+          </View>
+        </View>
+      )}
+
+      {/* CREATE WORK ORDER MODAL SHEET */}
+      <Modal
+        visible={activeModal === 'work_order'}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setActiveModal(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <ScrollView contentContainerStyle={styles.modalScrollContent}>
+            <View style={styles.modalCard}>
+              <View style={styles.modalGrabBar} />
+              <Text style={styles.modalHeading}>Create Service Work Order</Text>
+              <Text style={styles.modalSubheading}>
+                Dispatch services required for {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              </Text>
+
+              {/* Quick Template Shortcuts */}
+              <Text style={styles.formSectionLabel}>QUICK POPULAR SHORTCUTS</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {POPULAR_WORK_ORDERS.map(item => (
+                  <TouchableOpacity
+                    key={item}
+                    style={[styles.templateChip, woServiceName === item && styles.templateChipActive]}
+                    onPress={() => {
+                      const srv = servicesCatalog.findServiceByName(item);
+                      if (srv) {
+                        setWoServiceName(srv.name);
+                        setWoCategory(srv.category);
+                        setWoBudget(String(srv.defaultBudget));
+                        setWoNotes(srv.description);
+                      } else {
+                        setWoServiceName(item);
+                      }
+                    }}
+                  >
+                    <Text style={[styles.templateChipText, woServiceName === item && styles.templateChipTextActive]}>
+                      ⚡ {item}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
+              {/* 1. Category Selection */}
+              <Text style={styles.formSectionLabel}>1. SELECT EVENT CATEGORY (8 DOMAINS)</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {EVENT_SERVICE_CATEGORIES.map(cat => (
+                  <TouchableOpacity
+                    key={cat.key}
+                    style={[styles.templateChip, woCategory === cat.title && styles.templateChipActive]}
+                    onPress={() => {
+                      setWoCategory(cat.title);
+                      const first = cat.services[0];
+                      if (first) {
+                        setWoServiceName(first.name);
+                        setWoBudget(String(first.defaultBudget));
+                        setWoNotes(first.description);
+                      }
+                    }}
+                  >
+                    <Text style={[styles.templateChipText, woCategory === cat.title && styles.templateChipTextActive]}>
+                      {cat.icon} {cat.title}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+
+              {/* 2. Specific Service in Category */}
+              <Text style={styles.formSectionLabel}>2. SELECT SERVICE IN {woCategory.toUpperCase()}</Text>
+              <View style={styles.chipRow}>
+                {EVENT_SERVICE_CATEGORIES.find(c => c.title === woCategory)?.services.map(srv => {
+                  const isSelected = woServiceName === srv.name;
+                  return (
+                    <TouchableOpacity
+                      key={srv.id}
+                      style={[styles.templateChip, isSelected && styles.templateChipActive]}
+                      onPress={() => {
+                        setWoServiceName(srv.name);
+                        setWoBudget(String(srv.defaultBudget));
+                        setWoNotes(srv.description);
+                      }}
+                    >
+                      <Text style={[styles.templateChipText, isSelected && styles.templateChipTextActive]}>
+                        {srv.name} (${srv.defaultBudget})
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Service Work Order Title</Text>
+                <TextInput
+                  style={styles.formInput}
+                  placeholder="e.g. Stage Lighting Rig, PA Audio"
+                  value={woServiceName}
+                  onChangeText={setWoServiceName}
+                  placeholderTextColor="#A0A0A5"
+                />
+              </View>
+
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Target Provider / Network</Text>
+                <View style={styles.providerPickerList}>
+                  {VENDOR_PROVIDERS.map(p => (
+                    <TouchableOpacity
+                      key={p}
+                      style={[styles.providerOption, woTargetProvider === p && styles.providerOptionActive]}
+                      onPress={() => setWoTargetProvider(p)}
+                    >
+                      <Text style={[styles.providerOptionText, woTargetProvider === p && styles.providerOptionTextActive]}>
+                        {p}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.formRowTwo}>
+                <View style={[styles.formGroup, { flex: 1 }]}>
+                  <Text style={styles.formLabel}>Start Time</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="14:00"
+                    value={woStartTime}
+                    onChangeText={setWoStartTime}
+                    placeholderTextColor="#A0A0A5"
+                  />
+                </View>
+                <View style={[styles.formGroup, { flex: 1 }]}>
+                  <Text style={styles.formLabel}>End Time</Text>
+                  <TextInput
+                    style={styles.formInput}
+                    placeholder="17:00"
+                    value={woEndTime}
+                    onChangeText={setWoEndTime}
+                    placeholderTextColor="#A0A0A5"
+                  />
+                </View>
+              </View>
+
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Estimated Budget ($)</Text>
+                <TextInput
+                  style={styles.formInput}
+                  placeholder="350"
+                  value={woBudget}
+                  onChangeText={setWoBudget}
+                  keyboardType="numeric"
+                  placeholderTextColor="#A0A0A5"
+                />
+              </View>
+
+              <View style={styles.formGroup}>
+                <Text style={styles.formLabel}>Scope & Requirements Notes</Text>
+                <TextInput
+                  style={[styles.formInput, { height: 70, textAlignVertical: 'top' }]}
+                  placeholder="Describe required equipment, crew headcount, or setup notes..."
+                  value={woNotes}
+                  onChangeText={setWoNotes}
+                  multiline
+                  placeholderTextColor="#A0A0A5"
+                />
+              </View>
+
+              <View style={styles.modalButtonRow}>
+                <TouchableOpacity
+                  style={styles.modalCancelButton}
+                  onPress={() => setActiveModal(null)}
+                >
+                  <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.modalConfirmButton}
+                  onPress={handleDispatchWorkOrder}
+                >
+                  <Text style={styles.modalConfirmButtonText}>Dispatch Work Order</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
+
+      {/* CREATE BOOKING ACTION SHEET MODAL */}
+      <Modal
+        visible={activeModal === 'book'}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActiveModal(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalGrabBar} />
+            <Text style={styles.modalHeading}>Schedule Booking</Text>
+            <Text style={styles.modalSubheading}>
+              {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} • {targetHour}
+            </Text>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>Client / Partner Name</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="e.g. Venue A, Sound Stage 1"
+                value={clientName}
+                onChangeText={setClientName}
+                placeholderTextColor="#A0A0A5"
+              />
+            </View>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>Service Booking Rate ($)</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="200"
+                value={serviceAmount}
+                onChangeText={setServiceAmount}
+                keyboardType="numeric"
+                placeholderTextColor="#A0A0A5"
+              />
+            </View>
+
+            {/* Apple Reward Preview Card */}
+            <View style={styles.rewardPreviewCard}>
+              <View style={styles.rewardRow}>
+                <Text style={styles.rewardLabel}>Partner Reward Rate:</Text>
+                <Text style={styles.rewardValue}>{rewardRate * 100}%</Text>
+              </View>
+              <View style={styles.rewardRow}>
+                <Text style={styles.rewardLabel}>Referral Credit Earned:</Text>
+                <Text style={styles.rewardValueGreen}>+${commissionPreview.toFixed(2)}</Text>
+              </View>
+              <Text style={styles.rewardFootnote}>
+                Eligible credits are credited towards your $100 payout balance.
+              </Text>
+            </View>
+
+            <View style={styles.modalButtonRow}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                onPress={() => setActiveModal(null)}
+              >
+                <Text style={styles.modalCancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modalConfirmButton}
+                onPress={handleConfirmBooking}
+              >
+                <Text style={styles.modalConfirmButtonText}>Confirm & Book</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* BOOKING DETAILS INSPECTOR MODAL */}
+      <Modal
+        visible={activeModal === 'details' && selectedBooking !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActiveModal(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalGrabBar} />
+            <Text style={styles.modalHeading}>Booking Inspector</Text>
+            <Text style={styles.modalSubheading}>{selectedBooking?.partnerId}</Text>
+
+            <View style={styles.inspectorDetailRow}>
+              <Text style={styles.inspectorLabel}>Date & Time:</Text>
+              <Text style={styles.inspectorValue}>
+                {selectedBooking?.startTime} - {selectedBooking?.endTime}
+              </Text>
+            </View>
+
+            <View style={styles.inspectorDetailRow}>
+              <Text style={styles.inspectorLabel}>Status:</Text>
+              <Text style={[styles.inspectorValue, { color: '#34C759', fontWeight: '700' }]}>
+                {selectedBooking?.status.toUpperCase()}
+              </Text>
+            </View>
+
+            <View style={styles.inspectorDetailRow}>
+              <Text style={styles.inspectorLabel}>Total Amount:</Text>
+              <Text style={styles.inspectorValue}>${selectedBooking?.totalAmount.toFixed(2)}</Text>
+            </View>
+
+            <View style={styles.inspectorDetailRow}>
+              <Text style={styles.inspectorLabel}>Referral Bonus:</Text>
+              <Text style={[styles.inspectorValue, { color: '#007AFF', fontWeight: '700' }]}>
+                +${((selectedBooking?.totalAmount || 0) * rewardRate).toFixed(2)}
+              </Text>
+            </View>
+
+            <View style={styles.modalButtonRow}>
+              <TouchableOpacity
+                style={styles.modalDangerButton}
+                onPress={() => selectedBooking && handleCancelBooking(selectedBooking.id)}
+              >
+                <Text style={styles.modalDangerButtonText}>Cancel Booking</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modalSecondaryButton}
+                onPress={() => setActiveModal(null)}
+              >
+                <Text style={styles.modalSecondaryButtonText}>Close</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* WIREFRAME X1 CONFLICT RESOLVER DRAWER */}
+      <ConflictResolverDrawer
+        visible={conflictDrawerVisible}
+        conflict={selectedConflict}
+        onClose={() => setConflictDrawerVisible(false)}
+        onResolve={handleResolveConflict}
+      />
+
+      {/* WIREFRAME X9 DAY POPOVER */}
+      <DayPopover
+        visible={popoverVisible}
+        date={popoverDate}
+        bookings={popoverBookings}
+        requests={popoverRequests}
+        conflict={popoverConflict}
+        onClose={() => setPopoverVisible(false)}
+        onAddEvent={d => {
+          setSelectedDate(d);
+          setActiveModal('work_order');
+        }}
+        onOpenDayAgenda={d => {
+          setSelectedDate(d);
+          setViewMode('agenda');
+        }}
+        onSelectConflict={c => {
+          setSelectedConflict(c);
+          setConflictDrawerVisible(true);
+        }}
+      />
+
+      {/* WIREFRAME X2 BOOKING DETAIL DRAWER */}
+      <BookingDetailDrawer
+        visible={Boolean(drawerBooking)}
+        booking={drawerBooking}
+        role={user?.role === 'admin' ? 'provider' : 'requester'}
+        onClose={() => setDrawerBooking(null)}
+        onMessage={b => {
+          setThreadContextCode(`BK-${b.id.substring(0, 4).toUpperCase()}`);
+          setThreadPartyA(user?.name || 'Your Team');
+          setThreadPartyB(b.partnerId || 'Vendor Partner');
+          setThreadVisible(true);
+        }}
+        onCancelBooking={async id => {
+          await handleCancelBooking(id);
+          setDrawerBooking(null);
+        }}
+      />
+
+      {/* WIREFRAME X12 CONTEXTUAL MESSAGE THREAD PANE */}
+      <MessageThreadPane
+        visible={threadVisible}
+        contextCode={threadContextCode}
+        partyA={threadPartyA}
+        partyB={threadPartyB}
+        onClose={() => setThreadVisible(false)}
+        onSendStructuredProposal={text => {
+          Alert.alert('Structured Proposal Sent', text);
+        }}
+      />
+    </ScrollView>
+  </View>
+);
+}
+
+const styles = StyleSheet.create({
+  outerContainer: { flex: 1, backgroundColor: '#F2F2F7' },
+  frozenHeaderBar: {
+    backgroundColor: '#0F172A',
+    borderBottomWidth: 1,
+    borderBottomColor: '#2A364F',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    zIndex: 100,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 8,
+  },
+  frozenHeaderInner: {
+    maxWidth: 960,
+    width: '100%',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  primaryMenuContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#1A2232',
+    padding: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
+    gap: 4,
+  },
+  primaryMenuBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    minHeight: 44,
+  },
+  primaryMenuBtnIconOnly: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    minWidth: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  primaryMenuBtnActive: {
+    backgroundColor: '#F5A623',
+    shadowColor: '#F5A623',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  primaryMenuIcon: {
+    fontSize: 16,
+    marginRight: 6,
+  },
+  primaryMenuIconOnly: {
+    fontSize: 20,
+  },
+  primaryMenuText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#94A3B8',
+  },
+  primaryMenuTextActive: {
+    color: '#0F172A',
+    fontWeight: '800',
+  },
+  viewModeIcon: {
+    fontSize: 12,
+    marginRight: 4,
+  },
+  mapActivePill: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderWidth: 1,
+    borderColor: '#10B981',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  mapActivePillText: {
+    color: '#10B981',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  container: { flex: 1, backgroundColor: '#F2F2F7' },
+  contentContainer: { padding: 16, paddingBottom: 50 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2F2F7', padding: 24 },
+  loadingText: { color: '#8E8E93', fontSize: 16, fontWeight: '500' },
+
+  /* RESPONSIVE LAYOUT CONTAINERS */
+  calendarLayoutWrapper: {
+    width: '100%',
+    flexDirection: 'column',
+    gap: 16,
+  },
+  calendarTabletDualPane: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 20,
+  },
+  calendarLeftPane: {
+    width: '100%',
+  },
+  calendarLeftPaneTablet: {
+    width: '45%',
+  },
+  calendarRightPane: {
+    width: '100%',
+  },
+  calendarRightPaneTablet: {
+    width: '53%',
+  },
+
+  /* MONTH CALENDAR CARD (OPTION A - DEEP SLATE & WARM GOLD) */
+  monthCard: {
+    backgroundColor: '#1A2232',
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 16,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 4,
+  },
+  monthHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 8,
+  },
+  monthTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
+  },
+  monthControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  yearTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#94A3B8',
+    letterSpacing: 0.2,
+  },
+  todayButton: {
+    backgroundColor: 'rgba(245, 166, 35, 0.15)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 166, 35, 0.3)',
+  },
+  todayButtonText: {
+    color: '#F5A623',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  navArrow: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navArrowText: {
+    fontSize: 22,
+    color: '#94A3B8',
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  weekdaysRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 14,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  weekdayLabel: {
+    width: 48,
+    textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#7B8B9E',
+    letterSpacing: 0.3,
+  },
+  daysGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+  },
+  dayCell: {
+    width: 48,
+    height: 68,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 3,
+    marginVertical: 2,
+  },
+  dayNumberWrapper: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayNumberSelected: {
+    borderWidth: 2,
+    borderColor: '#F5A623',
+    borderRadius: 12,
+    backgroundColor: 'transparent',
+  },
+  dayNumberToday: {
+    backgroundColor: 'rgba(245, 166, 35, 0.18)',
+    borderWidth: 1.5,
+    borderColor: '#F5A623',
+  },
+  dayText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+  dayTextMuted: {
+    color: 'transparent',
+  },
+  dayTextSelected: {
+    color: '#F5A623',
+    fontWeight: '700',
+    fontSize: 17,
+  },
+  dayTextToday: {
+    color: '#F5A623',
+    fontWeight: '700',
+  },
+  todayLabel: {
+    fontSize: 9,
+    color: '#F5A623',
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginTop: 1,
+    textTransform: 'uppercase',
+  },
+  dotsContainer: {
+    flexDirection: 'row',
+    gap: 4,
+    height: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 3,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  dotBooking: {
+    backgroundColor: '#10B981', // Emerald Green (Confirmed Bookings)
+  },
+  dotAvailability: {
+    backgroundColor: '#38BDF8', // Sky Blue (Available Slots)
+  },
+  dotPendingRequest: {
+    backgroundColor: '#F5A623', // Warm Gold (Pending Requests)
+  },
+  legendContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 18,
+    paddingTop: 14,
+    marginTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  legendDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  legendText: {
+    fontSize: 12,
+    color: '#A0AEC0',
+    fontWeight: '500',
+  },
+
+  /* SELECTED DATE BANNER */
+  dateBanner: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  dateBannerTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#1C1C1E',
+    letterSpacing: -0.3,
+  },
+  dateBannerSubtitle: {
+    fontSize: 13,
+    color: '#8E8E93',
+    marginTop: 2,
+  },
+  createWorkOrderBtn: {
+    backgroundColor: '#F5A623',
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  createWorkOrderBtnText: {
+    color: '#1A2232',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+
+  /* VIEW SEGMENT BAR */
+  viewSegmentCard: {
+    flexDirection: 'row',
+    backgroundColor: '#E5E5EA',
+    borderRadius: 10,
+    padding: 3,
+    marginBottom: 16,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  emptyDayNoticeCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  emptyDayIcon: {
+    fontSize: 28,
+  },
+  emptyDayTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1A2232',
+    marginBottom: 2,
+  },
+  emptyDaySubtitle: {
+    fontSize: 12,
+    color: '#64748B',
+    lineHeight: 16,
+  },
+  emptyDayActionBtn: {
+    backgroundColor: '#1A2232',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  emptyDayActionBtnText: {
+    color: '#F5A623',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  segmentBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  segmentBtnActive: {
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  segmentBtnText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#8E8E93',
+  },
+  segmentBtnTextActive: {
+    color: '#1C1C1E',
+    fontWeight: '700',
+  },
+
+  /* SECTION CONTAINERS */
+  sectionContainer: {
+    marginBottom: 16,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+    paddingHorizontal: 4,
+  },
+  sectionHeading: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1C1C1E',
+  },
+  sectionCountBadge: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FF9500',
+  },
+  sectionAddWorkOrderBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: '#E5F1FF',
+  },
+  sectionAddWorkOrderText: {
+    color: '#007AFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#3A3A3C',
+    marginBottom: 6,
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: '#8E8E93',
+    textAlign: 'center',
+    lineHeight: 18,
+    maxWidth: 320,
+  },
+  emptyActionBtn: {
+    marginTop: 14,
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  emptyActionBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  /* SERVICE REQUEST CARD */
+  requestCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  requestHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  requestTypeBadge: {
+    backgroundColor: '#FFF8E6',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#FFE0A3',
+  },
+  requestTypeBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#B7791F',
+    letterSpacing: 0.5,
+  },
+  requestStatusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  statusOpen: {
+    backgroundColor: '#E5F1FF',
+  },
+  statusAccepted: {
+    backgroundColor: '#E8F8EE',
+  },
+  requestStatusText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#007AFF',
+  },
+  requestServiceName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1C1C1E',
+    marginBottom: 4,
+  },
+  requestClientInfo: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 6,
+  },
+  requestTimeText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#007AFF',
+    marginBottom: 8,
+  },
+  requestMessage: {
+    fontSize: 13,
+    color: '#4A5568',
+    backgroundColor: '#F8F9FA',
+    padding: 10,
+    borderRadius: 8,
+    marginBottom: 12,
+    lineHeight: 18,
+  },
+  requestPricingRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E5E5EA',
+    marginBottom: 12,
+  },
+  requestAmountLabel: {
+    fontSize: 11,
+    color: '#8E8E93',
+  },
+  requestAmountValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1C1C1E',
+  },
+  requestBonusBox: {
+    backgroundColor: '#F0FBF4',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  requestBonusText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#28A745',
+  },
+  requestActionRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  requestAcceptBtn: {
+    flex: 2,
+    backgroundColor: '#34C759',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  requestAcceptBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  requestDeclineBtn: {
+    flex: 1,
+    backgroundColor: '#FFF2F2',
+    borderWidth: 1,
+    borderColor: '#FFD1D1',
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  requestDeclineBtnText: {
+    color: '#FF3B30',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  /* WORK ORDER CARD */
+  workOrderCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+  },
+  workOrderTypeBadge: {
+    backgroundColor: '#EBF3FE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#C8DEFC',
+  },
+  workOrderTypeBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#2B6CB0',
+    letterSpacing: 0.5,
+  },
+  workOrderStatusBadge: {
+    backgroundColor: '#F2F2F7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  workOrderStatusText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#8E8E93',
+  },
+  workOrderVendorBadge: {
+    backgroundColor: '#F2F2F7',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  workOrderVendorText: {
+    fontSize: 11,
+    color: '#4A5568',
+    fontWeight: '500',
+  },
+
+  /* 24-HOUR TIMELINE CARD */
+  timelineCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  timelineHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E5E5EA',
+    paddingBottom: 8,
+    marginBottom: 8,
+  },
+  timelineHeaderLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#8E8E93',
+    letterSpacing: 0.5,
+  },
+  timelineControlsRow: {
+    flexDirection: 'row',
+    backgroundColor: '#E5E5EA',
+    borderRadius: 6,
+    padding: 2,
+  },
+  smallFilterPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  smallFilterPillActive: {
+    backgroundColor: '#FFFFFF',
+  },
+  smallFilterPillText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#8E8E93',
+  },
+  smallFilterPillTextActive: {
+    color: '#1C1C1E',
+    fontWeight: '700',
+  },
+  timelineRow: {
+    flexDirection: 'row',
+    minHeight: 64,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#F2F2F7',
+    paddingVertical: 6,
+    alignItems: 'center',
+  },
+  timeColumn: {
+    width: 60,
+    paddingRight: 8,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: '#E5E5EA',
+    justifyContent: 'center',
+  },
+  time12h: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1C1C1E',
+  },
+  time24h: {
+    fontSize: 10,
+    color: '#8E8E93',
+    marginTop: 2,
+  },
+  slotCanvas: {
+    flex: 1,
+    paddingLeft: 12,
+    justifyContent: 'center',
+  },
+
+  /* BOOKED EVENT CARD */
+  bookedEventCard: {
+    flexDirection: 'row',
+    backgroundColor: '#F0FBF4',
+    borderWidth: 1,
+    borderColor: '#C3EEDB',
+    borderRadius: 10,
+    padding: 10,
+    alignItems: 'center',
+  },
+  bookedAccentLine: {
+    width: 4,
+    height: '100%',
+    backgroundColor: '#34C759',
+    borderRadius: 2,
+    marginRight: 10,
+  },
+  bookedDetails: {
+    flex: 1,
+  },
+  bookedHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  bookedTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1C1C1E',
+  },
+  badgeConfirmed: {
+    backgroundColor: '#34C759',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  badgeConfirmedText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  bookedTimeSpan: {
+    fontSize: 12,
+    color: '#555',
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  bookedReferralBonus: {
+    fontSize: 11,
+    color: '#28A745',
+    fontWeight: '600',
+    marginTop: 3,
+  },
+
+  /* AVAILABLE SLOT CARD */
+  availableSlotCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#F0F8FF',
+    borderWidth: 1,
+    borderColor: '#B8DAFF',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  availableInfo: {
+    flex: 1,
+  },
+  availableBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  dotAvailabilitySmall: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#007AFF',
+  },
+  availableBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#007AFF',
+    letterSpacing: 0.5,
+  },
+  availableTimeText: {
+    fontSize: 12,
+    color: '#4A5568',
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  slotActionButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  bookSlotButton: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  bookSlotButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  removeSlotButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: '#E5E5EA',
+  },
+  removeSlotButtonText: {
+    color: '#8E8E93',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+
+  /* FREE HOUR ROW */
+  freeHourRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  freeHourText: {
+    fontSize: 12,
+    color: '#C7C7CC',
+    fontStyle: 'italic',
+  },
+  freeHourActions: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  freeAddAvailBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: '#F2F2F7',
+  },
+  freeAddAvailText: {
+    fontSize: 11,
+    color: '#007AFF',
+    fontWeight: '600',
+  },
+  freeBookBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: '#F2F2F7',
+  },
+  freeBookText: {
+    fontSize: 11,
+    color: '#34C759',
+    fontWeight: '600',
+  },
+
+  /* MODAL / ACTION SHEET */
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  modalScrollContent: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+  },
+  modalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 24,
+    width: '100%',
+    maxWidth: 460,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  modalGrabBar: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E5E5EA',
+    alignSelf: 'center',
+    marginBottom: 16,
+  },
+  modalHeading: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1C1C1E',
+    letterSpacing: -0.3,
+  },
+  modalSubheading: {
+    fontSize: 13,
+    color: '#8E8E93',
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  formSectionLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#8E8E93',
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 16,
+  },
+  templateChip: {
+    backgroundColor: '#F2F2F7',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  templateChipActive: {
+    backgroundColor: '#007AFF',
+  },
+  templateChipText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#1C1C1E',
+  },
+  templateChipTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  formGroup: {
+    marginBottom: 14,
+  },
+  formRowTwo: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  formLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#3A3A3C',
+    marginBottom: 6,
+  },
+  formInput: {
+    backgroundColor: '#F2F2F7',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: '#1C1C1E',
+  },
+  providerPickerList: {
+    gap: 6,
+  },
+  providerOption: {
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: '#F2F2F7',
+  },
+  providerOptionActive: {
+    backgroundColor: '#E5F1FF',
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  providerOptionText: {
+    fontSize: 13,
+    color: '#4A5568',
+  },
+  providerOptionTextActive: {
+    color: '#007AFF',
+    fontWeight: '600',
+  },
+  rewardPreviewCard: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E5EA',
+    borderRadius: 10,
+    padding: 12,
+    marginVertical: 12,
+  },
+  rewardRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  rewardLabel: {
+    fontSize: 13,
+    color: '#666',
+  },
+  rewardValue: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1C1C1E',
+  },
+  rewardValueGreen: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#34C759',
+  },
+  rewardFootnote: {
+    fontSize: 11,
+    color: '#8E8E93',
+    marginTop: 6,
+  },
+  modalButtonRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 16,
+  },
+  modalCancelButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#F2F2F7',
+    alignItems: 'center',
+  },
+  modalCancelButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#8E8E93',
+  },
+  modalConfirmButton: {
+    flex: 1.4,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#007AFF',
+    alignItems: 'center',
+  },
+  modalConfirmButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  inspectorDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#F2F2F7',
+  },
+  inspectorLabel: {
+    fontSize: 14,
+    color: '#8E8E93',
+  },
+  inspectorValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1C1C1E',
+  },
+  modalDangerButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#FFF2F2',
+    borderWidth: 1,
+    borderColor: '#FFD1D1',
+    alignItems: 'center',
+  },
+  modalDangerButtonText: {
+    color: '#FF3B30',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  modalSecondaryButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#F2F2F7',
+    alignItems: 'center',
+  },
+  modalSecondaryButtonText: {
+    color: '#1C1C1E',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  /* WIREFRAME X1 & X8 TOP VIEW MODE & CONFLICT STYLES */
+  topControlSection: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  viewModeSwitcher: {
+    flexDirection: 'row',
+    backgroundColor: '#1A2232',
+    padding: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#2A364F',
+  },
+  viewModePill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewModePillActive: {
+    backgroundColor: '#F5A623',
+    borderColor: '#3B82F6',
+  },
+  viewModePillText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#94A3B8',
+  },
+  viewModePillTextActive: {
+    color: '#0F172A',
+    fontWeight: '700',
+  },
+  topConflictAlert: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 14,
+    maxWidth: 820,
+    width: '100%',
+    alignSelf: 'center',
+    gap: 12,
+  },
+  topConflictLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  topConflictBadge: {
+    backgroundColor: '#D97706',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  topConflictBadgeText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 11,
+  },
+  topConflictText: {
+    color: '#78350F',
+    fontSize: 13,
+    fontWeight: '700',
+    flex: 1,
+  },
+  topConflictResolveBtn: {
+    backgroundColor: '#D97706',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 6,
+  },
+  topConflictResolveText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  popoverAffordanceBtn: {
+    marginTop: 2,
+    backgroundColor: 'rgba(245, 166, 35, 0.15)',
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3,
+  },
+  popoverAffordanceText: {
+    color: '#F5A623',
+    fontSize: 8,
+    fontWeight: '700',
+  },
+});

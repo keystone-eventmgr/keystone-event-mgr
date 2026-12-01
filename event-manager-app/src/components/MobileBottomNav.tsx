@@ -1,0 +1,124 @@
+/**
+ * Mobile Bottom Navigation Bar
+ * Shown exclusively on mobile viewports (< 768px) to provide thumb-friendly
+ * 1-tap navigation across the 5 core Option A sections.
+ */
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { router, usePathname } from 'expo-router';
+import { useResponsive } from '@/lib/useResponsive';
+
+export type NavTabKey = 'schedule' | 'map' | 'chatbot' | 'jobs' | 'noticeboard' | 'leads' | 'profile';
+
+interface NavItem {
+  key: NavTabKey;
+  label: string;
+  route: string;
+  icon: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { key: 'schedule', label: 'Calendar', route: '/calendar', icon: '📅' },
+  { key: 'map', label: 'Map', route: '/calendar?mode=map', icon: '🗺️' },
+  { key: 'chatbot', label: 'Chatbot', route: '/chatbot', icon: '🤖' },
+  { key: 'noticeboard', label: 'Requests', route: '/requests', icon: '📋' },
+  { key: 'jobs', label: 'Jobs', route: '/referrals', icon: '💼' },
+  { key: 'profile', label: 'Profile', route: '/dashboard', icon: '👤' },
+];
+
+export default function MobileBottomNav() {
+  const { isMobile } = useResponsive();
+  const pathname = usePathname();
+
+  if (!isMobile) {
+    return null;
+  }
+
+  const getActiveTab = (): NavTabKey => {
+    if (pathname.includes('/chatbot')) return 'chatbot';
+    if (pathname.includes('/calendar') || pathname.includes('/bookings')) return 'schedule';
+    if (pathname.includes('/referrals') || pathname.includes('/analytics')) return 'jobs';
+    if (pathname.includes('/requests')) return 'noticeboard';
+    if (pathname.includes('/providers')) return 'leads';
+    if (pathname.includes('/dashboard')) return 'profile';
+    return 'schedule';
+  };
+
+  const activeTab = getActiveTab();
+
+  return (
+    <View style={styles.bottomBarWrapper}>
+      <View style={styles.navRow}>
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.key;
+          return (
+            <TouchableOpacity
+              key={item.key}
+              style={[styles.tabButton, isActive && styles.tabButtonActive]}
+              onPress={() => router.push(item.route as unknown as Parameters<typeof router.push>[0])}
+              activeOpacity={0.7}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+            >
+              <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
+                {item.icon}
+              </Text>
+              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bottomBarWrapper: {
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    paddingBottom: 16,
+    paddingTop: 8,
+    paddingHorizontal: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 8,
+    zIndex: 90,
+  },
+  navRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+  },
+  tabButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    minWidth: 48,
+  },
+  tabButtonActive: {
+    backgroundColor: 'rgba(245, 166, 35, 0.12)',
+  },
+  tabIcon: {
+    fontSize: 20,
+    marginBottom: 3,
+  },
+  tabIconActive: {
+    transform: [{ scale: 1.05 }],
+  },
+  tabLabel: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#64748B',
+  },
+  tabLabelActive: {
+    color: '#D97706',
+    fontWeight: '700',
+  },
+});

@@ -1,0 +1,9 @@
+{
+  "name": "event-manager-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix event-manager-app run build",
+    "test": "npm --prefix event-manager-app test"
+  }
+}

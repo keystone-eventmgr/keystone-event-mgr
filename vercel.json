@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cd event-manager-app && npm install && npm run build",
+  "buildCommand": "if [ -d event-manager-app ]; then cd event-manager-app; fi && npm install && npm run build",
   "outputDirectory": "event-manager-app/dist",
   "cleanUrls": true,
   "framework": null,

@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+
+export type AdminTierMode = 'master' | 'partner';
 
 interface AdminNavItem {
   id: string;
@@ -9,10 +11,27 @@ interface AdminNavItem {
   route: string;
   icon: string;
   badge?: string;
+  tier?: AdminTierMode;
 }
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { id: 'overview', label: 'Overview', route: '/(admin)/overview', icon: '📊' },
+  {
+    id: 'master-categories',
+    label: 'Master Categories',
+    route: '/(admin)/master-categories',
+    icon: '🗂️',
+    badge: 'MASTER',
+    tier: 'master',
+  },
+  {
+    id: 'partner-categories',
+    label: 'Partner Categories',
+    route: '/(admin)/partner-categories',
+    icon: '🏷️',
+    badge: 'PARTNER',
+    tier: 'partner',
+  },
   { id: 'team', label: 'Team and roles', route: '/(admin)/team', icon: '👥' },
   { id: 'billing', label: 'Billing', route: '/(admin)/billing', icon: '💳' },
   { id: 'activity', label: 'Activity log', route: '/(admin)/activity', icon: '📜' },
@@ -23,9 +42,25 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 export default function AdminSidebar() {
   const pathname = usePathname();
   const { isMobile, isTablet } = useResponsive();
+  const inferredTier: AdminTierMode = pathname.includes('master-categories')
+    ? 'master'
+    : 'partner';
+  const [selectedTier, setSelectedTier] = useState<AdminTierMode>(inferredTier);
+  const activeTier: AdminTierMode = pathname.includes('master-categories')
+    ? 'master'
+    : pathname.includes('partner-categories')
+    ? 'partner'
+    : selectedTier;
 
   const handleNavigate = (route: string) => {
     router.push(route as any);
+  };
+
+  const handleSelectTier = (tier: AdminTierMode) => {
+    setSelectedTier(tier);
+    router.push(
+      (tier === 'master' ? '/(admin)/master-categories' : '/(admin)/partner-categories') as any
+    );
   };
 
   const handleReturnToPartner = () => {
@@ -91,6 +126,28 @@ export default function AdminSidebar() {
         <Text style={styles.partnerSwitchText}>Back to Partner</Text>
       </TouchableOpacity>
 
+      {/* Master Admin vs Partner Admin Tier Switcher */}
+      <View style={styles.tierSwitcherBox}>
+        <TouchableOpacity
+          style={[styles.tierTab, activeTier === 'master' && styles.tierTabMasterActive]}
+          onPress={() => handleSelectTier('master')}
+          testID="admin-tier-master-btn"
+        >
+          <Text style={[styles.tierTabText, activeTier === 'master' && styles.tierTabTextActive]}>
+            🛡️ Master
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tierTab, activeTier === 'partner' && styles.tierTabPartnerActive]}
+          onPress={() => handleSelectTier('partner')}
+          testID="admin-tier-partner-btn"
+        >
+          <Text style={[styles.tierTabText, activeTier === 'partner' && styles.tierTabTextActive]}>
+            🏢 Partner
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.divider} />
 
       {/* Navigation Links */}
@@ -109,6 +166,16 @@ export default function AdminSidebar() {
               <Text style={[styles.navLabel, isActive && styles.navLabelActive]}>
                 {item.label}
               </Text>
+              {item.badge && (
+                <View
+                  style={[
+                    styles.navBadge,
+                    item.tier === 'master' ? styles.navBadgeMaster : styles.navBadgePartner,
+                  ]}
+                >
+                  <Text style={styles.navBadgeText}>{item.badge}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -211,10 +278,58 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     fontSize: 13,
     fontWeight: '600',
+    flex: 1,
   },
   navLabelActive: {
     color: '#FFFFFF',
     fontWeight: '700',
+  },
+  tierSwitcherBox: {
+    flexDirection: 'row',
+    backgroundColor: '#1E293B',
+    borderRadius: 8,
+    padding: 3,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#334155',
+    gap: 3,
+  },
+  tierTab: {
+    flex: 1,
+    paddingVertical: 6,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  tierTabMasterActive: {
+    backgroundColor: '#F5A623',
+  },
+  tierTabPartnerActive: {
+    backgroundColor: '#10B981',
+  },
+  tierTabText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#94A3B8',
+  },
+  tierTabTextActive: {
+    color: '#0F172A',
+    fontWeight: '800',
+  },
+  navBadge: {
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  navBadgeMaster: {
+    backgroundColor: 'rgba(245, 166, 35, 0.2)',
+  },
+  navBadgePartner: {
+    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+  },
+  navBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#E2E8F0',
   },
   sidebarFooter: {
     paddingTop: 16,

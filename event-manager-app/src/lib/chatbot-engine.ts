@@ -358,6 +358,134 @@ export async function processChatbotCommand(rawInput: string): Promise<ChatComma
   }
 
   // ---------------------------------------------------------------------------
+  // 4B. ADMIN CATEGORIES & SUB-CATEGORIES CRUD (MASTER vs PARTNER)
+  // ---------------------------------------------------------------------------
+  if (/\b(master|partner)\s+(sub-?categor(?:y|ies)|categor(?:y|ies))\b/i.test(lower)) {
+    const scope = /\bmaster\b/i.test(lower) ? 'master' : 'partner';
+    const isSub = /\bsub-?categor/i.test(lower);
+    const route =
+      scope === 'master' ? '/(admin)/master-categories' : '/(admin)/partner-categories';
+
+    if (/\b(add|create|new)\b/i.test(lower)) {
+      if (isSub) {
+        const cats = await dbCrud.listCategories(scope);
+        const targetCat =
+          cats.find(c => lower.includes(c.title.toLowerCase()) || lower.includes(c.id.toLowerCase())) ||
+          cats[0];
+        if (!targetCat) {
+          return finalize({
+            replyText: `No ${scope} category exists yet. Create a ${scope} category first.`,
+            intent: `admin.${scope}_subcategory_create`,
+            status: 'warning',
+          });
+        }
+        const nameMatch = input.match(/\bsub-?categor(?:y|ies)\s+([A-Za-z0-9 &.'-]+?)(?=\s+(?:to|in|for|budget|rate|₹|$)|$)/i);
+        const name = nameMatch?.[1]?.trim() || `Custom ${scope} service`;
+        const budget = parseAmountFromText(input) || 25000;
+        const created = await dbCrud.createSubcategory({
+          scope,
+          categoryId: targetCat.id,
+          name,
+          defaultBudget: budget,
+          description: `Added via Chatbot (${scope} admin)`,
+        });
+        return finalize({
+          replyText: `✅ Created **${scope.toUpperCase()}** sub-category **${created.name}** under **${targetCat.title}** (${formatINR(created.defaultBudget)}).`,
+          intent: `admin.${scope}_subcategory_create`,
+          status: 'success',
+          cards: [
+            {
+              id: created.id,
+              icon: scope === 'master' ? '🗂️' : '🏷️',
+              title: `${created.name} · ${formatINR(created.defaultBudget)}`,
+              subtitle: `Category: ${targetCat.title} · Scope: ${scope.toUpperCase()}`,
+              badge: scope.toUpperCase(),
+              badgeTone: scope === 'master' ? 'amber' : 'green',
+              route,
+            },
+          ],
+          suggestedReplies: [`Show ${scope} categories`],
+        });
+      }
+
+      const titleMatch = input.match(/\bcategor(?:y|ies)\s+([A-Za-z0-9 &.'-]+?)(?=\s+(?:desc|description|$)|$)/i);
+      const title = titleMatch?.[1]?.trim() || `${scope === 'master' ? 'Global' : 'Custom'} Event Category`;
+      const created = await dbCrud.createCategory({
+        scope,
+        title,
+        description: `Created via Chatbot in ${scope} catalog`,
+      });
+      return finalize({
+        replyText: `✅ Created **${scope.toUpperCase()}** category **${created.title}** (ID: \`${created.id}\`).`,
+        intent: `admin.${scope}_category_create`,
+        status: 'success',
+        cards: [
+          {
+            id: created.id,
+            icon: created.icon,
+            title: created.title,
+            subtitle: created.description || `${scope} category`,
+            badge: scope.toUpperCase(),
+            badgeTone: scope === 'master' ? 'amber' : 'green',
+            actionLabel: 'Delete',
+            actionCommand: `delete ${scope} category ${created.id}`,
+            route,
+          },
+        ],
+        suggestedReplies: [`Show ${scope} categories`],
+      });
+    }
+
+    if (/\b(delete|remove)\b/i.test(lower)) {
+      const idMatch = input.match(/\b((?:mcat|pcat|msub|psub|srv)[-_][a-zA-Z0-9_-]+)\b/i);
+      if (isSub && idMatch) {
+        const ok = await dbCrud.deleteSubcategory(idMatch[1], scope);
+        return finalize({
+          replyText: ok
+            ? `🗑️ Deleted ${scope} sub-category **${idMatch[1]}**.`
+            : `Sub-category \`${idMatch[1]}\` not found in ${scope} scope.`,
+          intent: `admin.${scope}_subcategory_delete`,
+          status: ok ? 'success' : 'warning',
+        });
+      }
+      const cats = await dbCrud.listCategories(scope);
+      const target = idMatch
+        ? cats.find(c => c.id.toLowerCase() === idMatch[1].toLowerCase())
+        : cats.find(c => lower.includes(c.title.toLowerCase()));
+      const ok = target ? await dbCrud.deleteCategory(target.id, scope) : false;
+      return finalize({
+        replyText: ok
+          ? `🗑️ Deleted **${scope.toUpperCase()}** category **${target?.title}** (${target?.id}).`
+          : `Could not find ${scope} category to delete.`,
+        intent: `admin.${scope}_category_delete`,
+        status: ok ? 'success' : 'warning',
+        suggestedReplies: [`Show ${scope} categories`],
+      });
+    }
+
+    const cats = await dbCrud.listCategories(scope);
+    const subs = await dbCrud.listSubcategories(scope);
+    return finalize({
+      replyText: `${scope === 'master' ? '🛡️ **Master Admin' : '🏢 **Partner Admin'} Catalog**: **${cats.length}** categories & **${subs.length}** sub-categories:`,
+      intent: `admin.${scope}_category_read`,
+      status: 'info',
+      cards: cats.map(c => {
+        const count = subs.filter(s => s.categoryId === c.id).length;
+        return {
+          id: c.id,
+          icon: c.icon,
+          title: c.title,
+          subtitle: `${count} sub-categories · ${c.description}`,
+          badge: c.isActive ? 'ACTIVE' : 'INACTIVE',
+          badgeTone: c.isActive ? 'green' : 'slate',
+          route,
+        };
+      }),
+      suggestedReplies: [`Add ${scope} category VIP Decor`, `Show ${scope === 'master' ? 'partner' : 'master'} categories`],
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // 5. SERVICE CATALOG
   // ---------------------------------------------------------------------------
   if (/\b(list|show|view)\s+(?:service\s+)?(catalog|services|categories)\b/i.test(lower)) {

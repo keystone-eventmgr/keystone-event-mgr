@@ -44,6 +44,16 @@ import {
   type AdminActivityItem,
   type AdminRole,
 } from './admin.ts';
+import {
+  MASTER_SEED_CATEGORIES,
+  MASTER_SEED_SUBCATEGORIES,
+  PARTNER_SEED_CATEGORIES,
+  PARTNER_SEED_SUBCATEGORIES,
+  slugifyCategoryKey,
+  type CategoryScope,
+  type AdminCategoryRecord,
+  type AdminSubcategoryRecord,
+} from './admin-categories.ts';
 import type { ConflictRecord, ConflictResolutionChoice } from './conflicts.ts';
 
 export interface StoredAvailabilitySlot extends AvailabilitySlot {
@@ -215,6 +225,14 @@ let localConflicts: ConflictRecord[] = [
   },
 ];
 let localChatHistory: ChatbotHistoryEntry[] = [];
+let localCategories: AdminCategoryRecord[] = [
+  ...MASTER_SEED_CATEGORIES.map(c => ({ ...c })),
+  ...PARTNER_SEED_CATEGORIES.map(c => ({ ...c })),
+];
+let localSubcategories: AdminSubcategoryRecord[] = [
+  ...MASTER_SEED_SUBCATEGORIES.map(s => ({ ...s })),
+  ...PARTNER_SEED_SUBCATEGORIES.map(s => ({ ...s })),
+];
 let activeWorkspaceUser: User = localProfiles[0];
 
 // =============================================================================
@@ -1344,5 +1362,310 @@ export const dbCrud = {
       const { error } = await supabase.from('chatbot_history').delete().eq('user_id', userId);
       recordSupabaseResult(error);
     }
+  },
+
+  // --- ADMIN CATEGORIES & SUB-CATEGORIES (CRUD, STRICT MASTER vs PARTNER ISOLATION) ---
+  listCategories: async (
+    scope: CategoryScope,
+    ownerId?: string
+  ): Promise<AdminCategoryRecord[]> => {
+    if (canUseRemote()) {
+      let query = supabase
+        .from('service_categories')
+        .select('*')
+        .eq('scope', scope)
+        .order('sort_order', { ascending: true });
+      if (scope === 'partner' && ownerId) {
+        query = query.eq('owner_id', ownerId);
+      }
+      const { data, error } = await query;
+      if (recordSupabaseResult(error) && data && data.length > 0) {
+        return data.map((c: Record<string, unknown>) => ({
+          id: String(c.id),
+          scope: (c.scope as CategoryScope) || scope,
+          ownerId: String(c.owner_id || 'platform'),
+          key: String(c.key),
+          title: String(c.title),
+          icon: String(c.icon || '📁'),
+          description: String(c.description || ''),
+          isActive: Boolean(c.is_active),
+          sortOrder: Number(c.sort_order || 1),
+          createdAt: new Date(String(c.created_at || new Date().toISOString())),
+          updatedAt: new Date(String(c.updated_at || new Date().toISOString())),
+        }));
+      }
+    }
+    return localCategories
+      .filter(c => c.scope === scope && (!ownerId || scope === 'master' || c.ownerId === ownerId))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  },
+
+  createCategory: async (params: {
+    scope: CategoryScope;
+    ownerId?: string;
+    title: string;
+    icon?: string;
+    description?: string;
+    isActive?: boolean;
+  }): Promise<AdminCategoryRecord> => {
+    const scope = params.scope;
+    const ownerId = scope === 'master' ? 'platform' : params.ownerId || 'user-001';
+    const existingCount = localCategories.filter(c => c.scope === scope).length;
+    const created: AdminCategoryRecord = {
+      id: makeId(scope === 'master' ? 'mcat' : 'pcat'),
+      scope,
+      ownerId,
+      key: slugifyCategoryKey(params.title),
+      title: params.title.trim(),
+      icon: params.icon?.trim() || (scope === 'master' ? '🗂️' : '🏷️'),
+      description: params.description?.trim() || '',
+      isActive: params.isActive ?? true,
+      sortOrder: existingCount + 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    localCategories.push(created);
+
+    if (canUseRemote()) {
+      const { error } = await supabase.from('service_categories').insert({
+        id: created.id,
+        scope: created.scope,
+        owner_id: created.ownerId,
+        key: created.key,
+        title: created.title,
+        icon: created.icon,
+        description: created.description,
+        is_active: created.isActive,
+        sort_order: created.sortOrder,
+      });
+      recordSupabaseResult(error);
+    }
+    return created;
+  },
+
+  updateCategory: async (
+    categoryId: string,
+    scope: CategoryScope,
+    patch: Partial<Pick<AdminCategoryRecord, 'title' | 'icon' | 'description' | 'isActive' | 'sortOrder'>>
+  ): Promise<AdminCategoryRecord | null> => {
+    let updated: AdminCategoryRecord | null = null;
+    localCategories = localCategories.map(c => {
+      if (c.id === categoryId && c.scope === scope) {
+        updated = {
+          ...c,
+          ...patch,
+          key: patch.title ? slugifyCategoryKey(patch.title) : c.key,
+          updatedAt: new Date(),
+        };
+        return updated;
+      }
+      return c;
+    });
+
+    if (!updated) return null;
+
+    if (canUseRemote()) {
+      const dbPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (patch.title !== undefined) {
+        dbPatch.title = patch.title.trim();
+        dbPatch.key = slugifyCategoryKey(patch.title);
+      }
+      if (patch.icon !== undefined) dbPatch.icon = patch.icon;
+      if (patch.description !== undefined) dbPatch.description = patch.description;
+      if (patch.isActive !== undefined) dbPatch.is_active = patch.isActive;
+      if (patch.sortOrder !== undefined) dbPatch.sort_order = patch.sortOrder;
+
+      const { error } = await supabase
+        .from('service_categories')
+        .update(dbPatch)
+        .eq('id', categoryId)
+        .eq('scope', scope);
+      recordSupabaseResult(error);
+    }
+    return updated;
+  },
+
+  deleteCategory: async (categoryId: string, scope: CategoryScope): Promise<boolean> => {
+    const match = localCategories.find(c => c.id === categoryId && c.scope === scope);
+    if (!match) return false;
+    localCategories = localCategories.filter(c => !(c.id === categoryId && c.scope === scope));
+    localSubcategories = localSubcategories.filter(s => !(s.categoryId === categoryId && s.scope === scope));
+
+    if (canUseRemote()) {
+      const { error } = await supabase
+        .from('service_categories')
+        .delete()
+        .eq('id', categoryId)
+        .eq('scope', scope);
+      recordSupabaseResult(error);
+    }
+    return true;
+  },
+
+  listSubcategories: async (
+    scope: CategoryScope,
+    categoryId?: string
+  ): Promise<AdminSubcategoryRecord[]> => {
+    if (canUseRemote()) {
+      let query = supabase
+        .from('service_subcategories')
+        .select('*')
+        .eq('scope', scope)
+        .order('name', { ascending: true });
+      if (categoryId) query = query.eq('category_id', categoryId);
+      const { data, error } = await query;
+      if (recordSupabaseResult(error) && data && data.length > 0) {
+        return data.map((s: Record<string, unknown>) => ({
+          id: String(s.id),
+          categoryId: String(s.category_id),
+          scope: (s.scope as CategoryScope) || scope,
+          ownerId: String(s.owner_id || 'platform'),
+          name: String(s.name),
+          description: String(s.description || ''),
+          defaultBudget: Number(s.default_budget || 0),
+          isActive: Boolean(s.is_active),
+          createdAt: new Date(String(s.created_at || new Date().toISOString())),
+          updatedAt: new Date(String(s.updated_at || new Date().toISOString())),
+        }));
+      }
+    }
+    return localSubcategories.filter(
+      s => s.scope === scope && (!categoryId || s.categoryId === categoryId)
+    );
+  },
+
+  createSubcategory: async (params: {
+    scope: CategoryScope;
+    categoryId: string;
+    ownerId?: string;
+    name: string;
+    description?: string;
+    defaultBudget: number;
+    isActive?: boolean;
+  }): Promise<AdminSubcategoryRecord> => {
+    const parentCat = localCategories.find(
+      c => c.id === params.categoryId && c.scope === params.scope
+    );
+    if (!parentCat) {
+      throw new Error(`Parent ${params.scope} category not found: ${params.categoryId}`);
+    }
+    const ownerId = params.scope === 'master' ? 'platform' : params.ownerId || parentCat.ownerId;
+    const created: AdminSubcategoryRecord = {
+      id: makeId(params.scope === 'master' ? 'msub' : 'psub'),
+      categoryId: params.categoryId,
+      scope: params.scope,
+      ownerId,
+      name: params.name.trim(),
+      description: params.description?.trim() || '',
+      defaultBudget: Number(params.defaultBudget) || 0,
+      isActive: params.isActive ?? true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    localSubcategories.push(created);
+
+    if (canUseRemote()) {
+      const { error } = await supabase.from('service_subcategories').insert({
+        id: created.id,
+        category_id: created.categoryId,
+        scope: created.scope,
+        owner_id: created.ownerId,
+        name: created.name,
+        description: created.description,
+        default_budget: created.defaultBudget,
+        is_active: created.isActive,
+      });
+      recordSupabaseResult(error);
+    }
+    return created;
+  },
+
+  updateSubcategory: async (
+    subcategoryId: string,
+    scope: CategoryScope,
+    patch: Partial<Pick<AdminSubcategoryRecord, 'name' | 'description' | 'defaultBudget' | 'isActive'>>
+  ): Promise<AdminSubcategoryRecord | null> => {
+    let updated: AdminSubcategoryRecord | null = null;
+    localSubcategories = localSubcategories.map(s => {
+      if (s.id === subcategoryId && s.scope === scope) {
+        updated = {
+          ...s,
+          ...patch,
+          updatedAt: new Date(),
+        };
+        return updated;
+      }
+      return s;
+    });
+
+    if (!updated) return null;
+
+    if (canUseRemote()) {
+      const dbPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (patch.name !== undefined) dbPatch.name = patch.name.trim();
+      if (patch.description !== undefined) dbPatch.description = patch.description;
+      if (patch.defaultBudget !== undefined) dbPatch.default_budget = patch.defaultBudget;
+      if (patch.isActive !== undefined) dbPatch.is_active = patch.isActive;
+
+      const { error } = await supabase
+        .from('service_subcategories')
+        .update(dbPatch)
+        .eq('id', subcategoryId)
+        .eq('scope', scope);
+      recordSupabaseResult(error);
+    }
+    return updated;
+  },
+
+  deleteSubcategory: async (subcategoryId: string, scope: CategoryScope): Promise<boolean> => {
+    const match = localSubcategories.find(s => s.id === subcategoryId && s.scope === scope);
+    if (!match) return false;
+    localSubcategories = localSubcategories.filter(s => !(s.id === subcategoryId && s.scope === scope));
+
+    if (canUseRemote()) {
+      const { error } = await supabase
+        .from('service_subcategories')
+        .delete()
+        .eq('id', subcategoryId)
+        .eq('scope', scope);
+      recordSupabaseResult(error);
+    }
+    return true;
+  },
+
+  cloneMasterCategoryToPartner: async (
+    masterCategoryId: string,
+    partnerOwnerId = 'user-001'
+  ): Promise<{ category: AdminCategoryRecord; subcategories: AdminSubcategoryRecord[] }> => {
+    const masterCat = localCategories.find(
+      c => c.id === masterCategoryId && c.scope === 'master'
+    );
+    if (!masterCat) {
+      throw new Error(`Master category not found: ${masterCategoryId}`);
+    }
+    const partnerCat = await dbCrud.createCategory({
+      scope: 'partner',
+      ownerId: partnerOwnerId,
+      title: `${masterCat.title} (Custom)`,
+      icon: masterCat.icon,
+      description: masterCat.description,
+    });
+    const masterSubs = localSubcategories.filter(
+      s => s.categoryId === masterCategoryId && s.scope === 'master'
+    );
+    const createdSubs: AdminSubcategoryRecord[] = [];
+    for (const sub of masterSubs) {
+      const clonedSub = await dbCrud.createSubcategory({
+        scope: 'partner',
+        categoryId: partnerCat.id,
+        ownerId: partnerOwnerId,
+        name: sub.name,
+        description: sub.description,
+        defaultBudget: sub.defaultBudget,
+        isActive: sub.isActive,
+      });
+      createdSubs.push(clonedSub);
+    }
+    return { category: partnerCat, subcategories: createdSubs };
   },
 };

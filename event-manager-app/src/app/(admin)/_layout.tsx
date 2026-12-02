@@ -33,6 +33,8 @@ export default function AdminLayout() {
               }}
             >
               <Stack.Screen name="overview" />
+              <Stack.Screen name="master-categories" />
+              <Stack.Screen name="partner-categories" />
               <Stack.Screen name="team" />
               <Stack.Screen name="billing" />
               <Stack.Screen name="activity" />

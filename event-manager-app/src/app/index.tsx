@@ -13,14 +13,14 @@ export default function App() {
     let isMounted = true;
     const checkAuth = async () => {
       if (AUTH_BYPASS_FOR_PREVIEW) {
-        router.replace('/(mobile)/home');
+        router.replace('/(auth)/calendar');
         return;
       }
       await getAuth.init();
       if (!isMounted) return;
       const user = getAuth.getCurrentUser();
       if (user) {
-        router.replace(isMobile || isTablet ? '/(mobile)/home' : '/(auth)/dashboard');
+        router.replace('/(auth)/calendar');
       } else {
         router.replace('/login');
       }

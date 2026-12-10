@@ -18,6 +18,7 @@ interface BookingDetailDrawerProps {
   visible: boolean;
   booking: Booking | null;
   role?: 'requester' | 'provider';
+  readOnly?: boolean;
   onClose: () => void;
   onMessage?: (booking: Booking) => void;
   onRequestChange?: (booking: Booking) => void;
@@ -28,6 +29,7 @@ export function BookingDetailDrawer({
   visible,
   booking,
   role = 'requester',
+  readOnly = false,
   onClose,
   onMessage,
   onRequestChange,
@@ -182,8 +184,9 @@ export function BookingDetailDrawer({
           <View style={styles.footer}>
             {onMessage && (
               <TouchableOpacity
-                style={styles.messageBtn}
-                onPress={() => onMessage(booking)}
+                style={[styles.messageBtn, readOnly && { opacity: 0.45 }]}
+                disabled={readOnly}
+                onPress={() => !readOnly && onMessage(booking)}
               >
                 <Text style={styles.messageBtnText}>Message</Text>
               </TouchableOpacity>
@@ -191,8 +194,9 @@ export function BookingDetailDrawer({
 
             {onRequestChange && (
               <TouchableOpacity
-                style={styles.changeBtn}
-                onPress={() => onRequestChange(booking)}
+                style={[styles.changeBtn, readOnly && { opacity: 0.45 }]}
+                disabled={readOnly}
+                onPress={() => !readOnly && onRequestChange(booking)}
               >
                 <Text style={styles.changeBtnText}>Request change</Text>
               </TouchableOpacity>
@@ -200,8 +204,9 @@ export function BookingDetailDrawer({
 
             {onCancelBooking && booking.status !== 'cancelled' && (
               <TouchableOpacity
-                style={styles.cancelBtn}
-                onPress={() => onCancelBooking(booking.id)}
+                style={[styles.cancelBtn, readOnly && { opacity: 0.45 }]}
+                disabled={readOnly}
+                onPress={() => !readOnly && onCancelBooking(booking.id)}
               >
                 <Text style={styles.cancelBtnText}>Cancel…</Text>
               </TouchableOpacity>

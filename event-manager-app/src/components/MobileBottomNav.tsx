@@ -21,7 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'schedule', label: 'Calendar', route: '/calendar', icon: '📅' },
   { key: 'map', label: 'Map', route: '/calendar?mode=map', icon: '🗺️' },
   { key: 'chatbot', label: 'Chatbot', route: '/chatbot', icon: '🤖' },
-  { key: 'noticeboard', label: 'Requests', route: '/requests', icon: '📋' },
+  { key: 'noticeboard', label: 'Noticeboard', route: '/requests', icon: '📋' },
   { key: 'jobs', label: 'Jobs', route: '/referrals', icon: '💼' },
   { key: 'profile', label: 'Profile', route: '/dashboard', icon: '👤' },
 ];
@@ -98,9 +98,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
     borderRadius: 8,
-    minWidth: 48,
+    minWidth: 44,
+    flex: 1,
   },
   tabButtonActive: {
     backgroundColor: 'rgba(245, 166, 35, 0.12)',
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 1.05 }],
   },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '500',
     color: '#64748B',
   },

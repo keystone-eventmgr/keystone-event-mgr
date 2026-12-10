@@ -25,7 +25,7 @@ export default function MobileCalendarScreen() {
   const days = getMobileCalendarDays();
   const [selected, setSelected] = useState(23);
   const [selectedMapStop, setSelectedMapStop] = useState<(typeof SEED_MAP_LOCATIONS)[number] | null>(null);
-  const [view, setView] = useState<'Day'|'Week'|'Month'>('Day');
+  const [view, setView] = useState<'Day'|'Week'|'Month'>('Month');
   const [schedule, setSchedule] = useState<MobileScheduleSlot[]>(() => getDaySchedule(23));
   const { isTablet, isDesktop } = useResponsive();
 

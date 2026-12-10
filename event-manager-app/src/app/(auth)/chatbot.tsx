@@ -182,8 +182,8 @@ export default function ChatbotScreen() {
             <View style={styles.botAvatar}>
               <Text style={styles.botAvatarText}>🤖</Text>
             </View>
-            <View>
-              <Text style={styles.headerTitle}>Event Command Chatbot</Text>
+            <View style={styles.headerTextWrap}>
+              <Text style={styles.headerTitle} numberOfLines={1}>Event Command Chatbot</Text>
               <Text style={styles.headerSub} numberOfLines={1}>
                 Account: {activeEmail} · Type any action
               </Text>
@@ -436,6 +436,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minWidth: 0,
+  },
+  headerTextWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   botAvatar: {
     width: 40,
@@ -462,6 +467,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 0,
   },
   dbStatusPill: {
     paddingHorizontal: 10,

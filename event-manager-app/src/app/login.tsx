@@ -14,7 +14,7 @@ export default function LoginScreen() {
 
   useEffect(() => {
     if (AUTH_BYPASS_FOR_PREVIEW) {
-      router.replace('/(mobile)/home');
+      router.replace('/(auth)/calendar');
     }
   }, []);
 
@@ -29,7 +29,7 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     const success = await getAuth.login(email, password);
     if (success) {
-      router.replace(isMobile || isTablet ? '/(mobile)/home' : '/(auth)/dashboard');
+      router.replace('/(auth)/calendar');
     } else {
       Alert.alert('Login Failed', 'Invalid credentials. Try: partner@event.local');
     }

@@ -20,6 +20,7 @@ interface DayPopoverProps {
   bookings: Booking[];
   requests: ServiceRequest[];
   conflict?: ConflictRecord;
+  readOnly?: boolean;
   onClose: () => void;
   onAddEvent: (date: Date) => void;
   onOpenDayAgenda: (date: Date) => void;
@@ -32,6 +33,7 @@ export function DayPopover({
   bookings,
   requests,
   conflict,
+  readOnly = false,
   onClose,
   onAddEvent,
   onOpenDayAgenda,
@@ -143,13 +145,17 @@ export function DayPopover({
           {/* Actions */}
           <View style={styles.actionsFooter}>
             <TouchableOpacity
-              style={styles.addEventBtn}
+              style={[styles.addEventBtn, readOnly && { opacity: 0.45, backgroundColor: '#334155', borderColor: '#475569' }]}
+              disabled={readOnly}
               onPress={() => {
+                if (readOnly) return;
                 onClose();
                 onAddEvent(date);
               }}
             >
-              <Text style={styles.addEventBtnText}>+ Add event</Text>
+              <Text style={[styles.addEventBtnText, readOnly && { color: '#94A3B8' }]}>
+                {readOnly ? 'View Only (Past)' : '+ Add event'}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -159,7 +165,7 @@ export function DayPopover({
                 onOpenDayAgenda(date);
               }}
             >
-              <Text style={styles.openDayBtnText}>Open day → Agenda</Text>
+              <Text style={styles.openDayBtnText}>Open day</Text>
             </TouchableOpacity>
           </View>
         </View>

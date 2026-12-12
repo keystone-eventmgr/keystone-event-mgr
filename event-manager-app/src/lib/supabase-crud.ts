@@ -56,6 +56,8 @@ import {
 } from './admin-categories.ts';
 import type { ConflictRecord, ConflictResolutionChoice } from './conflicts.ts';
 import { generateNorthwindTestSeed } from './northwind-seed.ts';
+import { DEFAULT_TIME_ZONE, zonedTimeToUtcDate } from './ics.ts';
+import { syncBookingReminders } from './reminder-ladder.ts';
 
 const NORTHWIND_EXTENDED_SEED = generateNorthwindTestSeed();
 
@@ -247,6 +249,17 @@ let activeWorkspaceUser: User = localProfiles[0];
 
 export const dbCrud = {
   getSyncState: (): DatabaseSyncState => ({ ...syncState }),
+  getLocalCalendarSnapshot: (userId?: string) => ({
+    availability: (userId ? localAvailability.filter(s => s.userId === userId) : [...localAvailability])
+      .map(({ date, startTime, endTime }) => ({ date, startTime, endTime })),
+    bookings: userId
+      ? localBookings.filter(b => b.providerId === userId || b.partnerId === userId)
+      : [...localBookings],
+    requests: userId
+      ? localRequests.filter(r => r.providerId === userId || r.requesterId === userId)
+      : [...localRequests],
+    conflicts: localConflicts.map(c => ({ ...c })),
+  }),
   checkHealth: async (): Promise<SupabaseHealthStatus> => {
     const status = await checkSupabaseConnection();
     supabaseBackoffUntil = status.tablesReady ? 0 : Date.now() + 30000;
@@ -405,16 +418,32 @@ export const dbCrud = {
   createBooking: async (
     input: Omit<Booking, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { status?: Booking['status'] }
   ): Promise<Booking> => {
+    const id = makeId('b');
+    const dateObj = input.date instanceof Date ? input.date : new Date(`${toISODate(input.date)}T00:00:00`);
+    const timeZone = input.timeZone || DEFAULT_TIME_ZONE;
+    const startAtUtc = input.startAtUtc || zonedTimeToUtcDate(dateObj, input.startTime, timeZone).toISOString();
+    const endAtUtc = input.endAtUtc || zonedTimeToUtcDate(dateObj, input.endTime, timeZone).toISOString();
+    const icsUid = input.icsUid || `booking-${id}@keystoneeventmgr.app`;
     const newBooking: Booking = {
-      id: makeId('b'),
+      id,
       providerId: input.providerId,
       partnerId: input.partnerId,
-      date: input.date instanceof Date ? input.date : new Date(`${toISODate(input.date)}T00:00:00`),
+      date: dateObj,
       startTime: input.startTime,
       endTime: input.endTime,
       status: input.status || 'pending',
       totalAmount: input.totalAmount,
       referralId: input.referralId,
+      timeZone,
+      startAtUtc,
+      endAtUtc,
+      icsUid,
+      sequence: input.sequence ?? 0,
+      title: input.title || input.partnerId,
+      location: input.location,
+      organizerName: input.organizerName,
+      organizerEmail: input.organizerEmail,
+      checklist: input.checklist,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -425,34 +454,50 @@ export const dbCrud = {
         id: newBooking.id,
         provider_id: newBooking.providerId,
         partner_id: newBooking.partnerId,
-        title: newBooking.partnerId,
+        title: newBooking.title,
+        location: newBooking.location ?? null,
         date: toISODate(newBooking.date),
         start_time: newBooking.startTime,
         end_time: newBooking.endTime,
+        time_zone: newBooking.timeZone,
+        start_at_utc: newBooking.startAtUtc,
+        end_at_utc: newBooking.endAtUtc,
+        ics_uid: newBooking.icsUid,
+        sequence: newBooking.sequence,
         status: newBooking.status,
         total_amount: newBooking.totalAmount,
         referral_id: newBooking.referralId ?? null,
       });
       recordSupabaseResult(error);
     }
+    void syncBookingReminders(newBooking);
     return newBooking;
   },
 
   updateBooking: async (
     bookingId: string,
-    patch: Partial<Pick<Booking, 'date' | 'startTime' | 'endTime' | 'status' | 'totalAmount' | 'partnerId'>>
+    patch: Partial<Pick<Booking, 'date' | 'startTime' | 'endTime' | 'status' | 'totalAmount' | 'partnerId' | 'timeZone' | 'location' | 'title' | 'mutedReminders'>>
   ): Promise<Booking | null> => {
     let updated: Booking | null = null;
     localBookings = localBookings.map(b => {
       if (b.id === bookingId) {
+        const nextDate = patch.date
+          ? patch.date instanceof Date
+            ? patch.date
+            : new Date(`${toISODate(patch.date)}T00:00:00`)
+          : b.date;
+        const nextStart = patch.startTime || b.startTime;
+        const nextEnd = patch.endTime || b.endTime;
+        const nextTz = patch.timeZone || b.timeZone || DEFAULT_TIME_ZONE;
         updated = {
           ...b,
           ...patch,
-          date: patch.date
-            ? patch.date instanceof Date
-              ? patch.date
-              : new Date(`${toISODate(patch.date)}T00:00:00`)
-            : b.date,
+          date: nextDate,
+          timeZone: nextTz,
+          startAtUtc: zonedTimeToUtcDate(nextDate, nextStart, nextTz).toISOString(),
+          endAtUtc: zonedTimeToUtcDate(nextDate, nextEnd, nextTz).toISOString(),
+          icsUid: b.icsUid || `booking-${b.id}@keystoneeventmgr.app`,
+          sequence: (b.sequence ?? 0) + 1,
           updatedAt: new Date(),
         };
         return updated;
@@ -468,9 +513,19 @@ export const dbCrud = {
       if (patch.status) dbPatch.status = patch.status;
       if (patch.totalAmount !== undefined) dbPatch.total_amount = patch.totalAmount;
       if (patch.partnerId) dbPatch.partner_id = patch.partnerId;
+      const updatedBooking = updated as Booking | null;
+      if (updatedBooking) {
+        dbPatch.sequence = updatedBooking.sequence;
+        dbPatch.start_at_utc = updatedBooking.startAtUtc;
+        dbPatch.end_at_utc = updatedBooking.endAtUtc;
+        dbPatch.time_zone = updatedBooking.timeZone;
+      }
 
       const { error } = await supabase.from('bookings').update(dbPatch).eq('id', bookingId);
       recordSupabaseResult(error);
+    }
+    if (updated) {
+      void syncBookingReminders(updated);
     }
     return updated;
   },

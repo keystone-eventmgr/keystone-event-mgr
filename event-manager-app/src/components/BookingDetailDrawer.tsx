@@ -2,7 +2,7 @@
  * X2 — Booking Detail Drawer (CalBridge Wireframe X2)
  * 480px shared booking record with requester & provider role variants, windows & crew details.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,9 @@ import {
 } from 'react-native';
 import type { Booking } from '@/types';
 import { useResponsive } from '@/lib/useResponsive';
+import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
+import { FEATURE_FLAGS } from '@/lib/feature-flags';
+import { buildRunningLateMessage } from '@/lib/reminder-ladder';
 
 interface BookingDetailDrawerProps {
   visible: boolean;
@@ -36,6 +39,8 @@ export function BookingDetailDrawer({
   onCancelBooking,
 }: BookingDetailDrawerProps) {
   const { isMobile } = useResponsive();
+  const [arrivalFeedback, setArrivalFeedback] = useState<string | null>(null);
+  const [muted, setMuted] = useState<boolean>(Boolean(booking?.mutedReminders));
   if (!booking) return null;
 
   const bkCode = `BK-${booking.id.substring(0, 4).toUpperCase()}`;
@@ -170,6 +175,53 @@ export function BookingDetailDrawer({
                 Crew 1 (Lead Audio + Video Op) · Cargo Van 2 · LED wall 6×3 m rigging
               </Text>
             </View>
+
+            {/* Add to Device Calendar (Apple .ics, Google, Outlook) */}
+            <AddToCalendarMenu booking={booking} />
+
+            {/* Smart Arrival & Reminder Actions (available directly on the booking page) */}
+            {FEATURE_FLAGS.SMART_REMINDERS && booking.status !== 'cancelled' && (
+              <View style={styles.reminderCard}>
+                <View style={styles.reminderHeaderRow}>
+                  <Text style={styles.reminderHeading}>🚗 Smart Arrival & Reminders</Text>
+                  <TouchableOpacity
+                    style={[styles.muteChip, muted && styles.muteChipActive]}
+                    onPress={() => {
+                      const next = !muted;
+                      setMuted(next);
+                      setArrivalFeedback(next ? 'Reminders muted for this appointment' : 'Reminders enabled');
+                    }}
+                  >
+                    <Text style={[styles.muteChipText, muted && styles.muteChipTextActive]}>
+                      {muted ? '🔕 Muted' : '🔔 Active'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.arrivalActionsRow}>
+                  <TouchableOpacity
+                    style={styles.onMyWayBtn}
+                    disabled={readOnly}
+                    onPress={() => setArrivalFeedback("✓ Confirmed: I'm on my way (remaining reminders cancelled)")}
+                  >
+                    <Text style={styles.onMyWayBtnText}>I&apos;m on my way</Text>
+                  </TouchableOpacity>
+
+                  {([5, 10, 15] as const).map((mins) => (
+                    <TouchableOpacity
+                      key={mins}
+                      style={styles.lateBtn}
+                      disabled={readOnly}
+                      onPress={() => setArrivalFeedback(`✓ Sent: "${buildRunningLateMessage(booking, mins)}"`)}
+                    >
+                      <Text style={styles.lateBtnText}>+{mins}m late</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                {arrivalFeedback && <Text style={styles.arrivalFeedbackText}>{arrivalFeedback}</Text>}
+              </View>
+            )}
 
             {/* Activity Audit Trail */}
             <View style={styles.auditBox}>
@@ -464,4 +516,46 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 13,
   },
+  reminderCard: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 12,
+    gap: 8,
+    marginTop: 10,
+  },
+  reminderHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  reminderHeading: { fontSize: 12, fontWeight: '700', color: '#0F172A' },
+  muteChip: {
+    backgroundColor: '#E2E8F0',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  muteChipActive: { backgroundColor: '#1E293B' },
+  muteChipText: { fontSize: 11, fontWeight: '700', color: '#334155' },
+  muteChipTextActive: { color: '#F5A623' },
+  arrivalActionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  onMyWayBtn: {
+    backgroundColor: '#10B981',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  onMyWayBtnText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
+  lateBtn: {
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+  },
+  lateBtnText: { fontSize: 11, fontWeight: '700', color: '#92400E' },
+  arrivalFeedbackText: { fontSize: 11, fontWeight: '700', color: '#0F766E' },
 });

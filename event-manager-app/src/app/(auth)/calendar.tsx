@@ -13,6 +13,7 @@ import { useReferralSystem } from '@/lib/referral-hook';
 import { getAuth, mockUsers } from '@/lib/auth';
 import { EVENT_SERVICE_CATEGORIES, servicesCatalog } from '@/lib/services';
 import { conflictsApi, type ConflictRecord, type ConflictResolutionChoice } from '@/lib/conflicts';
+import { dbCrud } from '@/lib/supabase-crud';
 import { ConflictResolverDrawer } from '@/components/ConflictResolverDrawer';
 import { DayPopover } from '@/components/DayPopover';
 import { BookingDetailDrawer } from '@/components/BookingDetailDrawer';
@@ -85,23 +86,13 @@ export default function CalendarScreen() {
   });
   const [selectedDate, setSelectedDate] = useState<Date>(() => getSystemToday());
 
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; bookingId?: string }>();
 
   // Primary View Mode: 'calendar' (schedule & views) | 'map' (interactive venue navigator)
   const primaryTab: 'calendar' | 'map' = params?.mode === 'map' ? 'map' : 'calendar';
 
   // View Mode: 'today' | 'week' | 'month' (default) | 'full_list' | 'date_range'
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
-
-  // Always default to Month View & current global system date whenever users open or return to Calendar
-  useFocusEffect(
-    useCallback(() => {
-      const t = getSystemToday();
-      setViewMode('month');
-      setSelectedDate(t);
-      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
-    }, [])
-  );
 
   // Date Range state for 'Select From Date – To Date'
   const [fromDate, setFromDate] = useState<Date>(() => getSystemToday());
@@ -123,12 +114,39 @@ export default function CalendarScreen() {
   // Active Tab for Selected Date Focus: 'timeline' | 'requests' | 'work_orders'
   const [dayFocusTab, setDayFocusTab] = useState<'timeline' | 'requests' | 'work_orders'>('timeline');
 
-  // Data State
-  const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [requests, setRequests] = useState<ServiceRequest[]>([]);
-  const [conflicts, setConflicts] = useState<ConflictRecord[]>([]);
+  // Data State (initialized synchronously from local snapshot to prevent empty 0-count flash)
+  const initialSnapshot = useMemo(
+    () => dbCrud.getLocalCalendarSnapshot(user?.id || 'user-001'),
+    [user?.id]
+  );
+  const [slots, setSlots] = useState<AvailabilitySlot[]>(() => initialSnapshot.availability);
+  const [bookings, setBookings] = useState<Booking[]>(() => initialSnapshot.bookings);
+  const [requests, setRequests] = useState<ServiceRequest[]>(() => initialSnapshot.requests);
+  const [conflicts, setConflicts] = useState<ConflictRecord[]>(() => initialSnapshot.conflicts);
   const [loading, setLoading] = useState(false);
+
+  // Always default to Month View & current global system date whenever users open or return to Calendar
+  // If opened via notification/ICS deep link (?bookingId=...), jump to that booking's date and open its drawer
+  useFocusEffect(
+    useCallback(() => {
+      if (params?.bookingId) {
+        const target = bookings.find((b) => b.id === params.bookingId);
+        if (target) {
+          const bDate = target.date instanceof Date ? target.date : new Date(target.date);
+          setViewMode('month');
+          setSelectedDate(bDate);
+          setCurrentMonth(new Date(bDate.getFullYear(), bDate.getMonth(), 1));
+          setSelectedBooking(target);
+          setDrawerBooking(target);
+          return;
+        }
+      }
+      const t = getSystemToday();
+      setViewMode('month');
+      setSelectedDate(t);
+      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
+    }, [params?.bookingId, bookings])
+  );
 
   // Wireframe X1 Conflict Drawer State
   const [selectedConflict, setSelectedConflict] = useState<ConflictRecord | null>(null);

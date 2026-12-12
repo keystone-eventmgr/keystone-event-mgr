@@ -8,6 +8,8 @@
  * Secondary cards: "Upcoming events" and "Messages"
  */
 
+import { getSystemToday } from './calendar-views.ts';
+
 export function formatINR(amount: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -236,6 +238,54 @@ export const SEED_REQUEST_DASHBOARD: DashboardData = {
  */
 export function getDashboardData(mode: DashboardMode): DashboardData {
   return mode === 'provide' ? SEED_PROVIDE_DASHBOARD : SEED_REQUEST_DASHBOARD;
+}
+
+/**
+ * Returns dashboard state synchronized with the live global system date as per region,
+ * matching the Calendar screen's current date context.
+ */
+export function getLiveDashboardData(
+  mode: DashboardMode,
+  today: Date = getSystemToday()
+): DashboardData {
+  const base = getDashboardData(mode);
+  const currentDateText = today.toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  const addDays = (days: number) =>
+    new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+  const fmtShort = (d: Date) =>
+    d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+  const upcomingEvents: UpcomingEventItem[] = base.upcomingEvents.map((ev, idx) => {
+    const targetDay = addDays(idx + 1);
+    const timePart = ev.datetime.includes('·') ? ev.datetime.split('·')[1].trim() : '10:00';
+    return {
+      ...ev,
+      datetime: `${fmtShort(targetDay)} · ${timePart}`,
+    };
+  });
+
+  return {
+    ...base,
+    currentDateText,
+    upcomingEvents,
+  };
+}
+
+export function getLiveNextUpDestination(today: Date = getSystemToday()): NextUpDestination {
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  const dayLabel = tomorrow.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+  return {
+    ...SEED_NEXT_UP_DESTINATION,
+    timeWindow: `${dayLabel} · 09:00 AM – 12:00 PM`,
+  };
 }
 
 /**

@@ -154,16 +154,45 @@ export default function ReferralDashboard() {
     }
   };
 
+  const shareableWebUrl =
+    typeof window !== 'undefined' && window.location?.origin
+      ? `${window.location.origin}/refer/${userId}`
+      : `https://keystoneeventmgr-po52.vercel.app/refer/${userId}`;
+
   const handleCopyLink = async () => {
+    const shareMessage = `Join me on Keystone! Use my referral link to book premier event services: ${shareableWebUrl}`;
     try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({
+          title: 'Keystone Partner Invitation',
+          text: shareMessage,
+          url: shareableWebUrl,
+        });
+        toastRef.current?.show({ message: '✓ Referral invite shared!', type: 'success' });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareableWebUrl);
+        toastRef.current?.show({ message: `✓ Copied referral link: ${shareableWebUrl}`, type: 'success' });
+        return;
+      }
       await Share.share({
-        message: `Join me on Keystone! Use my referral link to book premier event services:\n${referralLink}`,
-        url: referralLink,
+        message: shareMessage,
+        url: shareableWebUrl,
         title: 'Keystone Partner Invitation',
       });
-      toastRef.current?.show({ message: 'Referral link ready to share!', type: 'success' });
+      toastRef.current?.show({ message: '✓ Referral link ready to share!', type: 'success' });
     } catch {
-      toastRef.current?.show({ message: `Referral link: ${referralLink}`, type: 'info' });
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareableWebUrl);
+          toastRef.current?.show({ message: `✓ Copied referral link: ${shareableWebUrl}`, type: 'success' });
+          return;
+        } catch {
+          // ignore
+        }
+      }
+      toastRef.current?.show({ message: `Referral link: ${shareableWebUrl}`, type: 'info' });
     }
   };
 

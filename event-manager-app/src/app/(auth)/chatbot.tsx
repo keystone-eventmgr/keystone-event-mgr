@@ -80,9 +80,20 @@ export default function ChatbotScreen() {
   );
 
   useEffect(() => {
-    dbCrud.checkHealth().then((health) => {
-      setDbReady(health.tablesReady);
-    });
+    let mounted = true;
+    const timeout = new Promise<{ tablesReady: boolean }>((resolve) =>
+      setTimeout(() => resolve({ tablesReady: false }), 2500)
+    );
+    Promise.race([dbCrud.checkHealth(), timeout])
+      .then((health) => {
+        if (mounted) setDbReady(health.tablesReady);
+      })
+      .catch(() => {
+        if (mounted) setDbReady(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const scrollToBottom = () => {

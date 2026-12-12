@@ -22,10 +22,10 @@ import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
 import {
   DashboardMode,
-  getDashboardData,
+  getLiveDashboardData,
+  getLiveNextUpDestination,
   formatKPIValue,
   ActionInboxItem,
-  SEED_NEXT_UP_DESTINATION,
   getDashboardVoiceSummary,
 } from '@/lib/partner-dashboard';
 
@@ -33,7 +33,8 @@ export default function PartnerDashboardScreen() {
   const { isMobile, isTablet } = useResponsive();
   const [mode, setMode] = useState<DashboardMode>('provide');
 
-  const data = getDashboardData(mode);
+  const data = getLiveDashboardData(mode);
+  const nextUpDestination = getLiveNextUpDestination();
 
   const handleActionClick = (item: ActionInboxItem) => {
     if (item.targetRoute) {
@@ -42,7 +43,7 @@ export default function PartnerDashboardScreen() {
   };
 
   const handleOpenGoogleMaps = async () => {
-    const dest = SEED_NEXT_UP_DESTINATION;
+    const dest = nextUpDestination;
     const query = encodeURIComponent(`${dest.venueName}, ${dest.address}`);
     const url = `https://www.google.com/maps/search/?api=1&query=${query}`;
     try {
@@ -56,19 +57,19 @@ export default function PartnerDashboardScreen() {
   };
 
   const handleCallVenue = async () => {
-    const tel = `tel:${SEED_NEXT_UP_DESTINATION.phone.replace(/[^0-9+]/g, '')}`;
+    const tel = `tel:${nextUpDestination.phone.replace(/[^0-9+]/g, '')}`;
     try {
       await Linking.openURL(tel);
     } catch {
       Alert.alert(
         'Coordinator Contact',
-        `Phone: ${SEED_NEXT_UP_DESTINATION.phone}\nClient: ${SEED_NEXT_UP_DESTINATION.client}`
+        `Phone: ${nextUpDestination.phone}\nClient: ${nextUpDestination.client}`
       );
     }
   };
 
   const handleReadAloud = () => {
-    const text = getDashboardVoiceSummary(SEED_NEXT_UP_DESTINATION);
+    const text = getDashboardVoiceSummary(nextUpDestination);
     Alert.alert('🔊 Voice Summary', text);
   };
 
@@ -193,20 +194,20 @@ export default function PartnerDashboardScreen() {
                     <Text style={styles.nextEventStatusText}>NEXT STOP</Text>
                   </View>
                   <Text style={styles.nextEventDistance}>
-                    {SEED_NEXT_UP_DESTINATION.distanceKm} km away
+                    {nextUpDestination.distanceKm} km away
                   </Text>
                 </View>
                 <Text style={styles.nextEventTitle}>
-                  {SEED_NEXT_UP_DESTINATION.title} · {SEED_NEXT_UP_DESTINATION.client}
+                  {nextUpDestination.title} · {nextUpDestination.client}
                 </Text>
                 <Text style={styles.nextEventVenue}>
-                  {SEED_NEXT_UP_DESTINATION.venueName}
+                  {nextUpDestination.venueName}
                 </Text>
                 <Text style={styles.nextEventAddress}>
-                  {SEED_NEXT_UP_DESTINATION.address}
+                  {nextUpDestination.address}
                 </Text>
                 <Text style={styles.nextEventTime}>
-                  🕒 {SEED_NEXT_UP_DESTINATION.timeWindow}
+                  🕒 {nextUpDestination.timeWindow}
                 </Text>
               </View>
             </View>

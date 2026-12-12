@@ -46,6 +46,20 @@ export interface Booking {
   status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
   totalAmount: number;
   referralId?: string;
+  /** IANA time zone (e.g. 'Asia/Kolkata') */
+  timeZone?: string;
+  /** ISO UTC start/end timestamps */
+  startAtUtc?: string;
+  endAtUtc?: string;
+  /** Stable RFC 5545 UID & SEQUENCE for .ics updates/cancellations */
+  icsUid?: string;
+  sequence?: number;
+  title?: string;
+  location?: string;
+  organizerName?: string;
+  organizerEmail?: string;
+  checklist?: string[];
+  mutedReminders?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

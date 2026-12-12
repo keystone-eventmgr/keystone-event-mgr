@@ -24,11 +24,21 @@ import {
   DigestFrequency,
   togglePreferenceChannel,
 } from '@/lib/notification-preferences';
+import { CalendarSubscriptionCard } from '@/components/CalendarSubscriptionCard';
+import { PushPermissionModal } from '@/components/PushPermissionModal';
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  type ReminderLadderSettings,
+} from '@/lib/reminder-ladder';
+import { getAuth } from '@/lib/auth';
 
 export default function NotificationPreferencesScreen() {
   const { isMobile, isTablet } = useResponsive();
   const [state, setState] = useState<NotificationPreferencesState>(INITIAL_PREFERENCES_STATE);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [pushModalVisible, setPushModalVisible] = useState(false);
+  const [reminderSettings, setReminderSettings] = useState<ReminderLadderSettings>(DEFAULT_REMINDER_SETTINGS);
+  const userId = getAuth.getCurrentUser()?.id || 'user-001';
 
   const handleToggle = (rowId: string, channel: 'inApp' | 'email' | 'mobilePush') => {
     setState((prev) => ({
@@ -296,8 +306,86 @@ export default function NotificationPreferencesScreen() {
               </View>
             </View>
           </View>
+
+          {/* Phase 2: Private Calendar Subscription */}
+          <View style={{ marginTop: 20 }}>
+            <CalendarSubscriptionCard userId={userId} />
+          </View>
+
+          {/* Phase 3 & 4: Web Push & Smart Reminder Ladder Settings */}
+          <View style={styles.smartCard}>
+            <View style={styles.smartHeaderRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.smartTitle}>🔔 Device Push & Smart Arrival Reminders</Text>
+                <Text style={styles.smartSubtitle}>
+                  Configure travel time, buffer, and whether app push or calendar alarms handle reminders (avoids double alerts).
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.pushSetupBtn}
+                onPress={() => setPushModalVisible(true)}
+              >
+                <Text style={styles.pushSetupBtnText}>Enable Device Push</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.smartFieldsRow}>
+              <View style={styles.smartFieldCol}>
+                <Text style={styles.timeInputLabel}>Default Travel Time (mins)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  keyboardType="numeric"
+                  value={String(reminderSettings.travelMinutes)}
+                  onChangeText={(v) =>
+                    setReminderSettings((p) => ({ ...p, travelMinutes: parseInt(v, 10) || 0 }))
+                  }
+                />
+              </View>
+              <View style={styles.smartFieldCol}>
+                <Text style={styles.timeInputLabel}>Arrival Buffer (mins)</Text>
+                <TextInput
+                  style={styles.timeInput}
+                  keyboardType="numeric"
+                  value={String(reminderSettings.bufferMinutes)}
+                  onChangeText={(v) =>
+                    setReminderSettings((p) => ({ ...p, bufferMinutes: parseInt(v, 10) || 0 }))
+                  }
+                />
+              </View>
+            </View>
+
+            <Text style={styles.timeInputLabel}>Reminder Delivery Source (Avoid Double Alerts)</Text>
+            <View style={styles.sourceRow}>
+              {(
+                [
+                  { id: 'app_push', label: 'App Push (Recommended)' },
+                  { id: 'calendar_alarms', label: 'Calendar Alarms Only' },
+                  { id: 'both', label: 'Both' },
+                ] as const
+              ).map((opt) => {
+                const active = reminderSettings.reminderSource === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    style={[styles.sourceChip, active && styles.sourceChipActive]}
+                    onPress={() => setReminderSettings((p) => ({ ...p, reminderSource: opt.id }))}
+                  >
+                    <Text style={[styles.sourceChipText, active && styles.sourceChipTextActive]}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
         </View>
       </ScrollView>
+
+      <PushPermissionModal
+        visible={pushModalVisible}
+        userId={userId}
+        onClose={() => setPushModalVisible(false)}
+      />
     </View>
   );
 }
@@ -334,6 +422,44 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     letterSpacing: -0.5,
   },
+  smartCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 12,
+  },
+  smartHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  smartTitle: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  smartSubtitle: { fontSize: 13, color: '#475569', marginTop: 2 },
+  pushSetupBtn: {
+    backgroundColor: '#F5A623',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  pushSetupBtnText: { fontSize: 12, fontWeight: '800', color: '#0F172A' },
+  smartFieldsRow: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
+  smartFieldCol: { flex: 1, minWidth: 140, gap: 4 },
+  sourceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sourceChip: {
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  sourceChipActive: { backgroundColor: '#1E293B', borderColor: '#1E293B' },
+  sourceChipText: { fontSize: 12, fontWeight: '600', color: '#334155' },
+  sourceChipTextActive: { color: '#F5A623', fontWeight: '700' },
   screenSubtitle: {
     fontSize: 14,
     color: '#64748B',

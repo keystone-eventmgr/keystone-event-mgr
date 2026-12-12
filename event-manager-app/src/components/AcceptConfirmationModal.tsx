@@ -11,8 +11,9 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import type { ServiceRequest } from '@/types';
+import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
+import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
 
 interface AcceptConfirmationModalProps {
   visible: boolean;
@@ -167,6 +168,24 @@ export function AcceptConfirmationModal({
                 </Text>
               </TouchableOpacity>
             </View>
+
+            {addToCalendar && (
+              <AddToCalendarMenu
+                compact
+                booking={{
+                  id: request.bookingId || request.id,
+                  providerId: request.providerId,
+                  partnerId: request.serviceName,
+                  date: request.date instanceof Date ? request.date : new Date(request.date),
+                  startTime: request.startTime || '10:00',
+                  endTime: request.endTime || '12:00',
+                  status: 'confirmed',
+                  totalAmount: request.estimatedAmount,
+                  createdAt: new Date(),
+                  updatedAt: new Date(),
+                } as Booking}
+              />
+            )}
           </ScrollView>
 
           {/* Footer */}

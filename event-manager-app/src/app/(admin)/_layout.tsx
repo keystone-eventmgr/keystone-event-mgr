@@ -2,14 +2,46 @@
  * Admin Console Root Layout (Screens A1–A6)
  * Features persistent dark sidebar navigation, responsive layout adaptation, and device mode switcher.
  */
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Stack } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { Stack, router, usePathname, useRootNavigationState } from 'expo-router';
 import AdminSidebar from '@/components/AdminSidebar';
 import { useResponsive } from '@/lib/useResponsive';
+import { getAuth } from '@/lib/auth';
 
 export default function AdminLayout() {
   const { isMobile, mode } = useResponsive();
+  const pathname = usePathname();
+  const rootNavigationState = useRootNavigationState();
+  const isNavReady = Boolean(rootNavigationState?.key);
+  const [adminUser, setAdminUser] = useState(() => getAuth.getCurrentAdminUser());
+  const [checking, setChecking] = useState(() => !getAuth.getCurrentAdminUser());
+
+  useEffect(() => {
+    let mounted = true;
+    getAuth.initAdmin().then(() => {
+      if (!mounted) return;
+      const currentAdmin = getAuth.getCurrentAdminUser();
+      setAdminUser(currentAdmin);
+      setChecking(false);
+      if (!currentAdmin && isNavReady) {
+        const redirectTarget = pathname || '/overview';
+        router.replace(`/admin/login?redirect=${encodeURIComponent(redirectTarget)}` as any);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [isNavReady, pathname]);
+
+  if (checking || !adminUser || adminUser.role !== 'admin') {
+    return (
+      <View style={styles.authGate}>
+        <ActivityIndicator size="large" color="#F5A623" />
+        <Text style={styles.authGateText}>Verifying administrator access…</Text>
+      </View>
+    );
+  }
 
   const isSimulatedMobile = mode === 'mobile';
   const isSimulatedTablet = mode === 'tablet';
@@ -98,5 +130,17 @@ const styles = StyleSheet.create({
     shadowRadius: 24,
     elevation: 16,
     marginVertical: 16,
+  },
+  authGate: {
+    flex: 1,
+    backgroundColor: '#0B0F17',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  authGateText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#94A3B8',
   },
 });

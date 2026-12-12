@@ -8,6 +8,8 @@ import path from 'node:path';
 
 const appRoot = path.resolve(import.meta.dirname, '..');
 const srcAppDir = path.join(appRoot, 'src', 'app');
+const publicDir = path.join(appRoot, 'public');
+const assetsDir = path.join(appRoot, 'assets');
 const distDir = path.join(appRoot, 'dist');
 const indexHtmlPath = path.join(distDir, 'index.html');
 
@@ -16,7 +18,26 @@ if (!fs.existsSync(indexHtmlPath)) {
   process.exit(1);
 }
 
-const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+// Copy PWA manifest, service worker, and icons into dist/
+if (fs.existsSync(publicDir)) {
+  for (const file of fs.readdirSync(publicDir)) {
+    fs.copyFileSync(path.join(publicDir, file), path.join(distDir, file));
+  }
+}
+const appIcon = path.join(assetsDir, 'icon.png');
+if (fs.existsSync(appIcon)) {
+  fs.copyFileSync(appIcon, path.join(distDir, 'icon-192.png'));
+  fs.copyFileSync(appIcon, path.join(distDir, 'icon-512.png'));
+}
+
+let indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+if (!indexHtml.includes('manifest.json')) {
+  indexHtml = indexHtml.replace(
+    '</head>',
+    '  <link rel="manifest" href="/manifest.json" />\n  <meta name="apple-mobile-web-app-capable" content="yes" />\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n  <meta name="theme-color" content="#0F172A" />\n</head>'
+  );
+  fs.writeFileSync(indexHtmlPath, indexHtml, 'utf8');
+}
 const routes = new Set();
 
 function walk(dir, urlSegments) {

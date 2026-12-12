@@ -29,7 +29,23 @@ export const SIMULATED_DIMENSIONS = {
   desktop: { width: 1280, height: 800 },
 };
 
-let activeMode: DeviceMode = 'auto';
+const DEVICE_MODE_STORAGE_KEY = 'keystone:deviceMode';
+
+function loadInitialDeviceMode(): DeviceMode {
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      const saved = window.sessionStorage.getItem(DEVICE_MODE_STORAGE_KEY);
+      if (saved === 'mobile' || saved === 'tablet' || saved === 'desktop' || saved === 'auto') {
+        return saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return 'auto';
+}
+
+let activeMode: DeviceMode = loadInitialDeviceMode();
 const modeListeners = new Set<(mode: DeviceMode) => void>();
 
 export function getDeviceMode(): DeviceMode {
@@ -38,6 +54,13 @@ export function getDeviceMode(): DeviceMode {
 
 export function setDeviceMode(mode: DeviceMode): void {
   activeMode = mode;
+  if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+    try {
+      window.sessionStorage.setItem(DEVICE_MODE_STORAGE_KEY, mode);
+    } catch {
+      // ignore storage errors
+    }
+  }
   modeListeners.forEach((fn) => {
     try {
       fn(mode);

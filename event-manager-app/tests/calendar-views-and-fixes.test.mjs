@@ -261,5 +261,16 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.match(calSrc, /contextMenuDate/);
     assert.match(calSrc, /scrollViewRef\.current\?\.scrollTo/);
     assert.match(calSrc, /hourActionTarget/);
+
+    // Cross-platform reload safety: +not-found.tsx, (auth)/index.tsx, ErrorBoundary, and persisted device mode
+    const notFoundSrc = fs.readFileSync(path.join(SRC_DIR, 'app/+not-found.tsx'), 'utf8');
+    const authIndexSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/index.tsx'), 'utf8');
+    const rootLayoutSrc = fs.readFileSync(path.join(SRC_DIR, 'app/_layout.tsx'), 'utf8');
+    const responsiveSrc = fs.readFileSync(path.join(SRC_DIR, 'lib/responsive.ts'), 'utf8');
+
+    assert.match(notFoundSrc, /router\.replace\('\/\(auth\)\/calendar'\)/);
+    assert.match(authIndexSrc, /router\.replace\('\/\(auth\)\/calendar'\)/);
+    assert.match(rootLayoutSrc, /ErrorBoundary/);
+    assert.match(responsiveSrc, /sessionStorage/);
   });
 });

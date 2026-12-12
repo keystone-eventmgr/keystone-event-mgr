@@ -54,13 +54,14 @@ export default function TopNavBar() {
   }, [searchOverlayVisible]);
 
   const getActiveTab = (): NavTabKey => {
-    if (pathname.includes('/chatbot')) return 'chatbot';
-    if (pathname.includes('/calendar') && params?.mode === 'map') return 'map';
-    if (pathname.includes('/calendar') || pathname.includes('/bookings')) return 'schedule';
-    if (pathname.includes('/referrals') || pathname.includes('/analytics')) return 'jobs';
-    if (pathname.includes('/requests')) return 'noticeboard';
-    if (pathname.includes('/providers')) return 'leads';
-    if (pathname.includes('/dashboard')) return 'profile';
+    const path = pathname || '';
+    if (path.includes('/chatbot')) return 'chatbot';
+    if (path.includes('/calendar') && params?.mode === 'map') return 'map';
+    if (path.includes('/calendar') || path.includes('/bookings')) return 'schedule';
+    if (path.includes('/referrals') || path.includes('/analytics')) return 'jobs';
+    if (path.includes('/requests')) return 'noticeboard';
+    if (path.includes('/providers')) return 'leads';
+    if (path.includes('/dashboard')) return 'profile';
     return 'schedule';
   };
 

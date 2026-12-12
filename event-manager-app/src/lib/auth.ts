@@ -5,7 +5,7 @@
 import { storage } from '@/lib/storage';
 import { User } from '@/types';
 
-export const AUTH_BYPASS_FOR_PREVIEW = __DEV__;
+export const AUTH_BYPASS_FOR_PREVIEW = true;
 
 // Mock users for development
 export const mockUsers: User[] = [

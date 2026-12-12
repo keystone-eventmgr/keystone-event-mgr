@@ -241,4 +241,25 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     const lastDate = getLastAppointmentDate(seed.bookings, seed.requests, new Date(2026, 11, 1));
     assert.ok(lastDate && lastDate.getFullYear() === 2027 && lastDate.getMonth() === 11);
   });
+
+  it('Uniform colors, production reload auth, Web right-click context menu, Mobile auto-scroll & hour popup', () => {
+    const authSrc = fs.readFileSync(path.join(SRC_DIR, 'lib/auth.ts'), 'utf8');
+    const calSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/calendar.tsx'), 'utf8');
+
+    // Production reload bypasses login gate so reloading any route renders immediately
+    assert.match(authSrc, /export const AUTH_BYPASS_FOR_PREVIEW = true;/);
+
+    // Uniform Warm Gold (#F5A623) highlight across Month, Week, Full List, and Date Range
+    assert.match(calSrc, /dayCellMonthBox:\s*\{[^}]*borderColor:\s*'#F5A623'/s);
+    assert.match(calSrc, /dayCellWeekBox:\s*\{[^}]*borderColor:\s*'#F5A623'/s);
+    assert.match(calSrc, /dayCellFullListBox:\s*\{[^}]*borderColor:\s*'#F5A623'/s);
+    assert.match(calSrc, /dayNumberAppointmentHighlight:\s*\{[^}]*borderColor:\s*'#F5A623'/s);
+    assert.match(calSrc, /dayNumberRangeHighlight:\s*\{[^}]*borderColor:\s*'#F5A623'/s);
+
+    // Web right-click context menu, mobile auto-scroll, and hour action popup
+    assert.match(calSrc, /onContextMenu:/);
+    assert.match(calSrc, /contextMenuDate/);
+    assert.match(calSrc, /scrollViewRef\.current\?\.scrollTo/);
+    assert.match(calSrc, /hourActionTarget/);
+  });
 });

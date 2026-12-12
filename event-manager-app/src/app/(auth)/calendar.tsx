@@ -3,9 +3,9 @@
  * Interactive Month Grid + 24-Hour Schedule Timeline
  * + Daily Service Requests & Work Orders Dispatch
  */
-import { Text, View, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert, Platform } from 'react-native';
 import { Stack, router, useLocalSearchParams, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { calendarApi } from '@/lib/calendar';
 import { requestsApi } from '@/lib/requests';
 import type { AvailabilitySlot, Booking, ServiceRequest, User } from '@/types';
@@ -151,6 +151,34 @@ export default function CalendarScreen() {
   const [clientName, setClientName] = useState('');
   const [serviceAmount, setServiceAmount] = useState('200');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+
+  // Mobile Auto-Scroll & Web Right-Click / Hour Action Popup States
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const dayScheduleYRef = useRef<number>(0);
+  const [contextMenuDate, setContextMenuDate] = useState<Date | null>(null);
+  const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null);
+  const [hourActionTarget, setHourActionTarget] = useState<{
+    startTime: string;
+    endTime: string;
+    label12h: string;
+    booking?: Booking;
+    slot?: AvailabilitySlot;
+  } | null>(null);
+
+  const handleSelectCalendarDate = useCallback(
+    (date: Date) => {
+      setSelectedDate(date);
+      if (isMobile) {
+        setTimeout(() => {
+          scrollViewRef.current?.scrollTo({
+            y: Math.max(0, dayScheduleYRef.current - 12),
+            animated: true,
+          });
+        }, 80);
+      }
+    },
+    [isMobile]
+  );
 
   // Work Order Creation States
   const [woServiceName, setWoServiceName] = useState('Event Planning');
@@ -629,7 +657,11 @@ export default function CalendarScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.container} contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}>
+      <ScrollView
+        ref={scrollViewRef}
+        style={styles.container}
+        contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}
+      >
         {/* WIREFRAME R1 / X1 TOP CONFLICT ALERT BANNER */}
         {primaryTab === 'calendar' && topConflict && !topConflict.resolved && (
           <View style={styles.topConflictAlert}>
@@ -737,9 +769,23 @@ export default function CalendarScreen() {
                     itemTime >= activeRange.start.getTime() &&
                     itemTime <= activeRange.end.getTime();
 
+                  const webContextProps =
+                    Platform.OS === 'web'
+                      ? {
+                          onContextMenu: (e: any) => {
+                            if (e?.preventDefault) e.preventDefault();
+                            setSelectedDate(item.date);
+                            const pageX = e?.nativeEvent?.pageX ?? e?.pageX ?? 160;
+                            const pageY = e?.nativeEvent?.pageY ?? e?.pageY ?? 220;
+                            setContextMenuPos({ x: pageX, y: pageY });
+                            setContextMenuDate(item.date);
+                          },
+                        }
+                      : {};
+
                   return (
+                    <View key={`${weekIdx}-${index}`} {...webContextProps}>
                     <TouchableOpacity
-                      key={`${weekIdx}-${index}`}
                       style={[
                         styles.dayCell,
                         isPastDay && styles.dayCellPast,
@@ -754,11 +800,11 @@ export default function CalendarScreen() {
                         isFullListBoxEnd && styles.dayCellBoxEnd,
                       ]}
                       onPress={() => {
-                        if (isSelected) {
+                        if (isSelected && !isMobile) {
                           setPopoverDate(item.date);
                           setPopoverVisible(true);
                         } else {
-                          setSelectedDate(item.date);
+                          handleSelectCalendarDate(item.date);
                         }
                       }}
                       onLongPress={() => {
@@ -807,6 +853,7 @@ export default function CalendarScreen() {
                         </TouchableOpacity>
                       )}
                     </TouchableOpacity>
+                    </View>
                   );
                 })}
               </View>
@@ -832,7 +879,12 @@ export default function CalendarScreen() {
       </View>
 
       {/* SELECTED DATE OVERVIEW & WORK ORDER DISPATCH BAR */}
-      <View style={[styles.dateBanner, isPastSelected && styles.dateBannerPast]}>
+      <View
+        style={[styles.dateBanner, isPastSelected && styles.dateBannerPast]}
+        onLayout={(e) => {
+          dayScheduleYRef.current = e.nativeEvent.layout.y;
+        }}
+      >
         <View style={{ flex: 1 }}>
           <View style={styles.dateBannerTitleRow}>
             <Text style={[styles.dateBannerTitle, isPastSelected && styles.pastMutedText]}>
@@ -1196,8 +1248,19 @@ export default function CalendarScreen() {
                       </View>
                     </TouchableOpacity>
                   ) : slotForHour ? (
-                    /* AVAILABLE PROVIDER SLOT */
-                    <View style={styles.availableSlotCard}>
+                    /* AVAILABLE PROVIDER SLOT (TAP FOR HOUR ACTION POPUP) */
+                    <TouchableOpacity
+                      style={styles.availableSlotCard}
+                      activeOpacity={0.75}
+                      onPress={() =>
+                        setHourActionTarget({
+                          startTime: h.startTime,
+                          endTime: h.endTime,
+                          label12h: h.label12h,
+                          slot: slotForHour,
+                        })
+                      }
+                    >
                       <View style={styles.availableInfo}>
                         <View style={styles.availableBadge}>
                           <View style={styles.dotAvailabilitySmall} />
@@ -1221,10 +1284,20 @@ export default function CalendarScreen() {
                           <Text style={[styles.removeSlotButtonText, isPastSelected && styles.disabledActionBtnText]}>✕</Text>
                         </TouchableOpacity>
                       </View>
-                    </View>
+                    </TouchableOpacity>
                   ) : (
-                    /* FREE HOUR ROW */
-                    <View style={styles.freeHourRow}>
+                    /* FREE HOUR ROW (TAP ANY HOUR FOR APPLE/GOOGLE CALENDAR ACTION POPUP) */
+                    <TouchableOpacity
+                      style={styles.freeHourRow}
+                      activeOpacity={0.75}
+                      onPress={() =>
+                        setHourActionTarget({
+                          startTime: h.startTime,
+                          endTime: h.endTime,
+                          label12h: h.label12h,
+                        })
+                      }
+                    >
                       <Text style={[styles.freeHourText, isPastSelected && styles.pastMutedSubtext]}>No events scheduled</Text>
                       <View style={styles.freeHourActions}>
                         <TouchableOpacity
@@ -1242,7 +1315,7 @@ export default function CalendarScreen() {
                           <Text style={[styles.freeBookText, isPastSelected && styles.disabledTimelineBtnText]}>+ Book</Text>
                         </TouchableOpacity>
                       </View>
-                    </View>
+                    </TouchableOpacity>
                   )}
                 </View>
               </View>
@@ -1617,6 +1690,246 @@ export default function CalendarScreen() {
           setDrawerBooking(null);
         }}
       />
+
+      {/* WEB RIGHT-CLICK DATE CONTEXT MENU */}
+      <Modal
+        visible={contextMenuDate !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setContextMenuDate(null)}
+      >
+        <TouchableOpacity
+          style={styles.contextMenuBackdrop}
+          activeOpacity={1}
+          onPress={() => setContextMenuDate(null)}
+        >
+          <View
+            style={[
+              styles.contextMenuCard,
+              contextMenuPos && Platform.OS === 'web'
+                ? {
+                    position: 'absolute',
+                    left: Math.max(16, Math.min(contextMenuPos.x, 700)),
+                    top: Math.max(16, Math.min(contextMenuPos.y, 460)),
+                  }
+                : null,
+            ]}
+          >
+            {contextMenuDate && (
+              <>
+                <View style={styles.contextMenuHeader}>
+                  <Text style={styles.contextMenuTitle}>
+                    {formatSelectedDateFull(contextMenuDate)}
+                  </Text>
+                  {isPastCalendarDate(contextMenuDate, systemToday) && (
+                    <Text style={styles.contextMenuPastTag}>VIEW ONLY</Text>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  style={styles.contextMenuItem}
+                  onPress={() => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    setSelectedDate(d);
+                    setViewMode('month');
+                    setDayFocusTab('timeline');
+                  }}
+                >
+                  <Text style={styles.contextMenuItemText}>📅 View Day Schedule</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.contextMenuItem}
+                  onPress={() => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    setSelectedDate(d);
+                    setViewMode('month');
+                    setDayFocusTab('requests');
+                  }}
+                >
+                  <Text style={styles.contextMenuItemText}>📋 View Service Requests</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.contextMenuItem}
+                  onPress={() => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    setPopoverDate(d);
+                    setPopoverVisible(true);
+                  }}
+                >
+                  <Text style={styles.contextMenuItemText}>🔍 Open Day Summary</Text>
+                </TouchableOpacity>
+
+                <View style={styles.contextMenuDivider} />
+
+                <TouchableOpacity
+                  style={[
+                    styles.contextMenuItem,
+                    isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemDisabled,
+                  ]}
+                  disabled={isPastCalendarDate(contextMenuDate, systemToday)}
+                  onPress={() => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    if (isPastCalendarDate(d, systemToday)) return;
+                    setSelectedDate(d);
+                    setTargetHour('10:00');
+                    setClientName('');
+                    setServiceAmount('200');
+                    setActiveModal('book');
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.contextMenuItemText,
+                      isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemTextDisabled,
+                    ]}
+                  >
+                    ➕ Book Service
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.contextMenuItem,
+                    isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemDisabled,
+                  ]}
+                  disabled={isPastCalendarDate(contextMenuDate, systemToday)}
+                  onPress={() => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    if (isPastCalendarDate(d, systemToday)) return;
+                    setSelectedDate(d);
+                    setActiveModal('work_order');
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.contextMenuItemText,
+                      isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemTextDisabled,
+                    ]}
+                  >
+                    🛠️ Create Work Order / Service
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.contextMenuItem,
+                    isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemDisabled,
+                  ]}
+                  disabled={isPastCalendarDate(contextMenuDate, systemToday)}
+                  onPress={async () => {
+                    const d = contextMenuDate;
+                    setContextMenuDate(null);
+                    if (isPastCalendarDate(d, systemToday) || !user) return;
+                    await calendarApi.addAvailabilitySlot(user.id, {
+                      date: d,
+                      startTime: '10:00',
+                      endTime: '11:00',
+                    });
+                    await refreshData(user.id);
+                    setSelectedDate(d);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.contextMenuItemText,
+                      isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemTextDisabled,
+                    ]}
+                  >
+                    🟢 Add Availability (10:00–11:00)
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* APPLE/GOOGLE CALENDAR HOUR ACTION POPUP */}
+      <Modal
+        visible={hourActionTarget !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setHourActionTarget(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalGrabBar} />
+            {hourActionTarget && (
+              <>
+                <Text style={styles.modalHeading}>
+                  {hourActionTarget.label12h} ({hourActionTarget.startTime} – {hourActionTarget.endTime})
+                </Text>
+                <Text style={styles.modalSubheading}>
+                  {formatSelectedDateFull(selectedDate)}
+                  {isPastSelected ? ' · View Only (Past Date)' : ''}
+                </Text>
+
+                <View style={styles.hourPopupActions}>
+                  <TouchableOpacity
+                    style={[styles.hourPopupBtn, styles.hourPopupBtnPrimary, isPastSelected && styles.disabledActionBtn]}
+                    disabled={isPastSelected}
+                    onPress={() => {
+                      const st = hourActionTarget.startTime;
+                      setHourActionTarget(null);
+                      handleOpenBookingModal(st);
+                    }}
+                  >
+                    <Text style={[styles.hourPopupBtnPrimaryText, isPastSelected && styles.disabledActionBtnText]}>
+                      ➕ Book Service ({hourActionTarget.startTime} – {hourActionTarget.endTime})
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.hourPopupBtn, styles.hourPopupBtnSecondary, isPastSelected && styles.disabledActionBtn]}
+                    disabled={isPastSelected}
+                    onPress={() => {
+                      const st = hourActionTarget.startTime;
+                      const et = hourActionTarget.endTime;
+                      setHourActionTarget(null);
+                      if (isPastSelected) return;
+                      setWoStartTime(st);
+                      setWoEndTime(et);
+                      setActiveModal('work_order');
+                    }}
+                  >
+                    <Text style={[styles.hourPopupBtnSecondaryText, isPastSelected && styles.disabledActionBtnText]}>
+                      🛠️ Create Service / Work Order
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.hourPopupBtn, styles.hourPopupBtnSecondary, isPastSelected && styles.disabledActionBtn]}
+                    disabled={isPastSelected}
+                    onPress={() => {
+                      const st = hourActionTarget.startTime;
+                      setHourActionTarget(null);
+                      handleToggleAvailability(st);
+                    }}
+                  >
+                    <Text style={[styles.hourPopupBtnSecondaryText, isPastSelected && styles.disabledActionBtnText]}>
+                      {hourActionTarget.slot ? '✕ Remove Availability Slot' : '🟢 Mark Hour as Available'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.hourPopupBtn, styles.hourPopupBtnGhost]}
+                    onPress={() => setHourActionTarget(null)}
+                  >
+                    <Text style={styles.hourPopupBtnGhostText}>Close</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       {/* DATE RANGE PICKER MODAL (FOR SELECT FROM DATE – TO DATE) */}
       <DatePickerModal
@@ -2909,22 +3222,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dayCellMonthBox: {
-    backgroundColor: 'rgba(245, 166, 35, 0.14)',
+    backgroundColor: 'rgba(245, 166, 35, 0.15)',
     borderTopWidth: 2,
     borderBottomWidth: 2,
     borderColor: '#F5A623',
   },
   dayCellWeekBox: {
-    backgroundColor: 'rgba(245, 166, 35, 0.16)',
+    backgroundColor: 'rgba(245, 166, 35, 0.15)',
     borderTopWidth: 2,
     borderBottomWidth: 2,
     borderColor: '#F5A623',
   },
   dayCellFullListBox: {
-    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    backgroundColor: 'rgba(245, 166, 35, 0.15)',
     borderTopWidth: 2,
     borderBottomWidth: 2,
-    borderColor: '#10B981',
+    borderColor: '#F5A623',
   },
   dayCellBoxStart: {
     borderLeftWidth: 2,
@@ -2937,18 +3250,18 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 10,
   },
   dayNumberAppointmentHighlight: {
-    backgroundColor: 'rgba(16, 185, 129, 0.25)',
+    backgroundColor: 'rgba(245, 166, 35, 0.22)',
     borderWidth: 1.5,
-    borderColor: '#10B981',
+    borderColor: '#F5A623',
   },
   dayTextAppointmentHighlight: {
-    color: '#6EE7B7',
+    color: '#F5A623',
     fontWeight: '700',
   },
   dayNumberRangeHighlight: {
-    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+    backgroundColor: 'rgba(245, 166, 35, 0.18)',
     borderWidth: 1,
-    borderColor: '#38BDF8',
+    borderColor: '#F5A623',
   },
   dayCellPast: {
     opacity: 0.55,
@@ -3015,5 +3328,98 @@ const styles = StyleSheet.create({
   },
   disabledTimelineBtnText: {
     color: '#94A3B8',
+  },
+  contextMenuBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  contextMenuCard: {
+    width: 260,
+    backgroundColor: '#1A2232',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#334155',
+    paddingVertical: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 16,
+  },
+  contextMenuHeader: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#2A364F',
+    marginBottom: 4,
+  },
+  contextMenuTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#F5A623',
+  },
+  contextMenuPastTag: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#94A3B8',
+    marginTop: 2,
+  },
+  contextMenuItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  contextMenuItemDisabled: {
+    opacity: 0.45,
+  },
+  contextMenuItemText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#F8FAFC',
+  },
+  contextMenuItemTextDisabled: {
+    color: '#94A3B8',
+  },
+  contextMenuDivider: {
+    height: 1,
+    backgroundColor: '#2A364F',
+    marginVertical: 4,
+  },
+  hourPopupActions: {
+    gap: 10,
+    marginTop: 12,
+  },
+  hourPopupBtn: {
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+  },
+  hourPopupBtnPrimary: {
+    backgroundColor: '#F5A623',
+  },
+  hourPopupBtnPrimaryText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  hourPopupBtnSecondary: {
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  hourPopupBtnSecondaryText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  hourPopupBtnGhost: {
+    backgroundColor: 'transparent',
+  },
+  hourPopupBtnGhostText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#64748B',
   },
 });

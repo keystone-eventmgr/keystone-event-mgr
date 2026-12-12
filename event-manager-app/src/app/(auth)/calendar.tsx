@@ -21,12 +21,13 @@ import { CalendarMapGuide } from '@/components/CalendarMapGuide';
 import { CalendarEntriesBoard } from '@/components/CalendarEntriesBoard';
 import DatePickerModal from '@/components/DatePickerModal';
 import {
-  REFERENCE_TODAY,
+  getSystemToday,
   CALENDAR_VIEW_OPTIONS,
   type CalendarViewMode,
   isPastCalendarDate,
   getDateRangeForView,
   buildRangeEntries,
+  normalizeDateStart,
 } from '@/lib/calendar-views';
 import { useResponsive } from '@/lib/useResponsive';
 
@@ -73,9 +74,15 @@ export default function CalendarScreen() {
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
+  // Live Global System Date as per Region
+  const systemToday = useMemo(() => getSystemToday(), []);
+
   // Month & Date Navigation State
-  const [currentMonth, setCurrentMonth] = useState<Date>(() => new Date(2026, 10, 1)); // Nov 2026
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date(2026, 10, 18)); // Nov 18, 2026
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => {
+    const t = getSystemToday();
+    return new Date(t.getFullYear(), t.getMonth(), 1);
+  });
+  const [selectedDate, setSelectedDate] = useState<Date>(() => getSystemToday());
 
   const params = useLocalSearchParams<{ mode?: string }>();
 
@@ -85,22 +92,28 @@ export default function CalendarScreen() {
   // View Mode: 'today' | 'week' | 'month' (default) | 'full_list' | 'date_range'
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
 
-  // Always default to Month View whenever users open or return to the Calendar page
+  // Always default to Month View & current global system date whenever users open or return to Calendar
   useFocusEffect(
     useCallback(() => {
+      const t = getSystemToday();
       setViewMode('month');
+      setSelectedDate(t);
+      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
     }, [])
   );
 
   // Date Range state for 'Select From Date – To Date'
-  const [fromDate, setFromDate] = useState<Date>(() => new Date(2026, 10, 18));
-  const [toDate, setToDate] = useState<Date>(() => new Date(2026, 10, 25));
+  const [fromDate, setFromDate] = useState<Date>(() => getSystemToday());
+  const [toDate, setToDate] = useState<Date>(() => {
+    const t = getSystemToday();
+    return new Date(t.getFullYear(), t.getMonth(), t.getDate() + 6);
+  });
   const [datePickerTarget, setDatePickerTarget] = useState<'from' | 'to' | null>(null);
   const [includePastHistory, setIncludePastHistory] = useState<boolean>(false);
 
   const isPastSelected = useMemo(
-    () => isPastCalendarDate(selectedDate, REFERENCE_TODAY),
-    [selectedDate]
+    () => isPastCalendarDate(selectedDate, systemToday),
+    [selectedDate, systemToday]
   );
 
   // View Filter: 'all' (24 hours) or 'business' (8 AM to 8 PM)
@@ -114,7 +127,7 @@ export default function CalendarScreen() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [conflicts, setConflicts] = useState<ConflictRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   // Wireframe X1 Conflict Drawer State
   const [selectedConflict, setSelectedConflict] = useState<ConflictRecord | null>(null);
@@ -212,32 +225,44 @@ export default function CalendarScreen() {
       hasAvailability: boolean;
       hasBookings: boolean;
       hasPendingRequests: boolean;
+      hasWorkOrders: boolean;
+      hasAppointments: boolean;
     }[] = [];
 
     // Leading days from previous month
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const day = daysInPrevMonth - i;
       const date = new Date(year, month - 1, day);
+      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
+      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
+      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
       days.push({
         date,
         isCurrentMonth: false,
         dayNumber: day,
         hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
-        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+        hasBookings,
+        hasPendingRequests,
+        hasWorkOrders,
+        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
       });
     }
 
     // Current month days
     for (let day = 1; day <= daysInMonth; day++) {
       const date = new Date(year, month, day);
+      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
+      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
+      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
       days.push({
         date,
         isCurrentMonth: true,
         dayNumber: day,
         hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
-        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+        hasBookings,
+        hasPendingRequests,
+        hasWorkOrders,
+        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
       });
     }
 
@@ -245,18 +270,32 @@ export default function CalendarScreen() {
     const remainingCells = (7 - (days.length % 7)) % 7;
     for (let day = 1; day <= remainingCells; day++) {
       const date = new Date(year, month + 1, day);
+      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
+      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
+      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
       days.push({
         date,
         isCurrentMonth: false,
         dayNumber: day,
         hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings: bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled'),
-        hasPendingRequests: requests.some(r => isSameDay(r.date, date) && r.status === 'open'),
+        hasBookings,
+        hasPendingRequests,
+        hasWorkOrders,
+        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
       });
     }
 
     return days;
   }, [currentMonth, slots, bookings, requests]);
+
+  // Group calendarDays into 7-day week rows so Week mode can highlight the active week with a box
+  const calendarWeeks = useMemo(() => {
+    const weeks: (typeof calendarDays)[] = [];
+    for (let i = 0; i < calendarDays.length; i += 7) {
+      weeks.push(calendarDays.slice(i, i + 7));
+    }
+    return weeks;
+  }, [calendarDays]);
 
   // Selected Day's Requests and Work Orders
   const selectedDayIncomingRequests = useMemo(() => {
@@ -306,7 +345,7 @@ export default function CalendarScreen() {
   };
 
   const handleJumpToday = () => {
-    const today = new Date(2026, 10, 18);
+    const today = getSystemToday();
     setCurrentMonth(new Date(today.getFullYear(), today.getMonth(), 1));
     setSelectedDate(today);
   };
@@ -468,13 +507,13 @@ export default function CalendarScreen() {
     }
   };
 
-  // Helpers
+  // Helpers (Regional Locale Formatting)
   const formatMonthTitle = (date: Date) => {
-    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   };
 
   const formatSelectedDateFull = (date: Date) => {
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   // Top Conflict Banner for Wireframe R1/X1
@@ -519,8 +558,14 @@ export default function CalendarScreen() {
   }, [conflicts, popoverDate]);
 
   const activeRange = useMemo(
-    () => getDateRangeForView(viewMode, fromDate, toDate, REFERENCE_TODAY),
-    [viewMode, fromDate, toDate]
+    () =>
+      getDateRangeForView(
+        viewMode,
+        fromDate,
+        toDate,
+        viewMode === 'week' ? selectedDate : systemToday
+      ),
+    [viewMode, fromDate, toDate, selectedDate, systemToday]
   );
 
   const rangeDays = useMemo(() => {
@@ -538,14 +583,6 @@ export default function CalendarScreen() {
       }
     );
   }, [viewMode, activeRange, bookings, slots, requests, conflicts, includePastHistory]);
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.loadingText}>Loading calendar schedule...</Text>
-      </View>
-    );
-  }
 
   const commissionPreview = calculateCommission(parseFloat(serviceAmount) || 200);
 
@@ -565,10 +602,9 @@ export default function CalendarScreen() {
                     key={opt.key}
                     style={[styles.viewModePill, isActive && styles.viewModePillActive]}
                     onPress={() => {
-                      if (opt.key === 'today') {
-                        setSelectedDate(REFERENCE_TODAY);
-                        setCurrentMonth(new Date(REFERENCE_TODAY.getFullYear(), REFERENCE_TODAY.getMonth(), 1));
-                      }
+                      const t = getSystemToday();
+                      setSelectedDate(t);
+                      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
                       setViewMode(opt.key);
                     }}
                     accessibilityLabel={opt.label}
@@ -592,7 +628,7 @@ export default function CalendarScreen() {
 
       <ScrollView style={styles.container} contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}>
         {/* WIREFRAME R1 / X1 TOP CONFLICT ALERT BANNER */}
-        {topConflict && !topConflict.resolved && (
+        {primaryTab === 'calendar' && topConflict && !topConflict.resolved && (
           <View style={styles.topConflictAlert}>
             <View style={styles.topConflictLeft}>
               <View style={styles.topConflictBadge}>
@@ -622,47 +658,10 @@ export default function CalendarScreen() {
               router.push('/(auth)/event-detail' as any);
             }}
           />
-        ) : viewMode !== 'month' ? (
-          <CalendarEntriesBoard
-            viewMode={viewMode}
-            rangeStart={activeRange.start}
-            rangeEnd={activeRange.end}
-            days={rangeDays}
-            selectedDate={selectedDate}
-            includePastHistory={includePastHistory}
-            onTogglePastHistory={() => setIncludePastHistory((prev) => !prev)}
-            onSelectFromDate={() => setDatePickerTarget('from')}
-            onSelectToDate={() => setDatePickerTarget('to')}
-            onSelectDay={(d) => {
-              setSelectedDate(d);
-              setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-              setViewMode('month');
-            }}
-            onOpenBooking={(b) => {
-              setSelectedBooking(b);
-              setDrawerBooking(b);
-            }}
-            onOpenRequest={(r, isPast) => {
-              setSelectedDate(new Date(r.date));
-              setDayFocusTab(r.type === 'work_order' ? 'work_orders' : 'requests');
-              if (!isPast) {
-                setViewMode('month');
-              }
-            }}
-            onOpenConflict={(c) => {
-              setSelectedConflict(c);
-              setConflictDrawerVisible(true);
-            }}
-            onCreateWorkOrder={(d) => {
-              if (isPastCalendarDate(d, REFERENCE_TODAY)) return;
-              setSelectedDate(d);
-              setActiveModal('work_order');
-            }}
-          />
         ) : (
         <View style={[styles.calendarLayoutWrapper, isTablet && styles.calendarTabletDualPane]}>
           <View style={[styles.calendarLeftPane, isTablet && styles.calendarLeftPaneTablet]}>
-            {/* APPLE-INSPIRED MONTH CARD (OPTION A - DEEP SLATE & WARM GOLD) */}
+            {/* APPLE-INSPIRED MINI CALENDAR CARD (VISIBLE ACROSS ALL 5 CALENDAR OPTIONS) */}
             <View style={styles.monthCard}>
         {/* Navigation Bar */}
         <View style={styles.monthHeader}>
@@ -688,72 +687,94 @@ export default function CalendarScreen() {
           ))}
         </View>
 
-        {/* Month Day Grid */}
+        {/* Month Day Grid Grouped by Week Rows */}
         <View style={styles.daysGrid}>
-          {calendarDays.map((item, index) => {
-            if (!item.isCurrentMonth) {
-              return <View key={index} style={styles.dayCell} />;
-            }
-
-            const isSelected = isSameDay(item.date, selectedDate);
-            const isToday = isSameDay(item.date, REFERENCE_TODAY);
-            const isPastDay = isPastCalendarDate(item.date, REFERENCE_TODAY);
+          {calendarWeeks.map((week, weekIdx) => {
+            const isActiveWeekRow =
+              viewMode === 'week' &&
+              week.some(d => d.isCurrentMonth && isSameDay(d.date, selectedDate));
 
             return (
-              <TouchableOpacity
-                key={index}
-                style={[styles.dayCell, isPastDay && styles.dayCellPast]}
-                onPress={() => {
-                  if (isSelected) {
-                    setPopoverDate(item.date);
-                    setPopoverVisible(true);
-                  } else {
-                    setSelectedDate(item.date);
-                  }
-                }}
-                onLongPress={() => {
-                  setPopoverDate(item.date);
-                  setPopoverVisible(true);
-                }}
-                activeOpacity={0.7}
+              <View
+                key={`week-${weekIdx}`}
+                style={[styles.weekRow, isActiveWeekRow && styles.weekRowHighlightedBox]}
               >
-                <View style={[
-                  styles.dayNumberWrapper,
-                  isSelected && styles.dayNumberSelected,
-                  (!isSelected && isToday) && styles.dayNumberToday,
-                  isPastDay && !isSelected && styles.dayNumberPast,
-                ]}>
-                  <Text style={[
-                    styles.dayText,
-                    isPastDay && styles.dayTextPast,
-                    isSelected && styles.dayTextSelected,
-                    (!isSelected && isToday) && styles.dayTextToday,
-                  ]}>
-                    {item.dayNumber}
-                  </Text>
-                </View>
+                {week.map((item, index) => {
+                  if (!item.isCurrentMonth) {
+                    return <View key={`${weekIdx}-${index}`} style={styles.dayCell} />;
+                  }
 
-                {isToday && <Text style={styles.todayLabel}>today</Text>}
+                  const isSelected = isSameDay(item.date, selectedDate);
+                  const isToday = isSameDay(item.date, systemToday);
+                  const isPastDay = isPastCalendarDate(item.date, systemToday);
+                  const isFullListHighlighted = viewMode === 'full_list' && item.hasAppointments;
+                  const itemTime = normalizeDateStart(item.date).getTime();
+                  const isInDateRange =
+                    viewMode === 'date_range' &&
+                    itemTime >= activeRange.start.getTime() &&
+                    itemTime <= activeRange.end.getTime();
 
-                {/* Dot Indicators */}
-                <View style={[styles.dotsContainer, isPastDay && styles.dotsContainerPast]}>
-                  {item.hasBookings && <View style={[styles.dot, styles.dotBooking]} />}
-                  {item.hasAvailability && <View style={[styles.dot, styles.dotAvailability]} />}
-                  {item.hasPendingRequests && <View style={[styles.dot, styles.dotPendingRequest]} />}
-                </View>
+                  return (
+                    <TouchableOpacity
+                      key={`${weekIdx}-${index}`}
+                      style={[styles.dayCell, isPastDay && styles.dayCellPast]}
+                      onPress={() => {
+                        if (isSelected) {
+                          setPopoverDate(item.date);
+                          setPopoverVisible(true);
+                        } else {
+                          setSelectedDate(item.date);
+                        }
+                      }}
+                      onLongPress={() => {
+                        setPopoverDate(item.date);
+                        setPopoverVisible(true);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[
+                        styles.dayNumberWrapper,
+                        isFullListHighlighted && styles.dayNumberAppointmentHighlight,
+                        isInDateRange && styles.dayNumberRangeHighlight,
+                        isSelected && styles.dayNumberSelected,
+                        (!isSelected && isToday) && styles.dayNumberToday,
+                        isPastDay && !isSelected && !isFullListHighlighted && styles.dayNumberPast,
+                      ]}>
+                        <Text style={[
+                          styles.dayText,
+                          isPastDay && !isFullListHighlighted && styles.dayTextPast,
+                          isFullListHighlighted && styles.dayTextAppointmentHighlight,
+                          isSelected && styles.dayTextSelected,
+                          (!isSelected && isToday) && styles.dayTextToday,
+                        ]}>
+                          {item.dayNumber}
+                        </Text>
+                      </View>
 
-                {(item.hasBookings || item.hasPendingRequests) && (
-                  <TouchableOpacity
-                    style={[styles.popoverAffordanceBtn, isPastDay && styles.popoverAffordanceBtnPast]}
-                    onPress={() => {
-                      setPopoverDate(item.date);
-                      setPopoverVisible(true);
-                    }}
-                  >
-                    <Text style={[styles.popoverAffordanceText, isPastDay && styles.popoverAffordanceTextPast]}>+more</Text>
-                  </TouchableOpacity>
-                )}
-              </TouchableOpacity>
+                      {isToday && <Text style={styles.todayLabel}>today</Text>}
+
+                      {/* Dot Indicators */}
+                      <View style={[styles.dotsContainer, isPastDay && !isFullListHighlighted && styles.dotsContainerPast]}>
+                        {item.hasBookings && <View style={[styles.dot, styles.dotBooking]} />}
+                        {item.hasAvailability && <View style={[styles.dot, styles.dotAvailability]} />}
+                        {item.hasPendingRequests && <View style={[styles.dot, styles.dotPendingRequest]} />}
+                      </View>
+
+                      {(item.hasBookings || item.hasPendingRequests) && (
+                        <TouchableOpacity
+                          style={[styles.popoverAffordanceBtn, isPastDay && styles.popoverAffordanceBtnPast]}
+                          onPress={() => {
+                            setPopoverDate(item.date);
+                            setPopoverVisible(true);
+                          }}
+                        >
+                          <Text style={[styles.popoverAffordanceText, isPastDay && styles.popoverAffordanceTextPast]}>+more</Text>
+                        </TouchableOpacity>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             );
           })}
         </View>
@@ -808,6 +829,44 @@ export default function CalendarScreen() {
     </View>
 
     <View style={[styles.calendarRightPane, isTablet && styles.calendarRightPaneTablet]}>
+      {viewMode !== 'month' ? (
+        <CalendarEntriesBoard
+          viewMode={viewMode}
+          rangeStart={activeRange.start}
+          rangeEnd={activeRange.end}
+          days={rangeDays}
+          selectedDate={selectedDate}
+          includePastHistory={includePastHistory}
+          onTogglePastHistory={() => setIncludePastHistory((prev) => !prev)}
+          onSelectFromDate={() => setDatePickerTarget('from')}
+          onSelectToDate={() => setDatePickerTarget('to')}
+          onSelectDay={(d) => {
+            setSelectedDate(d);
+            setCurrentMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+          }}
+          onOpenBooking={(b) => {
+            setSelectedBooking(b);
+            setDrawerBooking(b);
+          }}
+          onOpenRequest={(r, isPast) => {
+            setSelectedDate(new Date(r.date));
+            setDayFocusTab(r.type === 'work_order' ? 'work_orders' : 'requests');
+            if (!isPast) {
+              setViewMode('month');
+            }
+          }}
+          onOpenConflict={(c) => {
+            setSelectedConflict(c);
+            setConflictDrawerVisible(true);
+          }}
+          onCreateWorkOrder={(d) => {
+            if (isPastCalendarDate(d, systemToday)) return;
+            setSelectedDate(d);
+            setActiveModal('work_order');
+          }}
+        />
+      ) : (
+      <>
       {/* APPLE-INSPIRED SECTION NAVIGATION SEGMENT */}
       <View style={styles.viewSegmentCard}>
         <TouchableOpacity
@@ -1156,6 +1215,8 @@ export default function CalendarScreen() {
           })}
         </View>
       )}
+      </>
+      )}
           </View>
         </View>
       )}
@@ -1486,10 +1547,10 @@ export default function CalendarScreen() {
         bookings={popoverBookings}
         requests={popoverRequests}
         conflict={popoverConflict}
-        readOnly={popoverDate ? isPastCalendarDate(popoverDate, REFERENCE_TODAY) : false}
+        readOnly={popoverDate ? isPastCalendarDate(popoverDate, systemToday) : false}
         onClose={() => setPopoverVisible(false)}
         onAddEvent={d => {
-          if (isPastCalendarDate(d, REFERENCE_TODAY)) return;
+          if (isPastCalendarDate(d, systemToday)) return;
           setSelectedDate(d);
           setActiveModal('work_order');
         }}
@@ -1508,7 +1569,7 @@ export default function CalendarScreen() {
         visible={Boolean(drawerBooking)}
         booking={drawerBooking}
         role={user?.role === 'admin' ? 'provider' : 'requester'}
-        readOnly={drawerBooking ? isPastCalendarDate(drawerBooking.date, REFERENCE_TODAY) : false}
+        readOnly={drawerBooking ? isPastCalendarDate(drawerBooking.date, systemToday) : false}
         onClose={() => setDrawerBooking(null)}
         onMessage={b => {
           setThreadContextCode(`BK-${b.id.substring(0, 4).toUpperCase()}`);
@@ -1756,9 +1817,21 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   daysGrid: {
+    flexDirection: 'column',
+    gap: 2,
+  },
+  weekRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-around',
+    alignItems: 'flex-start',
+    borderRadius: 12,
+    paddingVertical: 2,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  weekRowHighlightedBox: {
+    borderColor: '#F5A623',
+    backgroundColor: 'rgba(245, 166, 35, 0.12)',
   },
   dayCell: {
     width: 48,
@@ -2799,6 +2872,20 @@ const styles = StyleSheet.create({
     color: '#F5A623',
     fontSize: 8,
     fontWeight: '700',
+  },
+  dayNumberAppointmentHighlight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.25)',
+    borderWidth: 1.5,
+    borderColor: '#10B981',
+  },
+  dayTextAppointmentHighlight: {
+    color: '#6EE7B7',
+    fontWeight: '700',
+  },
+  dayNumberRangeHighlight: {
+    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
   },
   dayCellPast: {
     opacity: 0.55,

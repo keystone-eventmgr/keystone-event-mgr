@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  REFERENCE_TODAY,
+  getSystemToday,
+  getWeekBoundsForDate,
   CALENDAR_VIEW_OPTIONS,
   CORE_SERVICE_VERTICALS,
   isPastCalendarDate,
@@ -36,43 +37,61 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.doesNotMatch(calSrc, /styles\.primaryMenuContainer/);
   });
 
-  it('Issue 3 & 7: Horizontal black strip has all 5 centred options and consistent date ranges', () => {
+  it('Issue 3 & 7: Horizontal black strip has all 5 centred options and consistent live regional date ranges', () => {
     assert.deepEqual(
       CALENDAR_VIEW_OPTIONS.map((o) => o.label),
       ['Today', 'Week', 'Month', 'Full List', 'Select From Date – To Date']
     );
 
+    const sysToday = getSystemToday();
     const todayRange = getDateRangeForView('today');
-    assert.equal(formatDisplayDateDDMMYYYY(todayRange.start), '18/11/2026');
-    assert.equal(formatDisplayDateDDMMYYYY(todayRange.end), '18/11/2026');
+    assert.equal(isSameCalendarDay(todayRange.start, sysToday), true);
+    assert.equal(isSameCalendarDay(todayRange.end, sysToday), true);
 
     const weekRange = getDateRangeForView('week');
-    assert.equal(formatDisplayDateDDMMYYYY(weekRange.start), '18/11/2026');
-    assert.equal(formatDisplayDateDDMMYYYY(weekRange.end), '24/11/2026');
+    const expectedWeek = getWeekBoundsForDate(sysToday);
+    assert.equal(isSameCalendarDay(weekRange.start, expectedWeek.start), true);
+    assert.equal(isSameCalendarDay(weekRange.end, expectedWeek.end), true);
 
     const monthRange = getDateRangeForView('month');
-    assert.equal(formatDisplayDateDDMMYYYY(monthRange.start), '18/11/2026');
-    assert.equal(formatDisplayDateDDMMYYYY(monthRange.end), '30/11/2026');
+    assert.equal(monthRange.start.getDate(), 1);
+    assert.equal(monthRange.start.getMonth(), sysToday.getMonth());
+    assert.equal(monthRange.end.getMonth(), sysToday.getMonth());
 
     const customRange = getDateRangeForView(
       'date_range',
       new Date(2026, 10, 20),
       new Date(2026, 10, 25)
     );
-    assert.equal(formatDisplayDateDDMMYYYY(customRange.start), '20/11/2026');
-    assert.equal(formatDisplayDateDDMMYYYY(customRange.end), '25/11/2026');
+    assert.equal(customRange.start.getDate(), 20);
+    assert.equal(customRange.end.getDate(), 25);
   });
 
   it('Issue 4: Past dates are strictly identified as view-only and future/today remain active', () => {
-    assert.equal(isPastCalendarDate(new Date(2026, 10, 14)), true);
-    assert.equal(isPastCalendarDate(new Date(2026, 10, 17)), true);
-    assert.equal(isPastCalendarDate(new Date(2026, 10, 18)), false);
-    assert.equal(isPastCalendarDate(new Date(2026, 10, 23)), false);
-    assert.equal(isSameCalendarDay(REFERENCE_TODAY, new Date(2026, 10, 18)), true);
+    const sysToday = getSystemToday();
+    const yesterday = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() - 1);
+    const nextWeek = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() + 7);
+    assert.equal(isPastCalendarDate(yesterday), true);
+    assert.equal(isPastCalendarDate(sysToday), false);
+    assert.equal(isPastCalendarDate(nextWeek), false);
+    assert.equal(isSameCalendarDay(sysToday, new Date()), true);
 
     const calSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/calendar.tsx'), 'utf8');
     assert.match(calSrc, /disabled=\{isPastSelected\}/);
     assert.match(calSrc, /VIEW ONLY \(PAST DATE\)/);
+  });
+
+  it('Follow-up fixes: Map tab focus, non-blocking loading, persistent mini calendar, Week box & Full List highlights', () => {
+    const topNavSrc = fs.readFileSync(path.join(SRC_DIR, 'components/TopNavBar.tsx'), 'utf8');
+    const mobileNavSrc = fs.readFileSync(path.join(SRC_DIR, 'components/MobileBottomNav.tsx'), 'utf8');
+    const calSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/calendar.tsx'), 'utf8');
+
+    assert.match(topNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
+    assert.match(mobileNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
+    assert.doesNotMatch(calSrc, /Loading calendar schedule\.\.\./);
+    assert.match(calSrc, /weekRowHighlightedBox/);
+    assert.match(calSrc, /dayNumberAppointmentHighlight/);
+    assert.match(calSrc, /getSystemToday\(\)/);
   });
 
   it('Issue 5: Month card weekday headers and legend text are bright white and bold', () => {
@@ -90,12 +109,13 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
       assert.ok(verticalLabels.includes(required), `Missing vertical: ${required}`);
     }
 
+    const sysToday = getSystemToday();
     const bookings = [
       {
         id: 'bk-1',
         providerId: 'user-001',
         partnerId: 'PhotoSnap Photography Studio',
-        date: new Date(2026, 10, 18),
+        date: sysToday,
         startTime: '10:00',
         endTime: '12:00',
         status: 'confirmed',
@@ -105,7 +125,7 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
       },
     ];
     const slots = [
-      { date: new Date(2026, 10, 18), startTime: '14:00', endTime: '16:00' },
+      { date: sysToday, startTime: '14:00', endTime: '16:00' },
     ];
     const requests = [
       {
@@ -114,7 +134,7 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
         requesterId: 'Client A',
         serviceName: 'DJ & Sound',
         category: 'Entertainment & Content',
-        date: new Date(2026, 10, 18),
+        date: sysToday,
         startTime: '18:00',
         endTime: '21:00',
         estimatedAmount: 750,
@@ -124,7 +144,7 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
       },
     ];
 
-    const summary = buildDayEntriesSummary(new Date(2026, 10, 18), bookings, slots, requests, []);
+    const summary = buildDayEntriesSummary(sysToday, bookings, slots, requests, []);
     assert.equal(summary.isToday, true);
     assert.equal(summary.isPast, false);
     assert.equal(summary.bookings.length, 1);
@@ -136,9 +156,10 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     const djVert = summary.verticals.find((v) => v.vertical === 'DJ');
     assert.equal(djVert?.pendingCount, 1);
 
+    const twoDaysLater = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() + 2);
     const range = buildRangeEntries(
-      new Date(2026, 10, 18),
-      new Date(2026, 10, 20),
+      sysToday,
+      twoDaysLater,
       bookings,
       slots,
       requests,

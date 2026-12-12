@@ -8,8 +8,16 @@ import { EVENT_SERVICE_CATEGORIES } from './services.ts';
 
 export type CalendarViewMode = 'today' | 'week' | 'month' | 'full_list' | 'date_range';
 
-/** Reference "Today" date used across the app: November 18, 2026 (18/11/2026) */
-export const REFERENCE_TODAY = new Date(2026, 10, 18);
+/**
+ * Returns the current global system date (normalized to local midnight) as per the user's region/timezone.
+ */
+export function getSystemToday(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** @deprecated Use getSystemToday() for live regional system date */
+export const REFERENCE_TODAY = getSystemToday();
 
 export interface CalendarViewOption {
   key: CalendarViewMode;
@@ -59,7 +67,7 @@ export function isSameCalendarDay(d1: Date | string | number, d2: Date | string 
 
 export function isPastCalendarDate(
   date: Date | string | number,
-  today: Date = REFERENCE_TODAY
+  today: Date = getSystemToday()
 ): boolean {
   const target = normalizeDateStart(date);
   const ref = normalizeDateStart(today);
@@ -76,10 +84,24 @@ export function toDateKey(date: Date | string | number): string {
 
 export function formatDisplayDateDDMMYYYY(date: Date | string | number): string {
   const d = normalizeDateStart(date);
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+  return d.toLocaleDateString(undefined, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+/**
+ * Returns the Sunday–Saturday week bounds containing the given date.
+ */
+export function getWeekBoundsForDate(date: Date | string | number): { start: Date; end: Date } {
+  const d = normalizeDateStart(date);
+  const dayOfWeek = d.getDay(); // 0 (Sun) - 6 (Sat)
+  const start = new Date(d);
+  start.setDate(d.getDate() - dayOfWeek);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  return { start, end };
 }
 
 /**
@@ -89,20 +111,18 @@ export function getDateRangeForView(
   mode: CalendarViewMode,
   customFrom?: Date,
   customTo?: Date,
-  today: Date = REFERENCE_TODAY
+  anchorDate: Date = getSystemToday()
 ): { start: Date; end: Date } {
-  const base = normalizeDateStart(today);
+  const base = normalizeDateStart(anchorDate);
   switch (mode) {
     case 'today':
       return { start: base, end: base };
-    case 'week': {
-      const end = new Date(base);
-      end.setDate(end.getDate() + 6);
-      return { start: base, end };
-    }
+    case 'week':
+      return getWeekBoundsForDate(base);
     case 'month': {
+      const start = new Date(base.getFullYear(), base.getMonth(), 1);
       const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
-      return { start: base, end };
+      return { start, end };
     }
     case 'full_list': {
       const end = new Date(base);
@@ -160,7 +180,7 @@ export function buildDayEntriesSummary(
   slots: AvailabilitySlot[],
   requests: ServiceRequest[],
   conflicts: ConflictRecord[],
-  today: Date = REFERENCE_TODAY
+  today: Date = getSystemToday()
 ): DayEntriesSummary {
   const target = normalizeDateStart(date);
   const dayBookings = bookings.filter((b) => isSameCalendarDay(b.date, target) && b.status !== 'cancelled');

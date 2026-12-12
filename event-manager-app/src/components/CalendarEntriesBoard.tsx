@@ -208,7 +208,7 @@ export function CalendarEntriesBoard({
                 >
                   <View style={styles.dayTitleRow}>
                     <Text style={[styles.dayTitle, day.isPast && styles.pastText]}>
-                      {day.date.toLocaleDateString('en-US', {
+                      {day.date.toLocaleDateString(undefined, {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric',

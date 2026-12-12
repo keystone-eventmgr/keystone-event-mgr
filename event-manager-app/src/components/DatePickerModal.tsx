@@ -51,15 +51,18 @@ export default function DatePickerModal({
     }
   }
 
-  // Quick Presets based on reference time Nov 18, 2026
+  // Quick Presets based on current global system date
   const presets = useMemo(() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
     return [
-      { label: 'Today', date: new Date(2026, 10, 18) },
-      { label: 'Tomorrow', date: new Date(2026, 10, 19) },
-      { label: 'This Friday', date: new Date(2026, 10, 20) },
-      { label: 'This Saturday', date: new Date(2026, 10, 21) },
-      { label: 'Next Wednesday', date: new Date(2026, 10, 25) },
-      { label: 'Next Month', date: new Date(2026, 11, 1) },
+      { label: 'Today', date: today },
+      { label: 'Tomorrow', date: addDays(today, 1) },
+      { label: '+3 Days', date: addDays(today, 3) },
+      { label: '+5 Days', date: addDays(today, 5) },
+      { label: 'Next Week', date: addDays(today, 7) },
+      { label: 'Next Month', date: new Date(today.getFullYear(), today.getMonth() + 1, 1) },
     ];
   }, []);
 

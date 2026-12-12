@@ -5,7 +5,7 @@
  */
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import { router, usePathname, useLocalSearchParams } from 'expo-router';
 import { GlobalSearchOverlay, type SearchResultItem } from '@/components/GlobalSearchOverlay';
 import { AlertPreferencesModal } from '@/components/AlertPreferencesModal';
 import { useResponsive } from '@/lib/useResponsive';
@@ -31,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export default function TopNavBar() {
   const pathname = usePathname();
+  const params = useLocalSearchParams<{ mode?: string }>();
   const [searchOverlayVisible, setSearchOverlayVisible] = useState(false);
   const [alertPreferencesVisible, setAlertPreferencesVisible] = useState(false);
 
@@ -54,6 +55,7 @@ export default function TopNavBar() {
 
   const getActiveTab = (): NavTabKey => {
     if (pathname.includes('/chatbot')) return 'chatbot';
+    if (pathname.includes('/calendar') && params?.mode === 'map') return 'map';
     if (pathname.includes('/calendar') || pathname.includes('/bookings')) return 'schedule';
     if (pathname.includes('/referrals') || pathname.includes('/analytics')) return 'jobs';
     if (pathname.includes('/requests')) return 'noticeboard';

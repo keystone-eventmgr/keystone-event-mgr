@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import { router, usePathname, useLocalSearchParams } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
 
 export type NavTabKey = 'schedule' | 'map' | 'chatbot' | 'jobs' | 'noticeboard' | 'leads' | 'profile';
@@ -29,6 +29,7 @@ const NAV_ITEMS: NavItem[] = [
 export default function MobileBottomNav() {
   const { isMobile } = useResponsive();
   const pathname = usePathname();
+  const params = useLocalSearchParams<{ mode?: string }>();
 
   if (!isMobile) {
     return null;
@@ -36,6 +37,7 @@ export default function MobileBottomNav() {
 
   const getActiveTab = (): NavTabKey => {
     if (pathname.includes('/chatbot')) return 'chatbot';
+    if (pathname.includes('/calendar') && params?.mode === 'map') return 'map';
     if (pathname.includes('/calendar') || pathname.includes('/bookings')) return 'schedule';
     if (pathname.includes('/referrals') || pathname.includes('/analytics')) return 'jobs';
     if (pathname.includes('/requests')) return 'noticeboard';

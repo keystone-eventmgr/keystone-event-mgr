@@ -26,7 +26,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'jobs', label: 'Jobs/Referrals', route: '/referrals', icon: '💼' },
   { key: 'noticeboard', label: 'Noticeboard', route: '/requests', icon: '📋' },
   { key: 'leads', label: 'Discover', route: '/providers', icon: '⭐' },
-  { key: 'profile', label: 'Profile', route: '/dashboard', icon: '👤' },
+  { key: 'profile', label: 'Profile', route: '/profile', icon: '👤' },
 ];
 
 export default function TopNavBar() {
@@ -61,7 +61,7 @@ export default function TopNavBar() {
     if (path.includes('/referrals') || path.includes('/analytics')) return 'jobs';
     if (path.includes('/requests')) return 'noticeboard';
     if (path.includes('/providers')) return 'leads';
-    if (path.includes('/dashboard')) return 'profile';
+    if (path.includes('/profile') || path.includes('/dashboard')) return 'profile';
     return 'schedule';
   };
 

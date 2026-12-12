@@ -146,7 +146,18 @@ export const SEED_SIGNAL_AV_PROFILE: ProviderProfileData = {
   ],
 };
 
+import {
+  getCachedUserProfile,
+  toPublicProviderProfile,
+} from './user-profile.ts';
+
 export function getProviderProfile(providerId?: string): ProviderProfileData {
+  if (providerId === 'me') {
+    const cached = getCachedUserProfile();
+    if (cached) {
+      return toPublicProviderProfile(cached);
+    }
+  }
   if (providerId === 'prov-clearstage') {
     return {
       ...SEED_SIGNAL_AV_PROFILE,

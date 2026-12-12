@@ -80,6 +80,7 @@ export default function ProtectedLayout() {
             <Stack.Screen name="payments" />
             <Stack.Screen name="providers" />
             <Stack.Screen name="provider-profile" />
+            <Stack.Screen name="profile" />
             <Stack.Screen name="states-showcase" />
             <Stack.Screen name="referrals" />
             <Stack.Screen name="analytics" />

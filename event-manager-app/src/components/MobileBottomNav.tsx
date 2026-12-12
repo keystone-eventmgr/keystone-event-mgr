@@ -23,7 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'chatbot', label: 'Chatbot', route: '/chatbot', icon: '🤖' },
   { key: 'noticeboard', label: 'Noticeboard', route: '/requests', icon: '📋' },
   { key: 'jobs', label: 'Jobs', route: '/referrals', icon: '💼' },
-  { key: 'profile', label: 'Profile', route: '/dashboard', icon: '👤' },
+  { key: 'profile', label: 'Profile', route: '/profile', icon: '👤' },
 ];
 
 export default function MobileBottomNav() {
@@ -43,7 +43,7 @@ export default function MobileBottomNav() {
     if (path.includes('/referrals') || path.includes('/analytics')) return 'jobs';
     if (path.includes('/requests')) return 'noticeboard';
     if (path.includes('/providers')) return 'leads';
-    if (path.includes('/dashboard')) return 'profile';
+    if (path.includes('/profile') || path.includes('/dashboard')) return 'profile';
     return 'schedule';
   };
 

@@ -13,6 +13,7 @@ import {
   buildDayEntriesSummary,
   buildRangeEntries,
 } from '../src/lib/calendar-views.ts';
+import { generateNorthwindTestSeed } from '../src/lib/northwind-seed.ts';
 import { EVENT_SERVICE_CATEGORIES, ALL_EVENT_SERVICES } from '../src/lib/services.ts';
 
 const SRC_DIR = path.resolve(import.meta.dirname, '../src');
@@ -216,5 +217,27 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.match(topNavSrc, /useGlobalSearchParams/);
     assert.match(mobileNavSrc, /useGlobalSearchParams/);
     assert.match(storageSrc, /typeof window === 'undefined'/);
+  });
+
+  it('Northwind Events seed data: 8-20 weekly appointments (mix of bookings, requests, work orders, slots) through Dec 2027', () => {
+    const seed = generateNorthwindTestSeed();
+    assert.ok(seed.weeklyCounts.length >= 55, 'Should cover 55+ weeks from Dec 2026 through Dec 2027');
+
+    // Every full 7-day week must have between 8 and 20 appointments
+    for (let i = 0; i < seed.weeklyCounts.length - 1; i++) {
+      assert.ok(
+        seed.weeklyCounts[i] >= 8 && seed.weeklyCounts[i] <= 20,
+        `Week ${i} had ${seed.weeklyCounts[i]} appointments (expected 8-20)`
+      );
+    }
+
+    assert.ok(seed.bookings.some((b) => b.status === 'confirmed'));
+    assert.ok(seed.bookings.some((b) => b.status === 'pending'));
+    assert.ok(seed.requests.some((r) => r.type === 'incoming' && r.status === 'open'));
+    assert.ok(seed.requests.some((r) => r.type === 'work_order'));
+    assert.ok(seed.availability.length > 100);
+
+    const lastDate = getLastAppointmentDate(seed.bookings, seed.requests, new Date(2026, 11, 1));
+    assert.ok(lastDate && lastDate.getFullYear() === 2027 && lastDate.getMonth() === 11);
   });
 });

@@ -55,6 +55,9 @@ import {
   type AdminSubcategoryRecord,
 } from './admin-categories.ts';
 import type { ConflictRecord, ConflictResolutionChoice } from './conflicts.ts';
+import { generateNorthwindTestSeed } from './northwind-seed.ts';
+
+const NORTHWIND_EXTENDED_SEED = generateNorthwindTestSeed();
 
 export interface StoredAvailabilitySlot extends AvailabilitySlot {
   id: string;
@@ -156,6 +159,7 @@ let localAvailability: StoredAvailabilitySlot[] = [
   { id: 'slot-18', userId: 'user-001', date: new Date('2026-11-30T00:00:00'), startTime: '10:00', endTime: '16:00' },
   { id: 'slot-19', userId: 'user-002', date: new Date('2026-11-18T00:00:00'), startTime: '13:00', endTime: '18:00' },
   { id: 'slot-20', userId: 'user-002', date: new Date('2026-11-20T00:00:00'), startTime: '14:00', endTime: '18:00' },
+  ...NORTHWIND_EXTENDED_SEED.availability,
 ];
 
 let localBookings: Booking[] = [
@@ -170,6 +174,7 @@ let localBookings: Booking[] = [
   { id: 'b-init-9', providerId: 'user-001', partnerId: 'Corporate Tech Expo Staging', date: new Date('2026-11-14T00:00:00'), startTime: '09:00', endTime: '13:00', status: 'confirmed', totalAmount: 600, createdAt: new Date('2026-11-10'), updatedAt: new Date('2026-11-10') },
   { id: 'b-init-10', providerId: 'user-001', partnerId: 'Horizon Arts Live Stream', date: new Date('2026-11-24T00:00:00'), startTime: '15:00', endTime: '18:00', status: 'confirmed', totalAmount: 450, createdAt: new Date('2026-11-19'), updatedAt: new Date('2026-11-19') },
   { id: 'b-init-11', providerId: 'user-001', partnerId: 'Annual Charity Gala Lighting', date: new Date('2026-11-27T00:00:00'), startTime: '17:00', endTime: '20:00', status: 'confirmed', totalAmount: 550, createdAt: new Date('2026-11-22'), updatedAt: new Date('2026-11-22') },
+  ...NORTHWIND_EXTENDED_SEED.bookings,
 ];
 
 let localRequests: ServiceRequest[] = [
@@ -185,6 +190,7 @@ let localRequests: ServiceRequest[] = [
   { id: 'req-107', providerId: 'user-001', requesterId: 'Summit Global Events', serviceName: 'Event Planning', category: 'Planning & Strategy', date: new Date('2026-11-23T00:00:00'), startTime: '10:00', endTime: '14:00', estimatedAmount: 500, status: 'open', message: 'On-site lead producer needed to supervise timeline execution, stage cues, and VIP itineraries.', type: 'incoming', createdAt: new Date('2026-11-18T14:20:00') },
   { id: 'req-108', providerId: 'user-001', requesterId: 'Alex Partner', serviceName: 'Photography & Videography', category: 'Entertainment & Content', date: new Date('2026-11-24T00:00:00'), startTime: '16:00', endTime: '20:00', estimatedAmount: 450, status: 'open', message: 'Dispatched work order for 2 dedicated shooters for red carpet arrivals and awards ceremony.', type: 'work_order', createdAt: new Date('2026-11-18T15:00:00') },
   { id: 'req-109', providerId: 'user-001', requesterId: 'Metro Convention Bureau', serviceName: 'Teardown & Demobilization', category: 'Post-Event', date: new Date('2026-11-25T00:00:00'), startTime: '22:00', endTime: '23:00', estimatedAmount: 350, status: 'open', message: 'Overnight crew required for exhibition booth teardown, cabling unspooling, and venue handover.', type: 'incoming', createdAt: new Date('2026-11-18T16:00:00') },
+  ...NORTHWIND_EXTENDED_SEED.requests,
 ];
 
 let localProviders: DiscoveryProvider[] = [...SEED_DISCOVERY_PROVIDERS];

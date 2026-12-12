@@ -105,29 +105,70 @@ export function getWeekBoundsForDate(date: Date | string | number): { start: Dat
 }
 
 /**
+ * Finds the latest scheduled appointment date (confirmed or pending bookings,
+ * plus open/active incoming requests and work orders) on or after `today`.
+ */
+export function getLastAppointmentDate(
+  bookings: Booking[],
+  requests: ServiceRequest[],
+  today: Date = getSystemToday()
+): Date | null {
+  const ref = normalizeDateStart(today);
+  let latest: Date | null = null;
+
+  for (const b of bookings) {
+    if (b.status === 'cancelled') continue;
+    const d = normalizeDateStart(b.date);
+    if (d.getTime() >= ref.getTime() && (!latest || d.getTime() > latest.getTime())) {
+      latest = d;
+    }
+  }
+
+  for (const r of requests) {
+    if (r.status === 'rejected') continue;
+    const d = normalizeDateStart(r.date);
+    if (d.getTime() >= ref.getTime() && (!latest || d.getTime() > latest.getTime())) {
+      latest = d;
+    }
+  }
+
+  return latest;
+}
+
+/**
  * Returns [startDate, endDate] inclusive for each of the 5 calendar views.
  */
 export function getDateRangeForView(
   mode: CalendarViewMode,
   customFrom?: Date,
   customTo?: Date,
-  anchorDate: Date = getSystemToday()
+  anchorDate: Date = getSystemToday(),
+  fullListEndDate?: Date | null
 ): { start: Date; end: Date } {
   const base = normalizeDateStart(anchorDate);
   switch (mode) {
     case 'today':
       return { start: base, end: base };
-    case 'week':
-      return getWeekBoundsForDate(base);
+    case 'week': {
+      const end = new Date(base);
+      end.setDate(end.getDate() + 6);
+      return { start: base, end };
+    }
     case 'month': {
       const start = new Date(base.getFullYear(), base.getMonth(), 1);
       const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
       return { start, end };
     }
     case 'full_list': {
-      const end = new Date(base);
-      end.setDate(end.getDate() + 90);
-      return { start: base, end };
+      const defaultEnd = new Date(base);
+      defaultEnd.setDate(defaultEnd.getDate() + 90);
+      if (fullListEndDate) {
+        const customEnd = normalizeDateStart(fullListEndDate);
+        if (customEnd.getTime() > defaultEnd.getTime()) {
+          return { start: base, end: customEnd };
+        }
+      }
+      return { start: base, end: defaultEnd };
     }
     case 'date_range': {
       const from = customFrom ? normalizeDateStart(customFrom) : base;
@@ -265,7 +306,7 @@ export function buildRangeEntries(
 
   const cursor = new Date(s);
   let guard = 0;
-  while (cursor.getTime() <= e.getTime() && guard < 366) {
+  while (cursor.getTime() <= e.getTime() && guard < 1096) {
     const summary = buildDayEntriesSummary(cursor, bookings, slots, requests, conflicts);
     if (
       !options.onlyWithEntries ||

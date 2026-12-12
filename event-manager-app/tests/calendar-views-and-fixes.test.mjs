@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   getSystemToday,
-  getWeekBoundsForDate,
+  getLastAppointmentDate,
   CALENDAR_VIEW_OPTIONS,
   CORE_SERVICE_VERTICALS,
   isPastCalendarDate,
@@ -12,7 +12,6 @@ import {
   getDateRangeForView,
   buildDayEntriesSummary,
   buildRangeEntries,
-  formatDisplayDateDDMMYYYY,
 } from '../src/lib/calendar-views.ts';
 import { EVENT_SERVICE_CATEGORIES, ALL_EVENT_SERVICES } from '../src/lib/services.ts';
 
@@ -49,9 +48,29 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.equal(isSameCalendarDay(todayRange.end, sysToday), true);
 
     const weekRange = getDateRangeForView('week');
-    const expectedWeek = getWeekBoundsForDate(sysToday);
-    assert.equal(isSameCalendarDay(weekRange.start, expectedWeek.start), true);
-    assert.equal(isSameCalendarDay(weekRange.end, expectedWeek.end), true);
+    const expectedWeekEnd = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() + 6);
+    assert.equal(isSameCalendarDay(weekRange.start, sysToday), true);
+    assert.equal(isSameCalendarDay(weekRange.end, expectedWeekEnd), true);
+
+    // Multi-month Full List extension (e.g. 4 months ahead)
+    const fourMonthsAhead = new Date(sysToday.getFullYear(), sysToday.getMonth() + 4, 15);
+    const futureBooking = {
+      id: 'bk-future',
+      providerId: 'user-001',
+      partnerId: 'Future Gala',
+      date: fourMonthsAhead,
+      startTime: '10:00',
+      endTime: '14:00',
+      status: 'pending',
+      totalAmount: 1000,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const lastDate = getLastAppointmentDate([futureBooking], [], sysToday);
+    assert.ok(lastDate && isSameCalendarDay(lastDate, fourMonthsAhead));
+    const fullListRange = getDateRangeForView('full_list', undefined, undefined, sysToday, lastDate);
+    assert.equal(isSameCalendarDay(fullListRange.start, sysToday), true);
+    assert.equal(isSameCalendarDay(fullListRange.end, fourMonthsAhead), true);
 
     const monthRange = getDateRangeForView('month');
     assert.equal(monthRange.start.getDate(), 1);
@@ -89,7 +108,9 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.match(topNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
     assert.match(mobileNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
     assert.doesNotMatch(calSrc, /Loading calendar schedule\.\.\./);
-    assert.match(calSrc, /weekRowHighlightedBox/);
+    assert.match(calSrc, /dayCellWeekBox/);
+    assert.match(calSrc, /dayCellFullListBox/);
+    assert.match(calSrc, /getLastAppointmentDate/);
     assert.match(calSrc, /dayNumberAppointmentHighlight/);
     assert.match(calSrc, /getSystemToday\(\)/);
   });

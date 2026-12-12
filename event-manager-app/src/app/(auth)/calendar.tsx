@@ -22,6 +22,7 @@ import { CalendarEntriesBoard } from '@/components/CalendarEntriesBoard';
 import DatePickerModal from '@/components/DatePickerModal';
 import {
   getSystemToday,
+  getLastAppointmentDate,
   CALENDAR_VIEW_OPTIONS,
   type CalendarViewMode,
   isPastCalendarDate,
@@ -557,15 +558,21 @@ export default function CalendarScreen() {
     return conflicts.find(c => isSameDay(c.date, popoverDate) && !c.resolved);
   }, [conflicts, popoverDate]);
 
+  const lastAppointmentDate = useMemo(
+    () => getLastAppointmentDate(bookings, requests, systemToday),
+    [bookings, requests, systemToday]
+  );
+
   const activeRange = useMemo(
     () =>
       getDateRangeForView(
         viewMode,
         fromDate,
         toDate,
-        viewMode === 'week' ? selectedDate : systemToday
+        systemToday,
+        lastAppointmentDate
       ),
-    [viewMode, fromDate, toDate, selectedDate, systemToday]
+    [viewMode, fromDate, toDate, systemToday, lastAppointmentDate]
   );
 
   const rangeDays = useMemo(() => {
@@ -690,15 +697,8 @@ export default function CalendarScreen() {
         {/* Month Day Grid Grouped by Week Rows */}
         <View style={styles.daysGrid}>
           {calendarWeeks.map((week, weekIdx) => {
-            const isActiveWeekRow =
-              viewMode === 'week' &&
-              week.some(d => d.isCurrentMonth && isSameDay(d.date, selectedDate));
-
             return (
-              <View
-                key={`week-${weekIdx}`}
-                style={[styles.weekRow, isActiveWeekRow && styles.weekRowHighlightedBox]}
-              >
+              <View key={`week-${weekIdx}`} style={styles.weekRow}>
                 {week.map((item, index) => {
                   if (!item.isCurrentMonth) {
                     return <View key={`${weekIdx}-${index}`} style={styles.dayCell} />;
@@ -707,8 +707,27 @@ export default function CalendarScreen() {
                   const isSelected = isSameDay(item.date, selectedDate);
                   const isToday = isSameDay(item.date, systemToday);
                   const isPastDay = isPastCalendarDate(item.date, systemToday);
-                  const isFullListHighlighted = viewMode === 'full_list' && item.hasAppointments;
                   const itemTime = normalizeDateStart(item.date).getTime();
+
+                  // Weekly: rolling 7 calendar days [systemToday, systemToday + 6 days]
+                  const isInRollingWeekBox =
+                    viewMode === 'week' &&
+                    itemTime >= activeRange.start.getTime() &&
+                    itemTime <= activeRange.end.getTime();
+                  const isWeekBoxStart = isInRollingWeekBox && (itemTime === activeRange.start.getTime() || index === 0);
+                  const isWeekBoxEnd = isInRollingWeekBox && (itemTime === activeRange.end.getTime() || index === 6);
+
+                  // Full List: continuous marking box from systemToday through lastAppointmentDate across months
+                  const fullListEnd = lastAppointmentDate ? lastAppointmentDate.getTime() : systemToday.getTime();
+                  const isInFullListBox =
+                    viewMode === 'full_list' &&
+                    lastAppointmentDate !== null &&
+                    itemTime >= systemToday.getTime() &&
+                    itemTime <= fullListEnd;
+                  const isFullListBoxStart = isInFullListBox && (itemTime === systemToday.getTime() || index === 0);
+                  const isFullListBoxEnd = isInFullListBox && (itemTime === fullListEnd || index === 6);
+                  const isFullListAppointmentDay = viewMode === 'full_list' && item.hasAppointments;
+
                   const isInDateRange =
                     viewMode === 'date_range' &&
                     itemTime >= activeRange.start.getTime() &&
@@ -717,7 +736,16 @@ export default function CalendarScreen() {
                   return (
                     <TouchableOpacity
                       key={`${weekIdx}-${index}`}
-                      style={[styles.dayCell, isPastDay && styles.dayCellPast]}
+                      style={[
+                        styles.dayCell,
+                        isPastDay && styles.dayCellPast,
+                        isInRollingWeekBox && styles.dayCellWeekBox,
+                        isWeekBoxStart && styles.dayCellBoxStart,
+                        isWeekBoxEnd && styles.dayCellBoxEnd,
+                        isInFullListBox && styles.dayCellFullListBox,
+                        isFullListBoxStart && styles.dayCellBoxStart,
+                        isFullListBoxEnd && styles.dayCellBoxEnd,
+                      ]}
                       onPress={() => {
                         if (isSelected) {
                           setPopoverDate(item.date);
@@ -734,16 +762,16 @@ export default function CalendarScreen() {
                     >
                       <View style={[
                         styles.dayNumberWrapper,
-                        isFullListHighlighted && styles.dayNumberAppointmentHighlight,
+                        isFullListAppointmentDay && styles.dayNumberAppointmentHighlight,
                         isInDateRange && styles.dayNumberRangeHighlight,
                         isSelected && styles.dayNumberSelected,
                         (!isSelected && isToday) && styles.dayNumberToday,
-                        isPastDay && !isSelected && !isFullListHighlighted && styles.dayNumberPast,
+                        isPastDay && !isSelected && !isFullListAppointmentDay && styles.dayNumberPast,
                       ]}>
                         <Text style={[
                           styles.dayText,
-                          isPastDay && !isFullListHighlighted && styles.dayTextPast,
-                          isFullListHighlighted && styles.dayTextAppointmentHighlight,
+                          isPastDay && !isFullListAppointmentDay && styles.dayTextPast,
+                          isFullListAppointmentDay && styles.dayTextAppointmentHighlight,
                           isSelected && styles.dayTextSelected,
                           (!isSelected && isToday) && styles.dayTextToday,
                         ]}>
@@ -754,7 +782,7 @@ export default function CalendarScreen() {
                       {isToday && <Text style={styles.todayLabel}>today</Text>}
 
                       {/* Dot Indicators */}
-                      <View style={[styles.dotsContainer, isPastDay && !isFullListHighlighted && styles.dotsContainerPast]}>
+                      <View style={[styles.dotsContainer, isPastDay && !isFullListAppointmentDay && styles.dotsContainerPast]}>
                         {item.hasBookings && <View style={[styles.dot, styles.dotBooking]} />}
                         {item.hasAvailability && <View style={[styles.dot, styles.dotAvailability]} />}
                         {item.hasPendingRequests && <View style={[styles.dot, styles.dotPendingRequest]} />}
@@ -2872,6 +2900,28 @@ const styles = StyleSheet.create({
     color: '#F5A623',
     fontSize: 8,
     fontWeight: '700',
+  },
+  dayCellWeekBox: {
+    backgroundColor: 'rgba(245, 166, 35, 0.16)',
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: '#F5A623',
+  },
+  dayCellFullListBox: {
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: '#10B981',
+  },
+  dayCellBoxStart: {
+    borderLeftWidth: 2,
+    borderTopLeftRadius: 10,
+    borderBottomLeftRadius: 10,
+  },
+  dayCellBoxEnd: {
+    borderRightWidth: 2,
+    borderTopRightRadius: 10,
+    borderBottomRightRadius: 10,
   },
   dayNumberAppointmentHighlight: {
     backgroundColor: 'rgba(16, 185, 129, 0.25)',

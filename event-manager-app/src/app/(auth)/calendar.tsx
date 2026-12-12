@@ -705,6 +705,14 @@ export default function CalendarScreen() {
                   const isPastDay = isPastCalendarDate(item.date, systemToday);
                   const itemTime = normalizeDateStart(item.date).getTime();
 
+                  // Monthly: rolling 30 calendar days [systemToday, systemToday + 29 days]
+                  const isInRollingMonthBox =
+                    viewMode === 'month' &&
+                    itemTime >= activeRange.start.getTime() &&
+                    itemTime <= activeRange.end.getTime();
+                  const isMonthBoxStart = isInRollingMonthBox && (itemTime === activeRange.start.getTime() || index === 0);
+                  const isMonthBoxEnd = isInRollingMonthBox && (itemTime === activeRange.end.getTime() || index === 6);
+
                   // Weekly: rolling 7 calendar days [systemToday, systemToday + 6 days]
                   const isInRollingWeekBox =
                     viewMode === 'week' &&
@@ -735,6 +743,9 @@ export default function CalendarScreen() {
                       style={[
                         styles.dayCell,
                         isPastDay && styles.dayCellPast,
+                        isInRollingMonthBox && styles.dayCellMonthBox,
+                        isMonthBoxStart && styles.dayCellBoxStart,
+                        isMonthBoxEnd && styles.dayCellBoxEnd,
                         isInRollingWeekBox && styles.dayCellWeekBox,
                         isWeekBoxStart && styles.dayCellBoxStart,
                         isWeekBoxEnd && styles.dayCellBoxEnd,
@@ -2896,6 +2907,12 @@ const styles = StyleSheet.create({
     color: '#F5A623',
     fontSize: 8,
     fontWeight: '700',
+  },
+  dayCellMonthBox: {
+    backgroundColor: 'rgba(245, 166, 35, 0.14)',
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: '#F5A623',
   },
   dayCellWeekBox: {
     backgroundColor: 'rgba(245, 166, 35, 0.16)',

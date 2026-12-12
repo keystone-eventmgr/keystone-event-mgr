@@ -74,9 +74,9 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.equal(isSameCalendarDay(fullListRange.end, fourMonthsAhead), true);
 
     const monthRange = getDateRangeForView('month');
-    assert.equal(monthRange.start.getDate(), 1);
-    assert.equal(monthRange.start.getMonth(), sysToday.getMonth());
-    assert.equal(monthRange.end.getMonth(), sysToday.getMonth());
+    const expectedMonthEnd = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() + 29);
+    assert.equal(isSameCalendarDay(monthRange.start, sysToday), true);
+    assert.equal(isSameCalendarDay(monthRange.end, expectedMonthEnd), true);
 
     const customRange = getDateRangeForView(
       'date_range',
@@ -109,6 +109,7 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.match(topNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
     assert.match(mobileNavSrc, /params\?\.mode === 'map'.*return 'map'/s);
     assert.doesNotMatch(calSrc, /Loading calendar schedule\.\.\./);
+    assert.match(calSrc, /dayCellMonthBox/);
     assert.match(calSrc, /dayCellWeekBox/);
     assert.match(calSrc, /dayCellFullListBox/);
     assert.match(calSrc, /getLastAppointmentDate/);

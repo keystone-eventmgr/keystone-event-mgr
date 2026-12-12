@@ -155,9 +155,9 @@ export function getDateRangeForView(
       return { start: base, end };
     }
     case 'month': {
-      const start = new Date(base.getFullYear(), base.getMonth(), 1);
-      const end = new Date(base.getFullYear(), base.getMonth() + 1, 0);
-      return { start, end };
+      const end = new Date(base);
+      end.setDate(end.getDate() + 29);
+      return { start: base, end };
     }
     case 'full_list': {
       const defaultEnd = new Date(base);

@@ -2,7 +2,7 @@
  * Login Screen - Entry point for partners
  */
 import { Text, View, StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams, useRootNavigationState } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AUTH_BYPASS_FOR_PREVIEW, getAuth } from '@/lib/auth';
 import { useResponsive } from '@/lib/useResponsive';
@@ -11,12 +11,19 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { isMobile, isTablet } = useResponsive();
+  const params = useLocalSearchParams<{ redirect?: string }>();
+  const rootNavigationState = useRootNavigationState();
+  const isNavReady = Boolean(rootNavigationState?.key);
+  const targetRoute = (params?.redirect && params.redirect.startsWith('/'))
+    ? params.redirect
+    : '/(auth)/calendar';
 
   useEffect(() => {
+    if (!isNavReady) return;
     if (AUTH_BYPASS_FOR_PREVIEW) {
-      router.replace('/(auth)/calendar');
+      router.replace(targetRoute as any);
     }
-  }, []);
+  }, [isNavReady, targetRoute]);
 
   if (AUTH_BYPASS_FOR_PREVIEW) {
     return (
@@ -29,7 +36,7 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     const success = await getAuth.login(email, password);
     if (success) {
-      router.replace('/(auth)/calendar');
+      router.replace(targetRoute as any);
     } else {
       Alert.alert('Login Failed', 'Invalid credentials. Try: partner@event.local');
     }

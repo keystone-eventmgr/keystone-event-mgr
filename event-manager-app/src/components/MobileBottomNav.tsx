@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { router, usePathname, useLocalSearchParams } from 'expo-router';
+import { router, usePathname, useGlobalSearchParams } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
 
 export type NavTabKey = 'schedule' | 'map' | 'chatbot' | 'jobs' | 'noticeboard' | 'leads' | 'profile';
@@ -29,7 +29,7 @@ const NAV_ITEMS: NavItem[] = [
 export default function MobileBottomNav() {
   const { isMobile } = useResponsive();
   const pathname = usePathname();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useGlobalSearchParams<{ mode?: string }>();
 
   if (!isMobile) {
     return null;

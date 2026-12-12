@@ -3,13 +3,17 @@
  */
 import { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useRootNavigationState } from 'expo-router';
 import { AUTH_BYPASS_FOR_PREVIEW, getAuth } from '@/lib/auth';
 import { useResponsive } from '@/lib/useResponsive';
 
 export default function App() {
   const { isMobile, isTablet } = useResponsive();
+  const rootNavigationState = useRootNavigationState();
+  const isNavReady = Boolean(rootNavigationState?.key);
+
   useEffect(() => {
+    if (!isNavReady) return;
     let isMounted = true;
     const checkAuth = async () => {
       if (AUTH_BYPASS_FOR_PREVIEW) {
@@ -29,7 +33,7 @@ export default function App() {
     return () => {
       isMounted = false;
     };
-  }, [isMobile, isTablet]);
+  }, [isNavReady, isMobile, isTablet]);
 
   return (
     <View style={styles.center}>

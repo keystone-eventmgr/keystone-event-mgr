@@ -41,13 +41,19 @@ export const getAuth = {
   },
   
   init: async () => {
-    const stored = await storage.getItem('auth:user');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      currentUser = {
-        ...parsed.user,
-        createdAt: new Date(parsed.user.createdAt),
-      };
+    try {
+      const stored = await storage.getItem('auth:user');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed?.user) {
+          currentUser = {
+            ...parsed.user,
+            createdAt: new Date(parsed.user.createdAt || Date.now()),
+          };
+        }
+      }
+    } catch {
+      currentUser = null;
     }
   }
 };

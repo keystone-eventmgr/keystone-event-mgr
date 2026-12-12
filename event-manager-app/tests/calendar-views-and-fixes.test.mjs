@@ -25,7 +25,7 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
 
     assert.match(indexSrc, /router\.replace\('\/\(auth\)\/calendar'\)/);
     assert.doesNotMatch(indexSrc, /router\.replace\(['"]\/\(auth\)\/dashboard['"]\)/);
-    assert.match(loginSrc, /router\.replace\('\/\(auth\)\/calendar'\)/);
+    assert.match(loginSrc, /'\/\(auth\)\/calendar'/);
     assert.match(calSrc, /useState<CalendarViewMode>\('month'\)/);
     assert.match(calSrc, /useFocusEffect\(/);
     assert.match(calSrc, /setViewMode\('month'\)/);
@@ -198,5 +198,23 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     const chatbotSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/chatbot.tsx'), 'utf8');
     assert.match(chatbotSrc, /headerTextWrap:\s*\{[^}]*minWidth:\s*0/s);
     assert.match(chatbotSrc, /headerActions:\s*\{[^}]*flexShrink:\s*0/s);
+  });
+
+  it('Reload safety: Root navigation state guarded, redirect preserved, and global search params used in nav bars', () => {
+    const indexSrc = fs.readFileSync(path.join(SRC_DIR, 'app/index.tsx'), 'utf8');
+    const loginSrc = fs.readFileSync(path.join(SRC_DIR, 'app/login.tsx'), 'utf8');
+    const authLayoutSrc = fs.readFileSync(path.join(SRC_DIR, 'app/(auth)/_layout.tsx'), 'utf8');
+    const topNavSrc = fs.readFileSync(path.join(SRC_DIR, 'components/TopNavBar.tsx'), 'utf8');
+    const mobileNavSrc = fs.readFileSync(path.join(SRC_DIR, 'components/MobileBottomNav.tsx'), 'utf8');
+    const storageSrc = fs.readFileSync(path.join(SRC_DIR, 'lib/storage.ts'), 'utf8');
+
+    assert.match(indexSrc, /useRootNavigationState/);
+    assert.match(loginSrc, /useRootNavigationState/);
+    assert.match(loginSrc, /params\?\.redirect/);
+    assert.match(authLayoutSrc, /useRootNavigationState/);
+    assert.match(authLayoutSrc, /redirect=/);
+    assert.match(topNavSrc, /useGlobalSearchParams/);
+    assert.match(mobileNavSrc, /useGlobalSearchParams/);
+    assert.match(storageSrc, /typeof window === 'undefined'/);
   });
 });

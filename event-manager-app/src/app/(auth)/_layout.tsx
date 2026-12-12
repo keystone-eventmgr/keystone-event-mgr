@@ -1,7 +1,7 @@
 /**
  * Protected routes layout - requires auth and renders persistent navigation & device mode tester
  */
-import { Stack, router } from 'expo-router';
+import { Stack, router, usePathname, useRootNavigationState } from 'expo-router';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useEffect, useState } from 'react';
 import { AUTH_BYPASS_FOR_PREVIEW, getAuth } from '@/lib/auth';
@@ -13,6 +13,9 @@ export default function ProtectedLayout() {
   const [user, setUser] = useState(getAuth.getCurrentUser());
   const [loading, setLoading] = useState(!AUTH_BYPASS_FOR_PREVIEW && !user);
   const { mode } = useResponsive();
+  const pathname = usePathname();
+  const rootNavigationState = useRootNavigationState();
+  const isNavReady = Boolean(rootNavigationState?.key);
 
   useEffect(() => {
     let isMounted = true;
@@ -22,15 +25,17 @@ export default function ProtectedLayout() {
         const current = getAuth.getCurrentUser();
         setUser(current);
         setLoading(false);
-        if (!current) {
-          router.replace('/login');
+        if (!current && isNavReady) {
+          const search = typeof window !== 'undefined' ? window.location.search : '';
+          const redirectTarget = `${pathname || '/calendar'}${search}`;
+          router.replace(`/login?redirect=${encodeURIComponent(redirectTarget)}` as any);
         }
       });
     }
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user, isNavReady, pathname]);
 
   if (!AUTH_BYPASS_FOR_PREVIEW && (loading || !user)) {
     return (

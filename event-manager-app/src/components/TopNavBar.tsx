@@ -5,7 +5,7 @@
  */
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { router, usePathname, useLocalSearchParams } from 'expo-router';
+import { router, usePathname, useGlobalSearchParams } from 'expo-router';
 import { GlobalSearchOverlay, type SearchResultItem } from '@/components/GlobalSearchOverlay';
 import { AlertPreferencesModal } from '@/components/AlertPreferencesModal';
 import { useResponsive } from '@/lib/useResponsive';
@@ -31,7 +31,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export default function TopNavBar() {
   const pathname = usePathname();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useGlobalSearchParams<{ mode?: string }>();
   const [searchOverlayVisible, setSearchOverlayVisible] = useState(false);
   const [alertPreferencesVisible, setAlertPreferencesVisible] = useState(false);
 

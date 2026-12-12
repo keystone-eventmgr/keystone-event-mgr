@@ -34,8 +34,8 @@
     "android": "EXPO_NO_TELEMETRY=1 expo start --android",
     "ios": "EXPO_NO_TELEMETRY=1 expo start --ios",
     "web": "BROWSER=none EXPO_NO_TELEMETRY=1 expo start --web",
-    "build": "EXPO_NO_TELEMETRY=1 expo export --platform web",
-    "build:web": "EXPO_NO_TELEMETRY=1 expo export --platform web",
+    "build": "EXPO_NO_TELEMETRY=1 expo export --platform web && node scripts/generate-spa-routes.mjs",
+    "build:web": "EXPO_NO_TELEMETRY=1 expo export --platform web && node scripts/generate-spa-routes.mjs",
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs"
   },

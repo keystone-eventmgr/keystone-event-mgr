@@ -272,5 +272,11 @@ describe('Calendar Views, Past-Date View-Only, & UI Fixes Suite', () => {
     assert.match(authIndexSrc, /router\.replace\('\/\(auth\)\/calendar'\)/);
     assert.match(rootLayoutSrc, /ErrorBoundary/);
     assert.match(responsiveSrc, /sessionStorage/);
+
+    // Verify clean-URL .html route entrypoints exist in dist/ for Vercel reload support
+    const distDir = path.resolve(SRC_DIR, '../dist');
+    for (const routeHtml of ['index.html', 'calendar.html', 'chatbot.html', 'requests.html', 'dashboard.html', 'overview.html']) {
+      assert.ok(fs.existsSync(path.join(distDir, routeHtml)), `Missing ${routeHtml} in dist/`);
+    }
   });
 });

@@ -19,9 +19,15 @@ import {
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
 import {
-  processChatbotCommand,
   type ChatResultCard,
 } from '@/lib/chatbot-engine';
+import {
+  createAgentSession,
+  runAgentTurn,
+  type AgentSession,
+} from '@/lib/chatbot-agent';
+import { useTranslation } from '@/lib/useTranslation';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { dbCrud } from '@/lib/supabase-crud';
 import { getAuth, mockUsers } from '@/lib/auth';
 
@@ -37,14 +43,18 @@ interface ChatBubbleMessage {
 
 const QUICK_ACTION_CHIPS = [
   { label: '📅 Schedule', command: 'Show schedule' },
-  { label: '➕ Book Event', prefill: 'Book AV setup for Harbor Legal on 2026-12-04 13:00-17:00 for 152000' },
+  { label: '➕ Guided Book', command: 'Book an event' },
+  { label: '👤 Profile', command: 'Show profile' },
+  { label: '🚗 On my way', command: "I'm on my way" },
+  { label: '📅 .ics Sync', command: 'Export calendar .ics' },
   { label: '📋 Requests', command: 'Show requests' },
-  { label: '🛠️ New Request', prefill: 'Create request Sound & Lighting for Orion Labs on 2026-12-06 14:00-18:00 budget 55000' },
+  { label: '🛠️ New Request', command: 'Create request' },
   { label: '💰 Invoices', command: 'Show invoices' },
   { label: '⚠️ Clashes', command: 'Show conflicts' },
   { label: '💬 Messages', command: 'Show messages' },
   { label: '🗺️ Map', command: 'Show map locations' },
   { label: '⭐ Providers', command: 'Find providers' },
+  { label: '📈 Analytics', command: 'Show analytics' },
   { label: '👥 Team', command: 'Show team' },
   { label: '🎁 Referrals', command: 'Show referrals' },
   { label: '🗄️ DB Status', command: 'Check DB status' },
@@ -70,8 +80,12 @@ const WELCOME_MESSAGE: ChatBubbleMessage = {
 
 export default function ChatbotScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { language, t } = useTranslation();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const [messages, setMessages] = useState<ChatBubbleMessage[]>([WELCOME_MESSAGE]);
+  const [agentSession, setAgentSession] = useState<AgentSession>(() =>
+    createAgentSession(language)
+  );
   const [inputText, setInputText] = useState('');
   const [busy, setBusy] = useState(false);
   const [dbReady, setDbReady] = useState<boolean | null>(null);
@@ -122,7 +136,8 @@ export default function ChatbotScreen() {
     scrollToBottom();
 
     try {
-      const response = await processChatbotCommand(raw);
+      const response = await runAgentTurn(raw, { ...agentSession, language });
+      setAgentSession(response.session);
       if (response.activeUserEmail) {
         setActiveEmail(response.activeUserEmail);
         const matched = mockUsers.find((u) => u.email === response.activeUserEmail);
@@ -130,6 +145,11 @@ export default function ChatbotScreen() {
       }
       if (response.intent === 'system.db_status') {
         setDbReady(response.status === 'success');
+      }
+      if (response.navigateTo) {
+        setTimeout(() => {
+          router.push(response.navigateTo as any);
+        }, 350);
       }
 
       const botMsg: ChatBubbleMessage = {
@@ -161,6 +181,7 @@ export default function ChatbotScreen() {
   const handleClearChat = async () => {
     const user = getAuth.getCurrentUser() || mockUsers[0];
     await dbCrud.clearChatHistory(user.id);
+    setAgentSession(createAgentSession(language));
     setMessages([WELCOME_MESSAGE]);
   };
 
@@ -194,14 +215,15 @@ export default function ChatbotScreen() {
               <Text style={styles.botAvatarText}>🤖</Text>
             </View>
             <View style={styles.headerTextWrap}>
-              <Text style={styles.headerTitle} numberOfLines={1}>Event Command Chatbot</Text>
+              <Text style={styles.headerTitle} numberOfLines={1}>{t('chatbot.title')}</Text>
               <Text style={styles.headerSub} numberOfLines={1}>
-                Account: {activeEmail} · Type any action
+                {activeEmail} · {t('chatbot.subtitle')}
               </Text>
             </View>
           </View>
 
           <View style={styles.headerActions}>
+            <LanguageSwitcher compact />
             <TouchableOpacity
               style={[
                 styles.dbStatusPill,
@@ -245,12 +267,10 @@ export default function ChatbotScreen() {
           {QUICK_ACTION_CHIPS.map((chip) => (
             <TouchableOpacity
               key={chip.label}
-              style={[styles.quickChip, chip.prefill && styles.quickChipPrefill]}
+              style={styles.quickChip}
               onPress={() => {
                 if (chip.command) {
                   void handleSendCommand(chip.command);
-                } else if (chip.prefill) {
-                  setInputText(chip.prefill);
                 }
               }}
               activeOpacity={0.75}
@@ -387,7 +407,7 @@ export default function ChatbotScreen() {
         <View style={styles.composerInner}>
           <TextInput
             style={styles.composerInput}
-            placeholder="Type any command... (e.g., Book AV for Harbor Legal on Dec 4)"
+            placeholder={t('chatbot.placeholder')}
             placeholderTextColor="#64748B"
             value={inputText}
             onChangeText={setInputText}
@@ -405,7 +425,7 @@ export default function ChatbotScreen() {
             accessibilityLabel="Send command"
             testID="chatbot-send-btn"
           >
-            <Text style={styles.sendBtnText}>Send ➤</Text>
+            <Text style={styles.sendBtnText}>{t('chatbot.send')} ➤</Text>
           </TouchableOpacity>
         </View>
       </View>

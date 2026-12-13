@@ -7,27 +7,31 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { router, usePathname, useGlobalSearchParams } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
+import type { TranslationKey } from '@/lib/i18n';
 
 export type NavTabKey = 'schedule' | 'map' | 'chatbot' | 'jobs' | 'noticeboard' | 'leads' | 'profile';
 
 interface NavItem {
   key: NavTabKey;
   label: string;
+  labelKey: TranslationKey;
   route: string;
   icon: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: 'schedule', label: 'Calendar', route: '/calendar', icon: '📅' },
-  { key: 'map', label: 'Map', route: '/calendar?mode=map', icon: '🗺️' },
-  { key: 'chatbot', label: 'Chatbot', route: '/chatbot', icon: '🤖' },
-  { key: 'noticeboard', label: 'Noticeboard', route: '/requests', icon: '📋' },
-  { key: 'jobs', label: 'Jobs', route: '/referrals', icon: '💼' },
-  { key: 'profile', label: 'Profile', route: '/profile', icon: '👤' },
+  { key: 'schedule', label: 'Calendar', labelKey: 'nav.calendar', route: '/calendar', icon: '📅' },
+  { key: 'map', label: 'Map', labelKey: 'nav.map', route: '/calendar?mode=map', icon: '🗺️' },
+  { key: 'chatbot', label: 'Chatbot', labelKey: 'nav.chatbot', route: '/chatbot', icon: '🤖' },
+  { key: 'noticeboard', label: 'Noticeboard', labelKey: 'nav.noticeboard', route: '/requests', icon: '📋' },
+  { key: 'jobs', label: 'Jobs', labelKey: 'nav.jobs', route: '/referrals', icon: '💼' },
+  { key: 'profile', label: 'Profile', labelKey: 'nav.profile', route: '/profile', icon: '👤' },
 ];
 
 export default function MobileBottomNav() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ mode?: string }>();
 
@@ -67,7 +71,7 @@ export default function MobileBottomNav() {
                 {item.icon}
               </Text>
               <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
-                {item.label}
+                {t(item.labelKey)}
               </Text>
             </TouchableOpacity>
           );

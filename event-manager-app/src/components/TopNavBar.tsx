@@ -9,24 +9,27 @@ import { router, usePathname, useGlobalSearchParams } from 'expo-router';
 import { GlobalSearchOverlay, type SearchResultItem } from '@/components/GlobalSearchOverlay';
 import { AlertPreferencesModal } from '@/components/AlertPreferencesModal';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
+import type { TranslationKey } from '@/lib/i18n';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export type NavTabKey = 'schedule' | 'map' | 'chatbot' | 'jobs' | 'noticeboard' | 'leads' | 'profile';
 
 interface NavItem {
   key: NavTabKey;
-  label: string;
+  labelKey: TranslationKey;
   route: string;
   icon: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: 'schedule', label: 'Calendar', route: '/calendar', icon: '📅' },
-  { key: 'map', label: 'Map', route: '/calendar?mode=map', icon: '🗺️' },
-  { key: 'chatbot', label: 'Chatbot', route: '/chatbot', icon: '🤖' },
-  { key: 'jobs', label: 'Jobs/Referrals', route: '/referrals', icon: '💼' },
-  { key: 'noticeboard', label: 'Noticeboard', route: '/requests', icon: '📋' },
-  { key: 'leads', label: 'Discover', route: '/providers', icon: '⭐' },
-  { key: 'profile', label: 'Profile', route: '/profile', icon: '👤' },
+  { key: 'schedule', labelKey: 'nav.calendar', route: '/calendar', icon: '📅' },
+  { key: 'map', labelKey: 'nav.map', route: '/calendar?mode=map', icon: '🗺️' },
+  { key: 'chatbot', labelKey: 'nav.chatbot', route: '/chatbot', icon: '🤖' },
+  { key: 'jobs', labelKey: 'nav.jobs', route: '/referrals', icon: '💼' },
+  { key: 'noticeboard', labelKey: 'nav.noticeboard', route: '/requests', icon: '📋' },
+  { key: 'leads', labelKey: 'nav.discover', route: '/providers', icon: '⭐' },
+  { key: 'profile', labelKey: 'nav.profile', route: '/profile', icon: '👤' },
 ];
 
 export default function TopNavBar() {
@@ -37,7 +40,10 @@ export default function TopNavBar() {
 
   // Desktop keyboard-first hotkey: press "/" to open Global Search Overlay (Wireframe X10)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.addEventListener === 'function'
+    ) {
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === '/' && !searchOverlayVisible) {
           const target = e.target as HTMLElement | null;
@@ -49,7 +55,11 @@ export default function TopNavBar() {
         }
       };
       window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      return () => {
+        if (typeof window.removeEventListener === 'function') {
+          window.removeEventListener('keydown', handleKeyDown);
+        }
+      };
     }
   }, [searchOverlayVisible]);
 
@@ -78,6 +88,8 @@ export default function TopNavBar() {
   };
 
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
+  const activeNavItem = NAV_ITEMS.find(i => i.key === activeTab);
 
   return (
     <View style={styles.headerWrapper}>
@@ -88,7 +100,7 @@ export default function TopNavBar() {
             <View style={styles.brandBadge}>
               <Text style={styles.brandBadgeText}>Keystone</Text>
             </View>
-            <Text style={styles.mobileActiveLabel}>{NAV_ITEMS.find(i => i.key === activeTab)?.label}</Text>
+            <Text style={styles.mobileActiveLabel}>{activeNavItem ? t(activeNavItem.labelKey) : ''}</Text>
           </View>
         ) : (
           <ScrollView
@@ -111,7 +123,7 @@ export default function TopNavBar() {
                     {item.icon}
                   </Text>
                   <Text style={[styles.navLabel, isActive && styles.navLabelActive]}>
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -119,8 +131,9 @@ export default function TopNavBar() {
           </ScrollView>
         )}
 
-        {/* Global Utilities: Search (X10) & Alerts (X11) */}
+        {/* Global Utilities: Language, Search (X10) & Alerts (X11) */}
         <View style={styles.utilitiesRow}>
+          <LanguageSwitcher compact />
           <TouchableOpacity
             style={styles.searchTrigger}
             onPress={() => setSearchOverlayVisible(true)}

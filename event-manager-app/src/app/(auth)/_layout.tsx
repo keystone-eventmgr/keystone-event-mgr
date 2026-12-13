@@ -26,7 +26,10 @@ export default function ProtectedLayout() {
         setUser(current);
         setLoading(false);
         if (!current && isNavReady) {
-          const search = typeof window !== 'undefined' ? window.location.search : '';
+          const search =
+            typeof window !== 'undefined' && window.location?.search
+              ? window.location.search
+              : '';
           const redirectTarget = `${pathname || '/calendar'}${search}`;
           router.replace(`/login?redirect=${encodeURIComponent(redirectTarget)}` as any);
         }

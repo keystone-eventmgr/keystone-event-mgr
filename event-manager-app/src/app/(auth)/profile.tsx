@@ -16,6 +16,8 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getAuth } from '@/lib/auth';
 import { storage } from '@/lib/storage';
 import {
@@ -49,6 +51,7 @@ type SectionKey =
 
 export default function ProfileScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const currentUser = getAuth.getCurrentUser();
 
   const [profile, setProfile] = useState<UserProfileData>(() => {
@@ -248,12 +251,13 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.headerActions}>
+              <LanguageSwitcher />
               <TouchableOpacity
                 style={styles.outlineBtn}
                 onPress={handleCopyLink}
                 activeOpacity={0.75}
               >
-                <Text style={styles.outlineBtnText}>🔗 Copy Link</Text>
+                <Text style={styles.outlineBtnText}>🔗 {t('profile.copyLink')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -261,7 +265,7 @@ export default function ProfileScreen() {
                 onPress={handlePreviewProfile}
                 activeOpacity={0.75}
               >
-                <Text style={styles.outlineBtnText}>👁 Preview Profile</Text>
+                <Text style={styles.outlineBtnText}>👁 {t('profile.preview')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -269,11 +273,11 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/dashboard' as any)}
                 activeOpacity={0.75}
               >
-                <Text style={styles.outlineBtnText}>📊 Dashboard</Text>
+                <Text style={styles.outlineBtnText}>📊 {t('nav.dashboard')}</Text>
               </TouchableOpacity>
 
               <View style={styles.availablePill}>
-                <Text style={styles.availableLabel}>Available</Text>
+                <Text style={styles.availableLabel}>{t('common.available')}</Text>
                 <Switch
                   value={profile.isAvailable}
                   onValueChange={(val) =>
@@ -296,7 +300,7 @@ export default function ProfileScreen() {
               onPress={() => toggleSection('basic')}
               activeOpacity={0.7}
             >
-              <Text style={styles.sectionTitle}>Basic Information</Text>
+              <Text style={styles.sectionTitle}>{t('profile.basicInfo')}</Text>
               <Text style={styles.chevron}>{expanded.basic ? '▲' : '▼'}</Text>
             </TouchableOpacity>
 
@@ -449,7 +453,7 @@ export default function ProfileScreen() {
               onPress={() => toggleSection('profession')}
               activeOpacity={0.7}
             >
-              <Text style={styles.sectionTitle}>Profession Details</Text>
+              <Text style={styles.sectionTitle}>{t('profile.professionDetails')}</Text>
               <Text style={styles.chevron}>
                 {expanded.profession ? '▲' : '▼'}
               </Text>
@@ -525,7 +529,7 @@ export default function ProfileScreen() {
               onPress={() => toggleSection('location')}
               activeOpacity={0.7}
             >
-              <Text style={styles.sectionTitle}>Location</Text>
+              <Text style={styles.sectionTitle}>{t('profile.location')}</Text>
               <Text style={styles.chevron}>{expanded.location ? '▲' : '▼'}</Text>
             </TouchableOpacity>
 
@@ -612,7 +616,7 @@ export default function ProfileScreen() {
               onPress={() => toggleSection('social')}
               activeOpacity={0.7}
             >
-              <Text style={styles.sectionTitle}>Social Links</Text>
+              <Text style={styles.sectionTitle}>{t('profile.socialLinks')}</Text>
               <Text style={styles.chevron}>{expanded.social ? '▲' : '▼'}</Text>
             </TouchableOpacity>
 
@@ -746,7 +750,7 @@ export default function ProfileScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.titleWithBadge}>
-                <Text style={styles.sectionTitle}>Portfolio Gallery</Text>
+                <Text style={styles.sectionTitle}>{t('profile.portfolio')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
                     {profile.portfolioItems.length} items
@@ -847,7 +851,7 @@ export default function ProfileScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.titleWithBadge}>
-                <Text style={styles.sectionTitle}>Certifications</Text>
+                <Text style={styles.sectionTitle}>{t('profile.certifications')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
                     {profile.certifications.length} items
@@ -946,7 +950,7 @@ export default function ProfileScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.titleWithBadge}>
-                <Text style={styles.sectionTitle}>Services</Text>
+                <Text style={styles.sectionTitle}>{t('profile.services')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
                     {profile.services.length} items
@@ -1030,7 +1034,7 @@ export default function ProfileScreen() {
               onPress={handleSave}
               activeOpacity={0.85}
             >
-              <Text style={styles.saveBtnText}>Save Profile Changes</Text>
+              <Text style={styles.saveBtnText}>{t('profile.saveChanges')}</Text>
             </TouchableOpacity>
           </View>
         </View>

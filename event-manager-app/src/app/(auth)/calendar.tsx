@@ -32,6 +32,20 @@ import {
   normalizeDateStart,
 } from '@/lib/calendar-views';
 import { useResponsive } from '@/lib/useResponsive';
+import {
+  getCalendarQueryState,
+  getSelectedDate as getSharedSelectedDate,
+  invalidateAndRefetchDate,
+  loadCalendarSnapshot,
+  setSelectedDate as setSharedSelectedDate,
+  subscribeCalendarCache,
+  type ResourceCategory,
+} from '@/lib/canonical-store';
+import {
+  findBestFitSlots,
+  getOperationalStatusBadge,
+  groupEventsByResource,
+} from '@/lib/operational-calendar';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -123,7 +137,10 @@ export default function CalendarScreen() {
   const [bookings, setBookings] = useState<Booking[]>(() => initialSnapshot.bookings);
   const [requests, setRequests] = useState<ServiceRequest[]>(() => initialSnapshot.requests);
   const [conflicts, setConflicts] = useState<ConflictRecord[]>(() => initialSnapshot.conflicts);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [canonicalQuery, setCanonicalQuery] = useState(getCalendarQueryState());
+  const [opsSurface, setOpsSurface] = useState<'schedule' | 'resources' | 'best_fit'>('schedule');
+  const [selectedResourceTab, setSelectedResourceTab] = useState<ResourceCategory>('people');
 
   // Always default to Month View & current global system date whenever users open or return to Calendar
   // If opened via notification/ICS deep link (?bookingId=...), jump to that booking's date and open its drawer
@@ -228,13 +245,23 @@ export default function CalendarScreen() {
   useEffect(() => {
     const activeUserId = user?.id || 'user-001';
     let isMounted = true;
+    const unsubCache = subscribeCalendarCache(() => {
+      if (isMounted) {
+        setCanonicalQuery({ ...getCalendarQueryState() });
+      }
+    });
+
+    const selectedIso = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
+    setSharedSelectedDate(selectedIso);
+
     Promise.all([
+      loadCalendarSnapshot(selectedIso),
       calendarApi.getAvailability(activeUserId),
       calendarApi.getBookings(activeUserId),
       requestsApi.getAllRequests(activeUserId),
       conflictsApi.getConflicts(),
     ])
-      .then(([availData, bookingsData, requestsData, conflictData]) => {
+      .then(([, availData, bookingsData, requestsData, conflictData]) => {
         if (isMounted) {
           setSlots(availData);
           setBookings(bookingsData);
@@ -250,8 +277,45 @@ export default function CalendarScreen() {
 
     return () => {
       isMounted = false;
+      unsubCache();
     };
-  }, [user]);
+  }, [user, selectedDate]);
+
+  // Web keyboard shortcuts: ArrowLeft/Right (prev/next day), T (Today), M/W/D (views), N (New booking/work order)
+  useEffect(() => {
+    if (
+      Platform.OS !== 'web' ||
+      typeof window === 'undefined' ||
+      typeof window.addEventListener !== 'function'
+    ) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowLeft') {
+        setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() - 1));
+      } else if (e.key === 'ArrowRight') {
+        setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + 1));
+      } else if (e.key.toLowerCase() === 't') {
+        const t = getSystemToday();
+        setSelectedDate(t);
+        setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
+      } else if (e.key.toLowerCase() === 'd') {
+        setViewMode('today');
+      } else if (e.key.toLowerCase() === 'w') {
+        setViewMode('week');
+      } else if (e.key.toLowerCase() === 'm') {
+        setViewMode('month');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      if (typeof window.removeEventListener === 'function') {
+        window.removeEventListener('keydown', onKeyDown);
+      }
+    };
+  }, []);
 
   // Calendar Month Days Calculation
   const calendarDays = useMemo(() => {
@@ -673,7 +737,125 @@ export default function CalendarScreen() {
             </View>
           )}
         </View>
+
+        {/* OPERATIONAL STATUS, HYDRATION & SURFACE BAR */}
+        {primaryTab === 'calendar' && (
+          <View style={styles.opsBar}>
+            <View style={styles.opsTabGroup}>
+              {[
+                { key: 'schedule' as const, label: '📅 Schedule' },
+                { key: 'resources' as const, label: '👥 Resources' },
+                { key: 'best_fit' as const, label: '✨ Open Slots & Fit' },
+              ].map((tab) => (
+                <TouchableOpacity
+                  key={tab.key}
+                  style={[styles.opsTabPill, opsSurface === tab.key && styles.opsTabPillActive]}
+                  onPress={() => setOpsSurface(tab.key)}
+                >
+                  <Text style={[styles.opsTabText, opsSurface === tab.key && styles.opsTabTextActive]}>
+                    {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={styles.opsMetaGroup}>
+              <View style={styles.tzPill}>
+                <Text style={styles.tzPillText}>🕒 Asia/Kolkata (IST)</Text>
+              </View>
+              <Text style={styles.lastUpdatedText}>
+                {canonicalQuery.lastUpdatedAt
+                  ? `Updated ${new Date(canonicalQuery.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                  : 'Hydrating...'}
+              </Text>
+              <TouchableOpacity
+                style={styles.refreshBtn}
+                onPress={() => void invalidateAndRefetchDate(getSharedSelectedDate())}
+              >
+                <Text style={styles.refreshBtnText}>🔄</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </View>
+
+      {/* SKELETON / RETRY STATES (Never render 0 bookings before first complete response) */}
+      {loading && !canonicalQuery.snapshot && (
+        <View style={styles.skeletonBanner}>
+          <Text style={styles.skeletonTitle}>Loading calendar schedule, requests, work orders & clashes...</Text>
+          <View style={styles.skeletonBar} />
+          <View style={[styles.skeletonBar, { width: '68%' }]} />
+        </View>
+      )}
+
+      {canonicalQuery.status === 'error' && (
+        <View style={styles.retryBanner}>
+          <Text style={styles.retryText}>⚠️ {canonicalQuery.error || 'Calendar query failed.'}</Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={() => void invalidateAndRefetchDate(getSharedSelectedDate())}
+          >
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* OPERATIONAL RESOURCE VIEW OR BEST FIT VIEW */}
+      {primaryTab === 'calendar' && opsSurface === 'resources' && canonicalQuery.snapshot && (
+        <View style={styles.opsPanel}>
+          <View style={styles.opsTabGroup}>
+            {(['people', 'equipment', 'vehicles', 'vendors'] as ResourceCategory[]).map((cat) => (
+              <TouchableOpacity
+                key={cat}
+                style={[styles.opsTabPill, selectedResourceTab === cat && styles.opsTabPillActive]}
+                onPress={() => setSelectedResourceTab(cat)}
+              >
+                <Text style={[styles.opsTabText, selectedResourceTab === cat && styles.opsTabTextActive]}>
+                  {cat.toUpperCase()}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <View style={styles.opsCardsGrid}>
+            {groupEventsByResource(canonicalQuery.snapshot.events, selectedResourceTab)[selectedResourceTab].map((ev) => {
+              const badge = getOperationalStatusBadge(ev.status);
+              return (
+                <View key={ev.eventId} style={styles.opsResourceCard}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={styles.opsCardTitle}>{ev.title}</Text>
+                    <View style={[styles.opsStatusPill, { backgroundColor: badge.bg, borderColor: badge.border }]}>
+                      <Text style={[styles.opsStatusText, { color: badge.text }]}>{badge.label}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.opsCardMeta}>
+                    {ev.date} · {ev.startTime}–{ev.endTime} ({ev.localTimezone}) · Assignee: {ev.assignedProviderOrTeam}
+                  </Text>
+                  <Text style={styles.opsCardMeta}>
+                    🚗 Travel: {ev.travelMinutes}m · ⏱️ Buffer: {ev.bufferMinutes}m · 📍 {ev.venue}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
+      {primaryTab === 'calendar' && opsSurface === 'best_fit' && canonicalQuery.snapshot && (
+        <View style={styles.opsPanel}>
+          <Text style={styles.opsCardTitle}>✨ Open Slots & Best Fit Suggestions</Text>
+          <View style={styles.opsCardsGrid}>
+            {findBestFitSlots(canonicalQuery.snapshot.requests, canonicalQuery.snapshot.availability).map((sug) => (
+              <View key={sug.requestId} style={styles.opsResourceCard}>
+                <Text style={styles.opsCardTitle}>{sug.requestTitle}</Text>
+                <Text style={styles.opsCardMeta}>
+                  Best Fit: {sug.date} · {sug.startTime}–{sug.endTime} ({sug.slotLabel}) · Fit Score {sug.fitScore}%
+                </Text>
+                <Text style={styles.opsCardMeta}>{sug.reason}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
 
       <ScrollView
         ref={scrollViewRef}
@@ -3439,5 +3621,158 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#64748B',
+  },
+  opsBar: {
+    maxWidth: 1200,
+    width: '100%',
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  opsTabGroup: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  opsTabPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: '#1E293B',
+  },
+  opsTabPillActive: {
+    backgroundColor: '#F5A623',
+  },
+  opsTabText: {
+    color: '#CBD5E1',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  opsTabTextActive: {
+    color: '#0F172A',
+    fontWeight: '700',
+  },
+  opsMetaGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tzPill: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  tzPillText: {
+    color: '#93C5FD',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  lastUpdatedText: {
+    color: '#94A3B8',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  refreshBtn: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  refreshBtnText: {
+    fontSize: 12,
+  },
+  skeletonBanner: {
+    margin: 16,
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 8,
+  },
+  skeletonTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  skeletonBar: {
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#E2E8F0',
+    width: '92%',
+  },
+  retryBanner: {
+    margin: 16,
+    padding: 14,
+    backgroundColor: '#FEF2F2',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  retryText: {
+    color: '#991B1B',
+    fontSize: 13,
+    fontWeight: '600',
+    flex: 1,
+  },
+  retryBtn: {
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  retryBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  opsPanel: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    padding: 14,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 10,
+  },
+  opsCardsGrid: {
+    gap: 8,
+  },
+  opsResourceCard: {
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+    gap: 4,
+  },
+  opsCardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  opsCardMeta: {
+    fontSize: 12,
+    color: '#475569',
+  },
+  opsStatusPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  opsStatusText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
 });

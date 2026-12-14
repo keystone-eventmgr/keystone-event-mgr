@@ -326,3 +326,198 @@ export const SEED_NEXT_UP_DESTINATION: NextUpDestination = {
 export function getDashboardVoiceSummary(destination: NextUpDestination): string {
   return `Next event: ${destination.title} for ${destination.client}. Location: ${destination.venueName}, ${destination.address}. Scheduled for ${destination.timeWindow}. Distance is ${destination.distanceKm} kilometers.`;
 }
+
+export interface OperationalActionCard {
+  id: string;
+  category:
+    | 'quote_due'
+    | 'reschedule_review'
+    | 'overdue_invoice'
+    | 'pending_approval'
+    | 'unread_message'
+    | 'clash_resolve';
+  title: string;
+  owner: string;
+  deadline: string;
+  impact: string;
+  actionLabel: string;
+  actionStyle: 'primary' | 'warning' | 'danger' | 'success';
+  targetRoute: string;
+}
+
+export interface ScheduleHealthSummary {
+  confirmedWork: number;
+  unassignedWork: number;
+  gaps: number;
+  conflicts: number;
+  travelRisk: string;
+}
+
+export interface RevenueSnapshot {
+  confirmedRevenue: number;
+  pendingQuotes: number;
+  overduePayments: number;
+  forecast: number;
+}
+
+export interface OperationalDashboardData {
+  todayDate: string;
+  workingHours: string;
+  location: string;
+  nextEventTitle: string;
+  nextEventMeta: string;
+  nextEventStatus: string;
+  actionInbox: OperationalActionCard[];
+  scheduleHealth: ScheduleHealthSummary;
+  revenueSnapshot: RevenueSnapshot;
+  lastUpdatedAt: string | null;
+}
+
+export function buildOperationalDashboard(params: {
+  selectedDate: string;
+  events: Array<{
+    eventId: string;
+    title: string;
+    clientOrRequester: string;
+    venue: string;
+    localTimezone: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    status: string;
+    assignedProviderOrTeam: string;
+    paymentState: string;
+    travelMinutes: number;
+    price?: number;
+  }>;
+  clashesCount: number;
+  openSlotsCount: number;
+  openRequestsCount: number;
+  lastUpdatedAt: string | null;
+}): OperationalDashboardData {
+  const activeEvents = params.events.filter((e) => e.status !== 'cancelled');
+  const confirmed = activeEvents.filter((e) => e.status === 'confirmed');
+  const unassigned = activeEvents.filter(
+    (e) =>
+      e.status === 'unassigned' ||
+      e.assignedProviderOrTeam.toLowerCase() === 'unassigned'
+  );
+  const pending = activeEvents.filter((e) => e.status === 'pending');
+
+  const sortedToday = [...activeEvents].sort((a, b) =>
+    `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`)
+  );
+  const nextEv = sortedToday[0];
+
+  const confirmedRevenue = confirmed.reduce((s, e) => s + (e.price || 0), 0);
+  const overduePayments = activeEvents
+    .filter((e) => e.paymentState === 'overdue')
+    .reduce((s, e) => s + (e.price || 0), 0);
+  const pendingQuotes = pending.reduce((s, e) => s + (e.price || 0), 0) + 128000;
+  const forecast = confirmedRevenue + Math.round(pendingQuotes * 0.65);
+
+  const highTravel = activeEvents.some((e) => e.travelMinutes >= 45);
+
+  const actionInbox: OperationalActionCard[] = [
+    {
+      id: 'act-quote-due',
+      category: 'quote_due',
+      title: 'Apex Biotech — Stage Lighting & Truss',
+      owner: 'Northwind Sales',
+      deadline: 'Due tomorrow · 5:00 PM',
+      impact: '₹82,000 potential booking',
+      actionLabel: 'Send quote by tomorrow',
+      actionStyle: 'primary',
+      targetRoute: '/quote-form',
+    },
+    {
+      id: 'act-reschedule',
+      category: 'reschedule_review',
+      title: 'Kestrel Group — Product Launch Livestream',
+      owner: 'Arjun (AV Lead)',
+      deadline: 'Today · 6:00 PM',
+      impact: 'Affects Whitefield crew shift',
+      actionLabel: 'Review reschedule',
+      actionStyle: 'warning',
+      targetRoute: '/calendar',
+    },
+    {
+      id: 'act-overdue',
+      category: 'overdue_invoice',
+      title: 'Harbor Legal — Invoice #INV-204',
+      owner: 'Finance Desk',
+      deadline: '4 days overdue',
+      impact: `${formatINR(overduePayments || 144000)} outstanding`,
+      actionLabel: `Collect ${formatINR(overduePayments || 144000)}`,
+      actionStyle: 'danger',
+      targetRoute: '/payments',
+    },
+    {
+      id: 'act-approval',
+      category: 'pending_approval',
+      title: `${unassigned.length || 1} work order(s) need crew assignment`,
+      owner: 'Dispatch Ops',
+      deadline: 'Before 8:00 AM tomorrow',
+      impact: 'Prevents unstaffed event risk',
+      actionLabel: 'Assign crew & confirm',
+      actionStyle: 'warning',
+      targetRoute: '/calendar',
+    },
+    {
+      id: 'act-msg',
+      category: 'unread_message',
+      title: 'Orion Labs asked about wireless mic count',
+      owner: 'Client Success',
+      deadline: 'Reply within 2 hrs',
+      impact: 'On-site readiness for 09:00 AM',
+      actionLabel: 'Reply to Orion Labs',
+      actionStyle: 'primary',
+      targetRoute: '/messages',
+    },
+    {
+      id: 'act-clash',
+      category: 'clash_resolve',
+      title:
+        params.clashesCount > 0
+          ? `${params.clashesCount} schedule clash(es) detected`
+          : 'Verify buffer & travel times',
+      owner: 'Operations',
+      deadline: 'Today',
+      impact:
+        params.clashesCount > 0
+          ? 'Crew overlap / tight travel gap'
+          : 'All slots currently clear',
+      actionLabel: params.clashesCount > 0 ? 'Resolve clash' : 'Inspect schedule',
+      actionStyle: params.clashesCount > 0 ? 'danger' : 'success',
+      targetRoute: '/calendar',
+    },
+  ];
+
+  return {
+    todayDate: params.selectedDate,
+    workingHours: '09:00 AM – 07:00 PM IST',
+    location: 'Bengaluru, India (Asia/Kolkata)',
+    nextEventTitle: nextEv
+      ? `${nextEv.title} · ${nextEv.clientOrRequester}`
+      : 'No upcoming events scheduled',
+    nextEventMeta: nextEv
+      ? `${nextEv.date} · ${nextEv.startTime}–${nextEv.endTime} (${nextEv.localTimezone}) · ${nextEv.venue}`
+      : 'Open capacity available',
+    nextEventStatus: nextEv ? nextEv.status.toUpperCase() : 'OPEN',
+    actionInbox,
+    scheduleHealth: {
+      confirmedWork: confirmed.length,
+      unassignedWork: unassigned.length,
+      gaps: params.openSlotsCount,
+      conflicts: params.clashesCount,
+      travelRisk: highTravel ? 'Medium (45–60m)' : 'Low (<30m)',
+    },
+    revenueSnapshot: {
+      confirmedRevenue,
+      pendingQuotes,
+      overduePayments: overduePayments || 144000,
+      forecast,
+    },
+    lastUpdatedAt: params.lastUpdatedAt,
+  };
+}

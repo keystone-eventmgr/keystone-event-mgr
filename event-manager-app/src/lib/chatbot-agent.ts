@@ -15,6 +15,10 @@ import {
 } from './chatbot-engine.ts';
 import { t, type LanguageCode } from './i18n.ts';
 import {
+  getSelectedDate,
+  invalidateAndRefetchDate,
+} from './canonical-store.ts';
+import {
   addCertification,
   addPortfolioItem,
   addProfileService,
@@ -568,8 +572,14 @@ export async function runAgentTurn(
     };
   }
 
-  // 9. Delegate to core CRUD chatbot engine
+  // 9. Delegate to core CRUD chatbot engine & invalidate affected date cache on mutations
   const res = await processChatbotCommand(normalized);
+  if (
+    res.status === 'success' &&
+    /^(booking|request|availability|conflicts)\./.test(res.intent)
+  ) {
+    await invalidateAndRefetchDate(getSelectedDate());
+  }
   session.lastIntent = res.intent;
   return { ...res, session };
 }

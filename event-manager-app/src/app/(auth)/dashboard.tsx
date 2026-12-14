@@ -8,7 +8,7 @@
  * Secondary sections: "Upcoming events" and "Messages"
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -25,16 +25,42 @@ import {
   getLiveDashboardData,
   getLiveNextUpDestination,
   formatKPIValue,
+  formatINR,
   ActionInboxItem,
   getDashboardVoiceSummary,
+  buildOperationalDashboard,
 } from '@/lib/partner-dashboard';
+import {
+  getCalendarQueryState,
+  getSelectedDate,
+  loadCalendarSnapshot,
+  subscribeCalendarCache,
+} from '@/lib/canonical-store';
 
 export default function PartnerDashboardScreen() {
   const { isMobile, isTablet } = useResponsive();
   const [mode, setMode] = useState<DashboardMode>('provide');
+  const [queryState, setQueryState] = useState(getCalendarQueryState());
+
+  useEffect(() => {
+    const unsub = subscribeCalendarCache(() => {
+      setQueryState({ ...getCalendarQueryState() });
+    });
+    void loadCalendarSnapshot(getSelectedDate());
+    return unsub;
+  }, []);
 
   const data = getLiveDashboardData(mode);
   const nextUpDestination = getLiveNextUpDestination();
+  const snapshot = queryState.snapshot;
+  const opsData = buildOperationalDashboard({
+    selectedDate: snapshot?.selectedDate || getSelectedDate(),
+    events: snapshot?.events || [],
+    clashesCount: snapshot?.clashes.length || 0,
+    openSlotsCount: snapshot?.availability.length || 2,
+    openRequestsCount: snapshot?.requests.length || 2,
+    lastUpdatedAt: queryState.lastUpdatedAt,
+  });
 
   const handleActionClick = (item: ActionInboxItem) => {
     if (item.targetRoute) {
@@ -182,6 +208,108 @@ export default function PartnerDashboardScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.containerMaxWidth}>
+          {/* PRIORITY 1: TODAY + ACTION INBOX + SCHEDULE HEALTH + REVENUE + QUICK ACTIONS */}
+          <View style={styles.opsTodayBar}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.opsTodayTitle}>
+                Today · {opsData.todayDate} · {opsData.workingHours}
+              </Text>
+              <Text style={styles.opsTodaySub}>
+                📍 {opsData.location} · Next: {opsData.nextEventTitle} ({opsData.nextEventStatus})
+              </Text>
+              <Text style={styles.opsTodayMeta}>{opsData.nextEventMeta}</Text>
+            </View>
+            <View style={styles.opsUpdatedPill}>
+              <Text style={styles.opsUpdatedText}>
+                {opsData.lastUpdatedAt
+                  ? `Last updated ${new Date(opsData.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                  : 'Syncing...'}
+              </Text>
+            </View>
+          </View>
+
+          {/* QUICK ACTIONS */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.quickActionsRow}
+          >
+            {[
+              { label: '➕ Create booking', route: '/calendar' },
+              { label: '📋 Post request', route: '/requests' },
+              { label: '🗓️ Add availability', route: '/calendar' },
+              { label: '💬 Send quote', route: '/quote-form' },
+              { label: '🧾 Create invoice', route: '/payments' },
+            ].map((qa) => (
+              <TouchableOpacity
+                key={qa.label}
+                style={styles.quickActionPill}
+                onPress={() => router.push(qa.route as any)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.quickActionPillText}>{qa.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {/* PRIMARY SURFACE: ACTION INBOX */}
+          <View style={styles.opsSectionCard}>
+            <View style={styles.opsSectionHeader}>
+              <Text style={styles.opsSectionTitle}>Action Inbox</Text>
+              <Text style={styles.opsSectionSub}>
+                {opsData.actionInbox.length} prioritized items
+              </Text>
+            </View>
+            <View style={styles.opsInboxList}>
+              {opsData.actionInbox.map((item) => (
+                <View key={item.id} style={[styles.opsActionCard, isMobile && styles.opsActionCardMobile]}>
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={styles.opsActionTitle}>{item.title}</Text>
+                    <Text style={styles.opsActionMeta}>
+                      Owner: {item.owner} · Deadline: {item.deadline}
+                    </Text>
+                    <Text style={styles.opsActionImpact}>Impact: {item.impact}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={[
+                      styles.opsCtaBtn,
+                      item.actionStyle === 'danger' && styles.opsCtaDanger,
+                      item.actionStyle === 'warning' && styles.opsCtaWarning,
+                      item.actionStyle === 'success' && styles.opsCtaSuccess,
+                    ]}
+                    onPress={() => router.push(item.targetRoute as any)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={styles.opsCtaText}>{item.actionLabel}</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* SCHEDULE HEALTH & REVENUE SNAPSHOT */}
+          <View style={[styles.opsDualRow, isMobile && styles.opsDualStack]}>
+            <View style={[styles.opsSectionCard, { flex: 1 }]}>
+              <Text style={styles.opsSectionTitle}>Schedule Health</Text>
+              <View style={styles.opsMetricGrid}>
+                <Text style={styles.opsMetricLine}>✓ Confirmed: {opsData.scheduleHealth.confirmedWork}</Text>
+                <Text style={styles.opsMetricLine}>⚠️ Unassigned: {opsData.scheduleHealth.unassignedWork}</Text>
+                <Text style={styles.opsMetricLine}>🟢 Open gaps: {opsData.scheduleHealth.gaps}</Text>
+                <Text style={styles.opsMetricLine}>⛔ Conflicts: {opsData.scheduleHealth.conflicts}</Text>
+                <Text style={styles.opsMetricLine}>🚗 Travel risk: {opsData.scheduleHealth.travelRisk}</Text>
+              </View>
+            </View>
+            <View style={[styles.opsSectionCard, { flex: 1 }]}>
+              <Text style={styles.opsSectionTitle}>Revenue Snapshot</Text>
+              <View style={styles.opsMetricGrid}>
+                <Text style={styles.opsMetricLine}>Confirmed: {formatINR(opsData.revenueSnapshot.confirmedRevenue)}</Text>
+                <Text style={styles.opsMetricLine}>Pending quotes: {formatINR(opsData.revenueSnapshot.pendingQuotes)}</Text>
+                <Text style={styles.opsMetricLine}>Overdue: {formatINR(opsData.revenueSnapshot.overduePayments)}</Text>
+                <Text style={styles.opsMetricLine}>Forecast: {formatINR(opsData.revenueSnapshot.forecast)}</Text>
+              </View>
+            </View>
+          </View>
+
           {/* ACCESSIBLE NEXT EVENT DESTINATION & GPS NAVIGATION CARD */}
           <View style={styles.nextEventCard}>
             <View style={styles.nextEventHeaderRow}>
@@ -1082,5 +1210,151 @@ const styles = StyleSheet.create({
     color: '#475569',
     lineHeight: 18,
     fontStyle: 'italic',
+  },
+  opsTodayBar: {
+    backgroundColor: '#0F172A',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 12,
+  },
+  opsTodayTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  opsTodaySub: {
+    color: '#CBD5E1',
+    fontSize: 13,
+    marginTop: 4,
+  },
+  opsTodayMeta: {
+    color: '#94A3B8',
+    fontSize: 12,
+    marginTop: 2,
+  },
+  opsUpdatedPill: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  opsUpdatedText: {
+    color: '#F5A623',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  quickActionsRow: {
+    gap: 8,
+    paddingBottom: 12,
+  },
+  quickActionPill: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  quickActionPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  opsSectionCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 16,
+    marginBottom: 14,
+  },
+  opsSectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  opsSectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  opsSectionSub: {
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '600',
+  },
+  opsInboxList: {
+    gap: 10,
+  },
+  opsActionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+  },
+  opsActionCardMobile: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
+  opsActionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  opsActionMeta: {
+    fontSize: 12,
+    color: '#475569',
+  },
+  opsActionImpact: {
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '500',
+  },
+  opsCtaBtn: {
+    backgroundColor: '#0284C7',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  opsCtaDanger: {
+    backgroundColor: '#DC2626',
+  },
+  opsCtaWarning: {
+    backgroundColor: '#D97706',
+  },
+  opsCtaSuccess: {
+    backgroundColor: '#059669',
+  },
+  opsCtaText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  opsDualRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  opsDualStack: {
+    flexDirection: 'column',
+  },
+  opsMetricGrid: {
+    marginTop: 10,
+    gap: 6,
+  },
+  opsMetricLine: {
+    fontSize: 13,
+    color: '#334155',
+    fontWeight: '600',
   },
 });

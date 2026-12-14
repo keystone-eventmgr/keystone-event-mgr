@@ -55,7 +55,9 @@ describe('Supabase Integration, CRUD & Chatbot Command Engine Suite', () => {
     assert.equal(parseDateFromText('Book on 2026-12-04'), '2026-12-04');
     assert.equal(parseDateFromText('Meeting on Dec 4'), '2026-12-04');
     assert.equal(parseDateFromText('Setup on 18 Nov'), '2026-11-18');
-    assert.equal(parseDateFromText('Book today'), '2026-11-18');
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    assert.equal(parseDateFromText('Book today'), todayIso);
 
     assert.deepEqual(parseTimeRangeFromText('13:00-17:00'), {
       startTime: '13:00',

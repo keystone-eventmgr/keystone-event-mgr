@@ -8,6 +8,7 @@
  * All mutations persist via dbCrud (Supabase PostgreSQL + synchronized local fallback).
  */
 import { dbCrud } from './supabase-crud.ts';
+import { getSystemToday } from './calendar-views.ts';
 import { EVENT_SERVICE_CATEGORIES, ALL_EVENT_SERVICES } from './services.ts';
 import { formatINR, getLedgerKPIs } from './payments-ledger.ts';
 import { generateMapsNavigationUrl, generatePhoneCallUrl } from './calendar-map.ts';
@@ -64,8 +65,14 @@ export function parseDateFromText(input: string): string | null {
   if (isoMatch) return isoMatch[1];
 
   const lower = input.toLowerCase();
-  if (/\btoday\b/.test(lower)) return '2026-11-18';
-  if (/\btomorrow\b/.test(lower)) return '2026-11-19';
+  const sysToday = getSystemToday();
+  const fmtIso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (/\btoday\b/.test(lower)) return fmtIso(sysToday);
+  if (/\btomorrow\b/.test(lower)) {
+    const tom = new Date(sysToday.getFullYear(), sysToday.getMonth(), sysToday.getDate() + 1);
+    return fmtIso(tom);
+  }
 
   const mDay = lower.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(20\d{2}))?\b/);
   if (mDay) {

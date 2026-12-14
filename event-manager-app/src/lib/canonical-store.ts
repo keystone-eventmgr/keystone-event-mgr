@@ -122,6 +122,9 @@ let sharedSelectedDate: string = formatDateISO(getSystemToday());
 const dateListeners = new Set<(date: string) => void>();
 
 const dateCache = new Map<string, CalendarSnapshot>();
+let cachedAllEvents: CanonicalEventRecord[] | null = null;
+let cachedClashes: CalendarClash[] | null = null;
+let cachedRawTimestamp: string | null = null;
 const cacheListeners = new Set<() => void>();
 let currentQueryState: CalendarQueryState = {
   status: 'idle',
@@ -334,23 +337,32 @@ export async function loadCalendarSnapshot(
 ): Promise<CalendarSnapshot> {
   if (!forceRefresh && dateCache.has(targetDate)) {
     const cached = dateCache.get(targetDate)!;
-    currentQueryState = {
-      status: 'success',
-      error: null,
-      snapshot: cached,
-      lastUpdatedAt: cached.lastUpdatedAt,
-    };
-    notifyCacheListeners();
+    if (
+      currentQueryState.status !== 'success' ||
+      currentQueryState.snapshot?.selectedDate !== targetDate ||
+      currentQueryState.lastUpdatedAt !== cached.lastUpdatedAt
+    ) {
+      currentQueryState = {
+        status: 'success',
+        error: null,
+        snapshot: cached,
+        lastUpdatedAt: cached.lastUpdatedAt,
+      };
+      notifyCacheListeners();
+    }
     return cached;
   }
 
-  currentQueryState = {
-    status: 'loading',
-    error: null,
-    snapshot: currentQueryState.snapshot,
-    lastUpdatedAt: currentQueryState.lastUpdatedAt,
-  };
-  notifyCacheListeners();
+  const needsNetworkFetch = forceRefresh || cachedAllEvents === null;
+  if (needsNetworkFetch) {
+    currentQueryState = {
+      status: 'loading',
+      error: null,
+      snapshot: currentQueryState.snapshot,
+      lastUpdatedAt: currentQueryState.lastUpdatedAt,
+    };
+    notifyCacheListeners();
+  }
 
   try {
     if (simulateNextFailure) {
@@ -359,58 +371,67 @@ export async function loadCalendarSnapshot(
     }
 
     const today = formatDateISO(getSystemToday());
-    const seedEvents = buildSeedEventsForDate(today);
-    const bookings = await dbCrud.listBookings();
-    const nowIso = new Date().toISOString();
+    let allEvents = cachedAllEvents;
+    let clashes = cachedClashes;
+    let nowIso = cachedRawTimestamp || new Date().toISOString();
 
-    const mappedBookings: CanonicalEventRecord[] = bookings.map((b) => {
-      const dateStr =
-        b.date instanceof Date
-          ? formatDateISO(b.date)
-          : typeof b.date === 'string'
-          ? String(b.date).slice(0, 10)
-          : today;
-      const startTime = b.startTime || '10:00';
-      const endTime = b.endTime || '13:00';
-      const status: CanonicalEventStatus =
-        b.status === 'cancelled'
-          ? 'cancelled'
-          : b.status === 'pending'
-          ? 'pending'
-          : b.status === 'completed'
-          ? 'completed'
-          : 'confirmed';
+    if (needsNetworkFetch || !allEvents || !clashes) {
+      const seedEvents = buildSeedEventsForDate(today);
+      const bookings = await dbCrud.listBookings();
+      nowIso = new Date().toISOString();
 
-      return {
-        eventId: b.id,
-        title: b.title || 'Event Service',
-        clientOrRequester: b.organizerName || 'Client',
-        venue: b.location || 'Bengaluru Venue',
-        localTimezone: b.timeZone || 'Asia/Kolkata',
-        startTimestamp: b.startAtUtc || `${dateStr}T${startTime}:00+05:30`,
-        endTimestamp: b.endAtUtc || `${dateStr}T${endTime}:00+05:30`,
-        date: dateStr,
-        startTime,
-        endTime,
-        serviceCategory: b.title || 'Event Production',
-        status,
-        assignedProviderOrTeam: 'Northwind Crew',
-        resourceType: 'people',
-        paymentState: status === 'confirmed' ? 'deposit_paid' : 'unpaid',
-        sourceRecord: 'booking',
-        lastUpdatedAt: nowIso,
-        travelMinutes: 30,
-        bufferMinutes: 30,
-        price: b.totalAmount,
-      };
-    });
+      const mappedBookings: CanonicalEventRecord[] = bookings.map((b) => {
+        const dateStr =
+          b.date instanceof Date
+            ? formatDateISO(b.date)
+            : typeof b.date === 'string'
+            ? String(b.date).slice(0, 10)
+            : today;
+        const startTime = b.startTime || '10:00';
+        const endTime = b.endTime || '13:00';
+        const status: CanonicalEventStatus =
+          b.status === 'cancelled'
+            ? 'cancelled'
+            : b.status === 'pending'
+            ? 'pending'
+            : b.status === 'completed'
+            ? 'completed'
+            : 'confirmed';
 
-    // Merge without duplicates by eventId
-    const eventMap = new Map<string, CanonicalEventRecord>();
-    for (const ev of [...seedEvents, ...mappedBookings]) {
-      eventMap.set(ev.eventId, ev);
+        return {
+          eventId: b.id,
+          title: b.title || 'Event Service',
+          clientOrRequester: b.organizerName || 'Client',
+          venue: b.location || 'Bengaluru Venue',
+          localTimezone: b.timeZone || 'Asia/Kolkata',
+          startTimestamp: b.startAtUtc || `${dateStr}T${startTime}:00+05:30`,
+          endTimestamp: b.endAtUtc || `${dateStr}T${endTime}:00+05:30`,
+          date: dateStr,
+          startTime,
+          endTime,
+          serviceCategory: b.title || 'Event Production',
+          status,
+          assignedProviderOrTeam: 'Northwind Crew',
+          resourceType: 'people',
+          paymentState: status === 'confirmed' ? 'deposit_paid' : 'unpaid',
+          sourceRecord: 'booking',
+          lastUpdatedAt: nowIso,
+          travelMinutes: 30,
+          bufferMinutes: 30,
+          price: b.totalAmount,
+        };
+      });
+
+      const eventMap = new Map<string, CanonicalEventRecord>();
+      for (const ev of [...seedEvents, ...mappedBookings]) {
+        eventMap.set(ev.eventId, ev);
+      }
+      allEvents = Array.from(eventMap.values());
+      clashes = detectClashesForEvents(allEvents);
+      cachedAllEvents = allEvents;
+      cachedClashes = clashes;
+      cachedRawTimestamp = nowIso;
     }
-    const allEvents = Array.from(eventMap.values());
 
     const requests: CalendarRequestItem[] = [
       {
@@ -470,8 +491,6 @@ export async function loadCalendarSnapshot(
       },
     ];
 
-    const clashes = detectClashesForEvents(allEvents);
-
     const snapshot: CalendarSnapshot = {
       selectedDate: targetDate,
       events: allEvents,
@@ -509,6 +528,8 @@ export async function invalidateAndRefetchDate(
   affectedDate: string = sharedSelectedDate
 ): Promise<CalendarSnapshot> {
   dateCache.delete(affectedDate);
+  cachedAllEvents = null;
+  cachedClashes = null;
   return loadCalendarSnapshot(affectedDate, true);
 }
 
@@ -518,6 +539,9 @@ export function getCachedSnapshot(date: string = sharedSelectedDate): CalendarSn
 
 export function clearCalendarCache(): void {
   dateCache.clear();
+  cachedAllEvents = null;
+  cachedClashes = null;
+  cachedRawTimestamp = null;
   currentQueryState = {
     status: 'idle',
     error: null,

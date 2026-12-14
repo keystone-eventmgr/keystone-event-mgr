@@ -135,6 +135,8 @@ export default function CalendarScreen() {
   );
   const [slots, setSlots] = useState<AvailabilitySlot[]>(() => initialSnapshot.availability);
   const [bookings, setBookings] = useState<Booking[]>(() => initialSnapshot.bookings);
+  const bookingsRef = useRef<Booking[]>(bookings);
+  bookingsRef.current = bookings;
   const [requests, setRequests] = useState<ServiceRequest[]>(() => initialSnapshot.requests);
   const [conflicts, setConflicts] = useState<ConflictRecord[]>(() => initialSnapshot.conflicts);
   const [loading, setLoading] = useState(true);
@@ -142,12 +144,28 @@ export default function CalendarScreen() {
   const [opsSurface, setOpsSurface] = useState<'schedule' | 'resources' | 'best_fit'>('schedule');
   const [selectedResourceTab, setSelectedResourceTab] = useState<ResourceCategory>('people');
 
+  const groupedResources = useMemo(
+    () =>
+      canonicalQuery.snapshot
+        ? groupEventsByResource(canonicalQuery.snapshot.events, selectedResourceTab)
+        : null,
+    [canonicalQuery.snapshot, selectedResourceTab]
+  );
+
+  const bestFitSuggestions = useMemo(
+    () =>
+      canonicalQuery.snapshot
+        ? findBestFitSlots(canonicalQuery.snapshot.requests, canonicalQuery.snapshot.availability)
+        : [],
+    [canonicalQuery.snapshot]
+  );
+
   // Always default to Month View & current global system date whenever users open or return to Calendar
   // If opened via notification/ICS deep link (?bookingId=...), jump to that booking's date and open its drawer
   useFocusEffect(
     useCallback(() => {
       if (params?.bookingId) {
-        const target = bookings.find((b) => b.id === params.bookingId);
+        const target = bookingsRef.current.find((b) => b.id === params.bookingId);
         if (target) {
           const bDate = target.date instanceof Date ? target.date : new Date(target.date);
           setViewMode('month');
@@ -162,7 +180,7 @@ export default function CalendarScreen() {
       setViewMode('month');
       setSelectedDate(t);
       setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
-    }, [params?.bookingId, bookings])
+    }, [params?.bookingId])
   );
 
   // Wireframe X1 Conflict Drawer State
@@ -242,26 +260,17 @@ export default function CalendarScreen() {
     }
   }, []);
 
+  // Initial hydration once per user session (never re-runs on date click)
   useEffect(() => {
     const activeUserId = user?.id || 'user-001';
     let isMounted = true;
-    const unsubCache = subscribeCalendarCache(() => {
-      if (isMounted) {
-        setCanonicalQuery({ ...getCalendarQueryState() });
-      }
-    });
-
-    const selectedIso = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
-    setSharedSelectedDate(selectedIso);
-
     Promise.all([
-      loadCalendarSnapshot(selectedIso),
       calendarApi.getAvailability(activeUserId),
       calendarApi.getBookings(activeUserId),
       requestsApi.getAllRequests(activeUserId),
       conflictsApi.getConflicts(),
     ])
-      .then(([, availData, bookingsData, requestsData, conflictData]) => {
+      .then(([availData, bookingsData, requestsData, conflictData]) => {
         if (isMounted) {
           setSlots(availData);
           setBookings(bookingsData);
@@ -277,9 +286,41 @@ export default function CalendarScreen() {
 
     return () => {
       isMounted = false;
+    };
+  }, [user]);
+
+  // Canonical snapshot sync for selectedDate (instant from in-memory cache after first load)
+  const selectedIso = useMemo(
+    () =>
+      `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`,
+    [selectedDate]
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+    const unsubCache = subscribeCalendarCache(() => {
+      if (!isMounted) return;
+      const next = getCalendarQueryState();
+      setCanonicalQuery((prev) => {
+        if (
+          prev.status === next.status &&
+          prev.lastUpdatedAt === next.lastUpdatedAt &&
+          prev.snapshot?.selectedDate === next.snapshot?.selectedDate
+        ) {
+          return prev;
+        }
+        return { ...next };
+      });
+    });
+
+    setSharedSelectedDate(selectedIso);
+    void loadCalendarSnapshot(selectedIso);
+
+    return () => {
+      isMounted = false;
       unsubCache();
     };
-  }, [user, selectedDate]);
+  }, [selectedIso]);
 
   // Web keyboard shortcuts: ArrowLeft/Right (prev/next day), T (Today), M/W/D (views), N (New booking/work order)
   useEffect(() => {
@@ -801,8 +842,8 @@ export default function CalendarScreen() {
       )}
 
       {/* OPERATIONAL RESOURCE VIEW OR BEST FIT VIEW */}
-      {primaryTab === 'calendar' && opsSurface === 'resources' && canonicalQuery.snapshot && (
-        <View style={styles.opsPanel}>
+      {primaryTab === 'calendar' && opsSurface === 'resources' && groupedResources && (
+        <ScrollView style={styles.container} contentContainerStyle={styles.opsPanel}>
           <View style={styles.opsTabGroup}>
             {(['people', 'equipment', 'vehicles', 'vendors'] as ResourceCategory[]).map((cat) => (
               <TouchableOpacity
@@ -817,7 +858,7 @@ export default function CalendarScreen() {
             ))}
           </View>
           <View style={styles.opsCardsGrid}>
-            {groupEventsByResource(canonicalQuery.snapshot.events, selectedResourceTab)[selectedResourceTab].map((ev) => {
+            {groupedResources[selectedResourceTab].map((ev) => {
               const badge = getOperationalStatusBadge(ev.status);
               return (
                 <View key={ev.eventId} style={styles.opsResourceCard}>
@@ -837,14 +878,14 @@ export default function CalendarScreen() {
               );
             })}
           </View>
-        </View>
+        </ScrollView>
       )}
 
       {primaryTab === 'calendar' && opsSurface === 'best_fit' && canonicalQuery.snapshot && (
-        <View style={styles.opsPanel}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.opsPanel}>
           <Text style={styles.opsCardTitle}>✨ Open Slots & Best Fit Suggestions</Text>
           <View style={styles.opsCardsGrid}>
-            {findBestFitSlots(canonicalQuery.snapshot.requests, canonicalQuery.snapshot.availability).map((sug) => (
+            {bestFitSuggestions.map((sug) => (
               <View key={sug.requestId} style={styles.opsResourceCard}>
                 <Text style={styles.opsCardTitle}>{sug.requestTitle}</Text>
                 <Text style={styles.opsCardMeta}>
@@ -854,9 +895,10 @@ export default function CalendarScreen() {
               </View>
             ))}
           </View>
-        </View>
+        </ScrollView>
       )}
 
+      {(primaryTab !== 'calendar' || opsSurface === 'schedule') && (
       <ScrollView
         ref={scrollViewRef}
         style={styles.container}
@@ -2159,6 +2201,7 @@ export default function CalendarScreen() {
         }}
       />
     </ScrollView>
+      )}
   </View>
 );
 }

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import type { Booking, ServiceRequest } from '@/types';
 import { useTranslation } from '@/lib/useTranslation';
+import { localizeStatus } from '@/lib/i18n';
 
 export interface SearchResultItem {
   id: string;
@@ -42,7 +43,7 @@ export function GlobalSearchOverlay({
   bookings = [],
   requests = [],
 }: GlobalSearchOverlayProps) {
-  const { t } = useTranslation();
+  const { t, tl, language } = useTranslation();
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<
     'all' | 'events' | 'requests' | 'providers'
@@ -125,7 +126,7 @@ export function GlobalSearchOverlay({
         title: r.serviceName,
         subtitle: `${r.requesterId} · $${r.estimatedAmount}`,
         category: 'requests',
-        statusBadge: `[${r.status.toUpperCase()}]`,
+        statusBadge: `[${localizeStatus(r.status, language)}]`,
         statusType: r.status === 'open' ? 'open' : r.status === 'accepted' ? 'booked' : 'response',
         rawData: r,
       });
@@ -139,7 +140,7 @@ export function GlobalSearchOverlay({
         title: b.partnerId,
         subtitle: `${b.startTime}–${b.endTime} · $${b.totalAmount}`,
         category: 'events',
-        statusBadge: `[${b.status.toUpperCase()}]`,
+        statusBadge: `[${localizeStatus(b.status, language)}]`,
         statusType: b.status === 'confirmed' ? 'booked' : 'open',
         rawData: b,
       });

@@ -14,6 +14,7 @@ import {
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate, localizeCategory, localizeStatus } from '@/lib/i18n';
 import {
   type CalendarViewMode,
   type DayEntriesSummary,
@@ -54,7 +55,7 @@ export function CalendarEntriesBoard({
   onOpenConflict,
   onCreateWorkOrder,
 }: CalendarEntriesBoardProps) {
-  const { t, tl } = useTranslation();
+  const { t, tl, language } = useTranslation();
   const [selectedVerticalFilter, setSelectedVerticalFilter] = useState<string>('ALL');
 
   const totalBooked = days.reduce((sum, d) => sum + d.bookings.length, 0);
@@ -131,7 +132,7 @@ export function CalendarEntriesBoard({
             onPress={() => setSelectedVerticalFilter('ALL')}
           >
             <Text style={[styles.verticalChipText, selectedVerticalFilter === 'ALL' && styles.verticalChipTextActive]}>
-              All Verticals ({CORE_SERVICE_VERTICALS.length})
+              {tl('All Verticals')} ({CORE_SERVICE_VERTICALS.length})
             </Text>
           </TouchableOpacity>
 
@@ -144,7 +145,7 @@ export function CalendarEntriesBoard({
                 onPress={() => setSelectedVerticalFilter(v.label)}
               >
                 <Text style={[styles.verticalChipText, active && styles.verticalChipTextActive]}>
-                  {v.icon} {v.label}
+                  {v.icon} {localizeCategory(v.label, language)}
                 </Text>
               </TouchableOpacity>
             );
@@ -157,7 +158,7 @@ export function CalendarEntriesBoard({
         <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>{tl('No calendar entries in this period')}</Text>
           <Text style={styles.emptySubtitle}>
-            Try expanding your date range or enabling past history to view historical records.
+            {tl('Try expanding your date range or enabling past history to view historical records.')}
           </Text>
         </View>
       ) : (
@@ -210,12 +211,7 @@ export function CalendarEntriesBoard({
                 >
                   <View style={styles.dayTitleRow}>
                     <Text style={[styles.dayTitle, day.isPast && styles.pastText]}>
-                      {day.date.toLocaleDateString(undefined, {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
+                      {formatLocalizedDate(day.date, language)}
                     </Text>
                     {day.isToday && (
                       <View style={styles.todayBadge}>
@@ -229,7 +225,7 @@ export function CalendarEntriesBoard({
                     )}
                   </View>
                   <Text style={[styles.dayCountsText, day.isPast && styles.pastSubtext]}>
-                    Booked: {day.bookings.length} • Available: {day.slots.length} • Pending Requests: {day.pendingRequests.length}
+                    {tl('Booked')}: {day.bookings.length} • {tl('Available')}: {day.slots.length} • {tl('Pending Requests')}: {day.pendingRequests.length}
                   </Text>
                 </TouchableOpacity>
 
@@ -240,7 +236,7 @@ export function CalendarEntriesBoard({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.newOrderBtnText, day.isPast && styles.disabledBtnText]}>
-                    + New Work Order
+                    {tl('+ New Work Order')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -254,7 +250,7 @@ export function CalendarEntriesBoard({
                   disabled={day.isPast}
                 >
                   <Text style={[styles.conflictText, day.isPast && styles.pastSubtext]}>
-                    ⚠️ Overlap: {c.itemA.title} vs {c.itemB.title} ({c.overlapMinutes}m)
+                    ⚠️ {tl('Overlap')}: {c.itemA.title} / {c.itemB.title} ({c.overlapMinutes}{t('calendar.min')})
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -265,7 +261,7 @@ export function CalendarEntriesBoard({
                   {visibleVerticals.map((v) => (
                     <View key={v.vertical} style={[styles.verticalStatPill, day.isPast && styles.pastSubtleBox]}>
                       <Text style={[styles.verticalStatLabel, day.isPast && styles.pastSubtext]}>
-                        {v.icon} {v.vertical}
+                        {v.icon} {localizeCategory(v.vertical, language)}
                       </Text>
                       <Text style={[styles.verticalStatCounts, day.isPast && styles.pastSubtext]}>
                         B:{v.bookedCount} · A:{v.availableCount} · P:{v.pendingCount}
@@ -289,11 +285,11 @@ export function CalendarEntriesBoard({
                       {b.partnerId} ({b.startTime} – {b.endTime})
                     </Text>
                     <Text style={[styles.entryMeta, day.isPast && styles.pastSubtext]}>
-                      Booked • ${b.totalAmount} • {b.status.toUpperCase()}
+                      {tl('Booked')} • ${b.totalAmount} • {localizeStatus(b.status)}
                     </Text>
                   </View>
                   <Text style={[styles.entryActionHint, day.isPast && styles.pastSubtext]}>
-                    {day.isPast ? 'View' : 'Details →'}
+                    {day.isPast ? tl('View') : tl('Details →')}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -307,10 +303,10 @@ export function CalendarEntriesBoard({
                   <View style={[styles.statusDot, { backgroundColor: day.isPast ? '#94A3B8' : '#38BDF8' }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.entryTitle, day.isPast && styles.pastText]}>
-                      Available Window ({s.startTime} – {s.endTime})
+                      {tl('Available Window')} ({s.startTime} – {s.endTime})
                     </Text>
                     <Text style={[styles.entryMeta, day.isPast && styles.pastSubtext]}>
-                      Open for all service verticals
+                      {tl('Open for all service verticals')}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -319,7 +315,7 @@ export function CalendarEntriesBoard({
                     disabled={day.isPast}
                   >
                     <Text style={[styles.slotBookBtnText, day.isPast && styles.disabledBtnText]}>
-                      {day.isPast ? 'View Only' : 'Manage'}
+                      {day.isPast ? tl('View Only') : tl('Manage')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -339,18 +335,18 @@ export function CalendarEntriesBoard({
                       {r.serviceName} {r.startTime ? `(${r.startTime}–${r.endTime || ''})` : ''}
                     </Text>
                     <Text style={[styles.entryMeta, day.isPast && styles.pastSubtext]}>
-                      {r.type === 'work_order' ? 'Work Order' : 'Pending Request'} • {r.category || 'Event Service'} • ${r.estimatedAmount} • {r.status.toUpperCase()}
+                      {r.type === 'work_order' ? tl('Work Order') : tl('Pending Request')} • {localizeCategory(r.category || 'Event Service', language)} • ${r.estimatedAmount} • {localizeStatus(r.status)}
                     </Text>
                   </View>
                   <Text style={[styles.entryActionHint, day.isPast && styles.pastSubtext]}>
-                    {day.isPast ? 'View Only' : 'Inspect →'}
+                    {day.isPast ? tl('View Only') : tl('Inspect →')}
                   </Text>
                 </TouchableOpacity>
               ))}
 
               {filteredBookings.length === 0 && day.slots.length === 0 && filteredRequests.length === 0 && (
                 <Text style={styles.noItemsText}>
-                  No entries matching current filter for this date.
+                  {tl('No entries matching current filter for this date.')}
                 </Text>
               )}
             </View>

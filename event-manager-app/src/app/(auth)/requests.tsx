@@ -31,6 +31,7 @@ import { MessageThreadPane } from '@/components/MessageThreadPane';
 import { conflictsApi, type ConflictRecord } from '@/lib/conflicts';
 import { useResponsive } from '@/lib/useResponsive';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate } from '@/lib/i18n';
 import { DataTable, type ColumnDef } from '@/components/DataTable';
 
 import {
@@ -65,7 +66,7 @@ const NETWORK_PROVIDERS = [
 
 export default function NoticeboardScreen() {
   const { isMobile, isTablet, isDesktop } = useResponsive();
-  const { t, tl } = useTranslation();
+  const { t, tl, language } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -129,7 +130,7 @@ export default function NoticeboardScreen() {
       render: (r) => (
         <View>
           <Text style={{ fontSize: 12, fontWeight: '600', color: '#0F172A' }}>
-            {new Date(r.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            {formatLocalizedDate(r.date, language)}
           </Text>
           <Text style={{ fontSize: 11, color: '#64748B' }}>{r.startTime || '12:00'} - {r.endTime || '16:00'}</Text>
         </View>
@@ -625,7 +626,7 @@ export default function NoticeboardScreen() {
             const isOpen = item.status === 'open';
             const commission = calculateCommission(item.estimatedAmount);
             const dateDisplay = item.date instanceof Date
-              ? item.date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+              ? formatLocalizedDate(item.date, language)
               : String(item.date);
 
             return (
@@ -986,12 +987,7 @@ export default function NoticeboardScreen() {
                     </View>
                     <View>
                       <Text style={styles.dateSelectedMain}>
-                        {new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`).toLocaleDateString('en-US', {
-                          weekday: 'short',
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {formatLocalizedDate(new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`), language)}
                       </Text>
                       <Text style={styles.dateSelectedSub}>{dateStr}</Text>
                     </View>

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import type { ServiceRequest } from '@/types';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate } from '@/lib/i18n';
 
 export interface CounterProposalData {
   requestId: string;
@@ -38,7 +39,7 @@ export function CounterOfferModal({
   onClose,
   onSubmitCounter,
 }: CounterOfferModalProps) {
-  const { tl } = useTranslation();
+  const { tl, language } = useTranslation();
   const [startTime, setStartTime] = useState('14:00');
   const [endTime, setEndTime] = useState('18:00');
   const [price, setPrice] = useState(
@@ -57,10 +58,7 @@ export function CounterOfferModal({
     try {
       const priceNum = parseFloat(price) || request.estimatedAmount;
       const dateStr = request.date
-        ? new Date(request.date).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-          })
+        ? formatLocalizedDate(request.date, language)
         : 'Jan 12';
 
       onSubmitCounter({
@@ -107,7 +105,7 @@ export function CounterOfferModal({
             <View style={styles.theirTermsCard}>
               <Text style={styles.termsLabel}>{tl('THEIR REQUESTED TERMS')}</Text>
               <Text style={styles.termsValue}>
-                {request.date ? new Date(request.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Scheduled date'}
+                {request.date ? formatLocalizedDate(request.date, language) : tl('Scheduled date')}
                 {' · '}
                 {request.startTime || '10:00'}–{request.endTime || '16:00'}
                 {' · '}

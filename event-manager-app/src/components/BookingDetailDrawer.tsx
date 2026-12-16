@@ -14,6 +14,7 @@ import {
 import type { Booking } from '@/types';
 import { useResponsive } from '@/lib/useResponsive';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate } from '@/lib/i18n';
 import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
 import { FEATURE_FLAGS } from '@/lib/feature-flags';
 import { buildRunningLateMessage } from '@/lib/reminder-ladder';
@@ -40,18 +41,14 @@ export function BookingDetailDrawer({
   onCancelBooking,
 }: BookingDetailDrawerProps) {
   const { isMobile } = useResponsive();
-  const { t, tl } = useTranslation();
+  const { t, tl, language } = useTranslation();
   const [arrivalFeedback, setArrivalFeedback] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(Boolean(booking?.mutedReminders));
   if (!booking) return null;
 
   const bkCode = `BK-${booking.id.substring(0, 4).toUpperCase()}`;
   const formattedDate = booking.date
-    ? new Date(booking.date).toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-      })
+    ? formatLocalizedDate(booking.date, language)
     : 'Dec 14';
 
   return (

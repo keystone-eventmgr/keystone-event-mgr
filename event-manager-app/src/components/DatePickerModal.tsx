@@ -12,6 +12,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate, formatLocalizedMonthYear } from '@/lib/i18n';
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -36,7 +37,7 @@ export default function DatePickerModal({
   onClose,
   title = 'Select Event Date',
 }: DatePickerModalProps) {
-  const { tl } = useTranslation();
+  const { tl, language } = useTranslation();
   // Calendar month state initialized from selectedDate
   const [viewMonth, setViewMonth] = useState<Date>(
     () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
@@ -125,12 +126,7 @@ export default function DatePickerModal({
     setTempDate(new Date(2026, 10, 18));
   };
 
-  const formattedSelected = tempDate.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const formattedSelected = formatLocalizedDate(tempDate, language);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -170,7 +166,7 @@ export default function DatePickerModal({
           {/* Month Navigation */}
           <View style={styles.monthNavRow}>
             <Text style={styles.monthTitle}>
-              {viewMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              {formatLocalizedMonthYear(viewMonth, language)}
             </Text>
             <View style={styles.arrowsRow}>
               <TouchableOpacity
@@ -236,7 +232,7 @@ export default function DatePickerModal({
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm} activeOpacity={0.8}>
-              <Text style={styles.confirmBtnText}>Set Date ({tempDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})</Text>
+              <Text style={styles.confirmBtnText}>{tl('Set Date')} ({formatLocalizedDate(tempDate, language)})</Text>
             </TouchableOpacity>
           </View>
         </View>

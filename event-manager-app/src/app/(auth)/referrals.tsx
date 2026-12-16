@@ -23,6 +23,7 @@ import { analytics } from '@/lib/analytics';
 import Toast, { type ToastRef } from '@/components/Toast';
 import { useResponsive } from '@/lib/useResponsive';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate, localizeStatus } from '@/lib/i18n';
 import { DataTable, type ColumnDef } from '@/components/DataTable';
 
 const mockReferrals = [
@@ -35,7 +36,7 @@ const mockReferrals = [
 
 export default function ReferralDashboard() {
   const { isMobile } = useResponsive();
-  const { t, tl } = useTranslation();
+  const { t, tl, language } = useTranslation();
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [user] = useState(() => getAuth.getCurrentUser());
 
@@ -69,7 +70,7 @@ export default function ReferralDashboard() {
       sortable: true,
       render: (r) => (
         <Text style={{ fontSize: 12, color: '#334155' }}>
-          {r.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          {formatLocalizedDate(r.createdAt, language)}
         </Text>
       ),
       sortValue: (r) => r.createdAt.getTime(),
@@ -422,14 +423,14 @@ export default function ReferralDashboard() {
                   <View style={styles.referralInfoCol}>
                     <Text style={styles.referralEmail}>{item.referredEmail}</Text>
                     <Text style={styles.referralDate}>
-                      Joined {item.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {formatLocalizedDate(item.createdAt, language)}
                     </Text>
                   </View>
 
                   <View style={styles.referralStatusCol}>
                     <View style={[styles.statusBadge, isConverted ? styles.badgeConverted : styles.badgePending]}>
                       <Text style={[styles.statusBadgeText, isConverted ? styles.textConverted : styles.textPending]}>
-                        {item.status.toUpperCase()}
+                        {localizeStatus(item.status)}
                       </Text>
                     </View>
                     {item.creditsAwarded > 0 ? (

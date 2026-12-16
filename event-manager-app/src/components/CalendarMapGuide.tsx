@@ -52,12 +52,12 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert('Contact Coordinator', `Phone: ${phone}\nCoordinator: ${name}`);
+      Alert.alert(tl('Call Coordinator'), `${tl('Phone')}: ${phone}\n${tl('Coordinator')}: ${name}`);
     }
   };
 
   const handleReadAloud = (loc: MapEventLocation) => {
-    const speechText = `Next destination: ${loc.title} for ${loc.client}. Location: ${loc.venueName}, ${loc.address}. Scheduled time: ${loc.startTime} to ${loc.endTime}. Drive time is approximately ${loc.estimatedDriveTime}.`;
+    const speechText = `${tl('Next destination')}: ${loc.title} (${loc.client}). ${tl('Location:')} ${loc.venueName}, ${loc.address}. ${loc.startTime} – ${loc.endTime} (${loc.estimatedDriveTime}).`;
     setReadAloudMessage(speechText);
     Alert.alert('🔊 Voice Summary', speechText, [
       { text: 'OK', onPress: () => setReadAloudMessage(null) },

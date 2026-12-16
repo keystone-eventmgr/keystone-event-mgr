@@ -660,11 +660,11 @@ export default function CalendarScreen() {
 
   // Helpers (Regional Locale Formatting)
   const formatMonthTitle = (date: Date) => {
-    return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    return formatMonthYear(date);
   };
 
   const formatSelectedDateFull = (date: Date) => {
-    return date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    return formatDate(date);
   };
 
   // Top Conflict Banner for Wireframe R1/X1
@@ -900,9 +900,9 @@ export default function CalendarScreen() {
               <View key={sug.requestId} style={styles.opsResourceCard}>
                 <Text style={styles.opsCardTitle}>{sug.requestTitle}</Text>
                 <Text style={styles.opsCardMeta}>
-                  {t('calendar.bestFit')}: {sug.date} · {sug.startTime}–{sug.endTime} ({sug.slotLabel}) · {t('calendar.fitScore')} {sug.fitScore}%
+                  {t('calendar.bestFit')}: {sug.date} · {sug.startTime}–{sug.endTime} ({tl(sug.slotLabel)}) · {t('calendar.fitScore')} {sug.fitScore}%
                 </Text>
-                <Text style={styles.opsCardMeta}>{sug.reason}</Text>
+                <Text style={styles.opsCardMeta}>{tl(sug.reason)}</Text>
               </View>
             ))}
           </View>
@@ -1150,7 +1150,7 @@ export default function CalendarScreen() {
             )}
           </View>
           <Text style={[styles.dateBannerSubtitle, isPastSelected && styles.pastMutedSubtext]}>
-            {selectedDayBookings.length} booking{selectedDayBookings.length === 1 ? '' : 's'} • {selectedDayIncomingRequests.filter(r => r.status === 'open').length} pending request{selectedDayIncomingRequests.filter(r => r.status === 'open').length === 1 ? '' : 's'} • {selectedDayWorkOrders.length} work order{selectedDayWorkOrders.length === 1 ? '' : 's'}
+            {selectedDayBookings.length} {tl(selectedDayBookings.length === 1 ? 'booking' : 'bookings')} • {selectedDayIncomingRequests.filter(r => r.status === 'open').length} {tl(selectedDayIncomingRequests.filter(r => r.status === 'open').length === 1 ? 'pending request' : 'pending requests')} • {selectedDayWorkOrders.length} {tl(selectedDayWorkOrders.length === 1 ? 'work order' : 'work orders')}
           </Text>
         </View>
 
@@ -1595,7 +1595,7 @@ export default function CalendarScreen() {
               <View style={styles.modalGrabBar} />
               <Text style={styles.modalHeading}>{tl('Create Service Work Order')}</Text>
               <Text style={styles.modalSubheading}>
-                Dispatch services required for {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                {formatDate(selectedDate)}
               </Text>
 
               {/* Quick Template Shortcuts */}
@@ -1777,7 +1777,7 @@ export default function CalendarScreen() {
             <View style={styles.modalGrabBar} />
             <Text style={styles.modalHeading}>{tl('Schedule Booking')}</Text>
             <Text style={styles.modalSubheading}>
-              {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} • {targetHour}
+              {formatDate(selectedDate)} • {targetHour}
             </Text>
 
             <View style={styles.formGroup}>

@@ -15,6 +15,7 @@ import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
 import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate } from '@/lib/i18n';
 
 interface AcceptConfirmationModalProps {
   visible: boolean;
@@ -37,7 +38,7 @@ export function AcceptConfirmationModal({
   onOpenConflictResolve,
   onConfirmAccept,
 }: AcceptConfirmationModalProps) {
-  const { tl } = useTranslation();
+  const { tl, language } = useTranslation();
   const [notifyOtherProviders, setNotifyOtherProviders] = useState(true);
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -89,7 +90,7 @@ export function AcceptConfirmationModal({
               <View style={styles.detailRow}>
                 <Text style={styles.detailLabel}>{tl('WINDOWS')}</Text>
                 <Text style={styles.detailValue}>
-                  {request.date ? new Date(request.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Scheduled date'}
+                  {request.date ? formatLocalizedDate(request.date, language) : tl('Scheduled date')}
                   {' · '}
                   {request.startTime || '11:30'}–{request.endTime || '15:30'}
                 </Text>

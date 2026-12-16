@@ -13,6 +13,7 @@ import {
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
 import { useTranslation } from '@/lib/useTranslation';
+import { formatLocalizedDate } from '@/lib/i18n';
 
 interface AgendaViewProps {
   bookings: Booking[];
@@ -33,7 +34,7 @@ export function AgendaView({
   onOpenRequest,
   onSwitchViewMode,
 }: AgendaViewProps) {
-  const { tl } = useTranslation();
+  const { tl, language } = useTranslation();
   // Range: 7, 30, 90 days
   const [rangeDays, setRangeDays] = useState<number>(30);
 
@@ -44,11 +45,7 @@ export function AgendaView({
 
   // Helper date formatter
   const formatDayHeader = (date: Date): string => {
-    const d = new Date(date);
-    const dayName = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-    const dayNum = d.getDate();
-    const monthName = d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    return `${dayName} ${dayNum} ${monthName}`;
+    return formatLocalizedDate(date, language);
   };
 
   const getLocalDateKey = (date: Date | string): string => {
@@ -111,7 +108,7 @@ export function AgendaView({
           startTime: b.startTime,
           endTime: b.endTime,
           title: b.partnerId || 'Confirmed Booking',
-          subtitle: `BK-${b.id.substring(0, 4).toUpperCase()} · Confirmed Booking`,
+          subtitle: `BK-${b.id.substring(0, 4).toUpperCase()} · ${tl('Confirmed Booking')}`,
           location: 'Hall B · dock 2',
           tag: b.status === 'completed' ? 'C' : 'B',
           rawBooking: b,
@@ -143,7 +140,7 @@ export function AgendaView({
           type: 'request',
           startTime: r.startTime || '11:30',
           endTime: r.endTime || '12:30',
-          title: `${r.serviceName} (${r.type === 'work_order' ? 'Dispatched' : 'Proposed'})`,
+          title: `${r.serviceName} (${r.type === 'work_order' ? tl('Dispatched') : tl('Proposed')})`,
           subtitle: `${r.requesterId} · REQ-${r.id.substring(0, 4).toUpperCase()}`,
           location: r.category || 'Vendor Service',
           tag,

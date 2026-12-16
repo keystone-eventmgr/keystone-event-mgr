@@ -109,7 +109,7 @@ export default function CompareQuotesScreen() {
                       activeSubTab === tab && styles.subTabTextActive,
                     ]}
                   >
-                    {tab === 'quotes' ? `Quotes (${overview.quotesCount})` : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    {tab === 'quotes' ? `${tl('Quotes')} (${overview.quotesCount})` : tl(tab.charAt(0).toUpperCase() + tab.slice(1))}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -207,7 +207,7 @@ export default function CompareQuotesScreen() {
 
                         <Text style={styles.quoteSubtext}>
                           {quote.inclusionsText} · {quote.availabilityText}
-                          {quote.rating > 0 ? ` · ${quote.rating} rating` : ''}
+                          {quote.rating > 0 ? ` · ${quote.rating} ${tl('rating')}` : ''}
                         </Text>
                       </TouchableOpacity>
                     );

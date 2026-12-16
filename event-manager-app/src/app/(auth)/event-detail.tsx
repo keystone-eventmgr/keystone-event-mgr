@@ -29,6 +29,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   SEED_EVENT_DETAIL,
   EventDetailData,
@@ -46,6 +47,7 @@ import { CancelEventModal } from '@/components/CancelEventModal';
 
 export default function EventDetailScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [eventData, setEventData] = useState<EventDetailData>(SEED_EVENT_DETAIL);
 
   // Reschedule Modal State

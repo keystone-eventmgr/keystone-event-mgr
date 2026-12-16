@@ -3,8 +3,10 @@ import { View, Text, TouchableOpacity, ScrollView, TextInput, StyleSheet } from 
 import { router, Stack } from 'expo-router';
 import { getMobileRequests, RequestTabKey, MobileRequestItem, markQuoteSent } from '@/lib/mobile-requests';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function MobileRequestsScreen() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<RequestTabKey>('open');
   const [openRequests, setOpenRequests] = useState(() => getMobileRequests('open'));
   const mine = getMobileRequests('mine');
@@ -31,7 +33,7 @@ export default function MobileRequestsScreen() {
         </View>
 
         <View style={styles.titleRow}>
-          <Text style={styles.title}>Requests</Text>
+          <Text style={styles.title}>{t('nav.noticeboard')}</Text>
           <TouchableOpacity style={styles.postButton}><Text style={styles.postText}>＋  Post</Text></TouchableOpacity>
         </View>
 

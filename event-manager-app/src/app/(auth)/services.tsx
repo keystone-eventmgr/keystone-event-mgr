@@ -15,6 +15,7 @@ import {
   Modal,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_PARTNER_CATALOG,
   INITIAL_WEEKLY_AVAILABILITY,
@@ -29,6 +30,7 @@ import {
 
 export default function ServicesScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
 
   // State
   const [catalog, setCatalog] = useState<PartnerCatalogItem[]>(INITIAL_PARTNER_CATALOG);
@@ -157,7 +159,7 @@ export default function ServicesScreen() {
 
       {/* Screen Header */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
-        <Text style={styles.screenTitle}>Services</Text>
+        <Text style={styles.screenTitle}>{t('screen.services')}</Text>
         <TouchableOpacity
           style={styles.addServiceBtn}
           onPress={() => setAddServiceModalVisible(true)}

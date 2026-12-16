@@ -7,8 +7,10 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { storage } from '@/lib/storage';
 import REFERRAL_LIB from '@/lib/referral';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function ReferralLandingScreen() {
+  const { t } = useTranslation();
   const { code } = useLocalSearchParams<{ code: string }>();
   const [saved, setSaved] = useState(false);
 
@@ -37,7 +39,7 @@ export default function ReferralLandingScreen() {
 
       <View style={styles.card}>
         <Text style={styles.badge}>SPECIAL INVITATION</Text>
-        <Text style={styles.title}>Welcome to Keystone</Text>
+        <Text style={styles.title}>{t('screen.onboarding')}</Text>
         <Text style={styles.subtitle}>
           You were invited by a verified partner using the referral code below:
         </Text>

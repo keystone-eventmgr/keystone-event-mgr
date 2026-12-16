@@ -33,8 +33,10 @@ import {
   MobileMessageBubble,
   MobileThreadContext,
 } from '@/lib/mobile-thread';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function MobileThreadScreen() {
+  const { t } = useTranslation();
   const [context, setContext] = useState<MobileThreadContext>(() =>
     getMobileThreadContext()
   );

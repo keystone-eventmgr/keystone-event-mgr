@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   SEED_COMPARE_REQUEST,
   QuoteComparisonItem,
@@ -29,6 +30,7 @@ import {
 
 export default function CompareQuotesScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [overview, setOverview] = useState<CompareRequestOverview>(SEED_COMPARE_REQUEST);
   const [selectedQuoteId, setSelectedQuoteId] = useState<string>('q-northwind');
   const [activeSubTab, setActiveSubTab] = useState<'quotes' | 'details' | 'messages'>('quotes');

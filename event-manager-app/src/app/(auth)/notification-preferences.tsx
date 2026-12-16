@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_PREFERENCES_STATE,
   NotificationPreferencesState,
@@ -34,6 +35,7 @@ import { getAuth } from '@/lib/auth';
 
 export default function NotificationPreferencesScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [state, setState] = useState<NotificationPreferencesState>(INITIAL_PREFERENCES_STATE);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [pushModalVisible, setPushModalVisible] = useState(false);
@@ -84,7 +86,7 @@ export default function NotificationPreferencesScreen() {
           {/* HEADER ROW */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.screenTitle}>Notification preferences</Text>
+              <Text style={styles.screenTitle}>{t('screen.notificationPrefs')}</Text>
               <Text style={styles.screenSubtitle}>
                 Applies to your account only. Admins set defaults for the team.
               </Text>

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import type { ConflictRecord, ConflictResolutionChoice } from '@/lib/conflicts';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface ConflictResolverDrawerProps {
   visible: boolean;
@@ -32,6 +33,7 @@ export function ConflictResolverDrawer({
   onResolve,
 }: ConflictResolverDrawerProps) {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [selectedChoice, setSelectedChoice] =
     useState<ConflictResolutionChoice>('move_internal');
   const [isApplying, setIsApplying] = useState(false);
@@ -74,7 +76,7 @@ export function ConflictResolverDrawer({
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
               <Text style={styles.headerTitle}>
-                Resolve · {conflict.dateString || 'Conflict'}
+                {t('calendar.resolveConflict')} · {conflict.dateString || t('calendar.conflicts')}
               </Text>
               <View style={styles.conflictBadge}>
                 <Text style={styles.conflictBadgeText}>(!)</Text>

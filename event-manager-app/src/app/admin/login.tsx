@@ -6,8 +6,10 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Stack, router, useLocalSearchParams, useRootNavigationState } from 'expo-router';
 import { getAuth } from '@/lib/auth';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function AdminLoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -47,13 +49,13 @@ export default function AdminLoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Admin Console Login', headerShown: false }} />
+      <Stack.Screen options={{ title: t('screen.adminLogin'), headerShown: false }} />
 
       <View style={styles.card}>
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>RESTRICTED ADMIN ACCESS</Text>
+          <Text style={styles.badgeText}>{t('screen.adminLogin')}</Text>
         </View>
-        <Text style={styles.title}>Keystone Admin Console</Text>
+        <Text style={styles.title}>{t('screen.adminLogin')}</Text>
         <Text style={styles.subtitle}>
           Sign in with an administrator account to manage categories, billing, team roles, and platform settings.
         </Text>

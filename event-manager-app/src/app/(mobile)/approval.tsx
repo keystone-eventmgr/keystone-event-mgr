@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Switch, StyleSheet } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function MobileApprovalScreen() {
+  const { t } = useTranslation();
   const [confirmed,setConfirmed]=useState(true);
   const [travel,setTravel]=useState(true);
   const [quote,setQuote]=useState('52,000');
@@ -14,7 +16,7 @@ export default function MobileApprovalScreen() {
       <Stack.Screen options={{headerShown:false}} />
       <View style={styles.sheetHandle} />
       <ScrollView contentContainerStyle={[styles.content,isTablet&&styles.tabletContent,isDesktop&&styles.desktopContent]} showsVerticalScrollIndicator={false}>
-        <View style={styles.topRow}><TouchableOpacity onPress={()=>router.back()}><Text style={styles.cancelText}>Cancel</Text></TouchableOpacity><Text style={styles.topTitle}>Accept request</Text><View style={{width:54}} /></View>
+        <View style={styles.topRow}><TouchableOpacity onPress={()=>router.back()}><Text style={styles.cancelText}>{t('common.cancel')}</Text></TouchableOpacity><Text style={styles.topTitle}>{t('screen.mobileApproval')}</Text><View style={{width:54}} /></View>
         <Text style={styles.category}>●  PLANNING &amp; STRATEGY</Text>
         <Text style={styles.title}>Concept &amp; Creative Direction</Text>
         <Text style={styles.meta}><Text style={styles.pmBadge}>PM</Text>  Prism Media Productions · Wed 4 Nov · 10:00–13:00</Text>

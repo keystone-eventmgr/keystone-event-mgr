@@ -24,6 +24,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   SEED_MESSAGE_THREADS,
   MessageThread,
@@ -37,6 +38,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function MessagesScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [threads, setThreads] = useState<MessageThread[]>(SEED_MESSAGE_THREADS);
   const [selectedThreadId, setSelectedThreadId] = useState<string>('th-harbor-legal');
   const [activeCategoryTab, setActiveCategoryTab] = useState<ThreadCategory>('All');
@@ -153,7 +155,7 @@ export default function MessagesScreen() {
         {/* TOP SUB-BAR / BREADCRUMBS */}
         <View style={styles.topSubBar}>
           <View style={styles.topTitleGroup}>
-            <Text style={styles.pageTitle}>Messages</Text>
+            <Text style={styles.pageTitle}>{t('screen.messages')}</Text>
             {totalUnread > 0 && (
               <View style={styles.unreadHeaderBadge}>
                 <Text style={styles.unreadHeaderBadgeText}>

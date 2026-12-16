@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
+import { formatLocalizedDate } from '@/lib/i18n';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface DayPopoverProps {
   visible: boolean;
@@ -39,13 +41,10 @@ export function DayPopover({
   onOpenDayAgenda,
   onSelectConflict,
 }: DayPopoverProps) {
+  const { language } = useTranslation();
   if (!visible || !date) return null;
 
-  const formattedHeader = date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  });
+  const formattedHeader = formatLocalizedDate(date, language);
 
   return (
     <Modal

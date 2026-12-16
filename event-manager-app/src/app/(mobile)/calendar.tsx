@@ -4,8 +4,10 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { getMobileCalendarDays, getDaySchedule, MobileScheduleSlot } from '@/lib/mobile-calendar';
 import { SEED_MAP_LOCATIONS } from '@/lib/calendar-map';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 function Header() {
+  const { t } = useTranslation();
   return (
     <View style={styles.brandRow}>
       <View style={styles.brandMark}><View style={styles.brandMarkInner} /></View>

@@ -863,7 +863,7 @@ export default function CalendarScreen() {
                 onPress={() => setSelectedResourceTab(cat)}
               >
                 <Text style={[styles.opsTabText, selectedResourceTab === cat && styles.opsTabTextActive]}>
-                  {cat.toUpperCase()}
+                  {t(`calendar.${cat}`)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -880,10 +880,10 @@ export default function CalendarScreen() {
                     </View>
                   </View>
                   <Text style={styles.opsCardMeta}>
-                    {ev.date} · {ev.startTime}–{ev.endTime} ({ev.localTimezone}) · Assignee: {ev.assignedProviderOrTeam}
+                    {ev.date} · {ev.startTime}–{ev.endTime} ({ev.localTimezone}) · {t('calendar.assignee')}: {ev.assignedProviderOrTeam}
                   </Text>
                   <Text style={styles.opsCardMeta}>
-                    🚗 Travel: {ev.travelMinutes}m · ⏱️ Buffer: {ev.bufferMinutes}m · 📍 {ev.venue}
+                    🚗 {t('calendar.travel')}: {ev.travelMinutes}{t('calendar.min')} · ⏱️ {t('calendar.buffer')}: {ev.bufferMinutes}{t('calendar.min')} · 📍 {ev.venue}
                   </Text>
                 </View>
               );
@@ -900,7 +900,7 @@ export default function CalendarScreen() {
               <View key={sug.requestId} style={styles.opsResourceCard}>
                 <Text style={styles.opsCardTitle}>{sug.requestTitle}</Text>
                 <Text style={styles.opsCardMeta}>
-                  Best Fit: {sug.date} · {sug.startTime}–{sug.endTime} ({sug.slotLabel}) · Fit Score {sug.fitScore}%
+                  {t('calendar.bestFit')}: {sug.date} · {sug.startTime}–{sug.endTime} ({sug.slotLabel}) · {t('calendar.fitScore')} {sug.fitScore}%
                 </Text>
                 <Text style={styles.opsCardMeta}>{sug.reason}</Text>
               </View>

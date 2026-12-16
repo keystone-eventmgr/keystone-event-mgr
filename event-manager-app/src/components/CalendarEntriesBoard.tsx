@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   type CalendarViewMode,
   type DayEntriesSummary,
@@ -53,6 +54,7 @@ export function CalendarEntriesBoard({
   onOpenConflict,
   onCreateWorkOrder,
 }: CalendarEntriesBoardProps) {
+  const { t } = useTranslation();
   const [selectedVerticalFilter, setSelectedVerticalFilter] = useState<string>('ALL');
 
   const totalBooked = days.reduce((sum, d) => sum + d.bookings.length, 0);
@@ -61,12 +63,12 @@ export function CalendarEntriesBoard({
 
   const rangeLabel =
     viewMode === 'today'
-      ? `Today · ${formatDisplayDateDDMMYYYY(rangeStart)}`
+      ? `${t('calendar.today')} · ${formatDisplayDateDDMMYYYY(rangeStart)}`
       : viewMode === 'week'
-      ? `Week · ${formatDisplayDateDDMMYYYY(rangeStart)} – ${formatDisplayDateDDMMYYYY(rangeEnd)}`
+      ? `${t('calendar.week')} · ${formatDisplayDateDDMMYYYY(rangeStart)} – ${formatDisplayDateDDMMYYYY(rangeEnd)}`
       : viewMode === 'full_list'
-      ? `Full List · Starting ${formatDisplayDateDDMMYYYY(rangeStart)}`
-      : `Date Range · ${formatDisplayDateDDMMYYYY(rangeStart)} – ${formatDisplayDateDDMMYYYY(rangeEnd)}`;
+      ? `${t('calendar.fullList')} · ${formatDisplayDateDDMMYYYY(rangeStart)}`
+      : `${t('calendar.dateRange')} · ${formatDisplayDateDDMMYYYY(rangeStart)} – ${formatDisplayDateDDMMYYYY(rangeEnd)}`;
 
   return (
     <View style={styles.boardContainer}>
@@ -76,7 +78,7 @@ export function CalendarEntriesBoard({
           <View style={{ flex: 1 }}>
             <Text style={styles.rangeTitle}>{rangeLabel}</Text>
             <Text style={styles.rangeSubtitle}>
-              {totalBooked} Booked • {totalAvailable} Available Slots • {totalPending} Pending Requests across {CORE_SERVICE_VERTICALS.length} verticals
+              {totalBooked} {t('status.confirmed')} • {totalAvailable} {t('calendar.openSlotsFit')} • {totalPending} {t('status.pending')} ({CORE_SERVICE_VERTICALS.length})
             </Text>
           </View>
 

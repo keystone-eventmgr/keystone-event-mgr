@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { formatINR } from '@/lib/admin';
 import {
   SEED_PROVIDER_REQUEST,
@@ -30,6 +31,7 @@ import {
 
 export default function ProviderQuoteScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const request = SEED_PROVIDER_REQUEST;
 
   const [form, setForm] = useState<QuoteFormData>(INITIAL_QUOTE_FORM);

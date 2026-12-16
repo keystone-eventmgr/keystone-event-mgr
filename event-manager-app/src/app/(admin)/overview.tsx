@@ -13,6 +13,7 @@ import {
   TextInput,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_ADMIN_STATS,
   INITIAL_ATTENTION_ITEMS,
@@ -24,6 +25,7 @@ import {
 
 export default function AdminOverviewScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [stats] = useState(INITIAL_ADMIN_STATS);
   const [attentionItems] = useState<AdminAttentionItem[]>(INITIAL_ATTENTION_ITEMS);
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
@@ -71,7 +73,7 @@ export default function AdminOverviewScreen() {
       {/* Screen Header */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
         <View style={styles.headerLeft}>
-          <Text style={styles.businessTitle}>{stats.businessName}: account overview</Text>
+          <Text style={styles.businessTitle}>{stats.businessName}: {t('screen.adminOverview')}</Text>
           <Text style={styles.planSubtitle}>
             {stats.planName} · renews {stats.planRenewalDate}
           </Text>
@@ -82,7 +84,7 @@ export default function AdminOverviewScreen() {
           activeOpacity={0.8}
           testID="admin-invite-team-btn"
         >
-          <Text style={styles.inviteButtonText}>Invite team member</Text>
+          <Text style={styles.inviteButtonText}>{t('adm.inviteMember')}</Text>
         </TouchableOpacity>
       </View>
 

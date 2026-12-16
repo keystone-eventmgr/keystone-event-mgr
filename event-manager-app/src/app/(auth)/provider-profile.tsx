@@ -34,6 +34,7 @@ import {
 } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   ProviderProfileData,
   getProviderProfile,
@@ -43,6 +44,7 @@ import {
 
 export default function ProviderProfileScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string }>();
   const [profile, setProfile] = useState<ProviderProfileData>(() =>
     getProviderProfile(params.id)

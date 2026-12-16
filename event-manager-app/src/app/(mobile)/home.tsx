@@ -3,14 +3,16 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-nati
 import { router, Stack } from 'expo-router';
 import { getMobileHomeData, dismissMobileAction, MobileActionItem } from '@/lib/mobile-companion';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 function KeystoneHeader() {
+  const { t } = useTranslation();
   return (
     <View style={styles.brandRow}>
       <View style={styles.brandMark}><View style={styles.brandMarkInner} /></View>
       <View>
         <Text style={styles.brandName}>Keystone</Text>
-        <Text style={styles.brandTagline}>The one booking everything else rests on.</Text>
+        <Text style={styles.brandTagline}>{t('screen.mobileHome')}</Text>
       </View>
       <View style={styles.headerActions}>
         <TouchableOpacity style={styles.iconButton}><Text style={styles.iconText}>⌕</Text></TouchableOpacity>

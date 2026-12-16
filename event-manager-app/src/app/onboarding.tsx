@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   OnboardingStepNumber,
   OnboardingState,
@@ -42,6 +43,7 @@ const STEP_LABELS: Record<OnboardingStepNumber, string> = {
 
 export default function OnboardingScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [state, setState] = useState<OnboardingState>(INITIAL_ONBOARDING_STATE);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSuccessModalVisible, setIsSuccessModalVisible] = useState(false);

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { dbCrud } from '@/lib/supabase-crud';
 import {
   filterAdminCategories,
@@ -40,6 +41,7 @@ export default function AdminCategoriesManager({
   ownerId = 'user-001',
 }: AdminCategoriesManagerProps) {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const isMaster = scope === 'master';
 
   const [categories, setCategories] = useState<AdminCategoryRecord[]>([]);

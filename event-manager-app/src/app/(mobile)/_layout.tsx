@@ -13,16 +13,18 @@ import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import { MobileCompanionNav } from '@/components/MobileCompanionNav';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function MobileCompanionLayout() {
   const { isMobile, mode, width, height } = useResponsive();
+  const { isRtl } = useTranslation();
   const window = useWindowDimensions();
   const previewWidth = Math.min(width, window.width - 48);
   const previewHeight = Math.min(height, window.height - 48);
   const isPreviewFrame = mode === 'mobile' || mode === 'tablet';
 
   return (
-    <View style={[styles.outerContainer, mode !== 'auto' && styles.previewContainer]}>
+    <View style={[styles.outerContainer, mode !== 'auto' && styles.previewContainer, { direction: isRtl ? 'rtl' : 'ltr' } as any]}>
       <View
         style={[
           styles.phoneChassis,

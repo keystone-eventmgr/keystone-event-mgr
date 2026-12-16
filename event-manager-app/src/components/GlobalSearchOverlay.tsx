@@ -14,6 +14,7 @@ import {
   ScrollView,
 } from 'react-native';
 import type { Booking, ServiceRequest } from '@/types';
+import { useTranslation } from '@/lib/useTranslation';
 
 export interface SearchResultItem {
   id: string;
@@ -41,6 +42,7 @@ export function GlobalSearchOverlay({
   bookings = [],
   requests = [],
 }: GlobalSearchOverlayProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<
     'all' | 'events' | 'requests' | 'providers'
@@ -188,7 +190,7 @@ export function GlobalSearchOverlay({
             <Text style={styles.searchIcon}>🔍</Text>
             <TextInput
               style={styles.searchInput}
-              placeholder="Search events, requests, providers… (Type / to search)"
+              placeholder={t('common.searchPlaceholder')}
               value={query}
               onChangeText={setQuery}
               autoFocus
@@ -285,7 +287,7 @@ export function GlobalSearchOverlay({
 
             {filteredResults.length === 0 ? (
               <View style={styles.emptyWrap}>
-                <Text style={styles.emptyTitle}>No matching results</Text>
+                <Text style={styles.emptyTitle}>{t('common.noResults')}</Text>
                 <Text style={styles.emptySubtitle}>
                   Try checking your query or switching category filters above.
                 </Text>

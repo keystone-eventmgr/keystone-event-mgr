@@ -17,6 +17,7 @@ import {
   Modal,
 } from 'react-native';
 import { formatINR } from '@/lib/admin';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   PostRequestStep,
   PostRequestFormData,
@@ -39,6 +40,7 @@ export function PostRequestWizardModal({
   onClose,
   onPublish,
 }: PostRequestWizardModalProps) {
+  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState<PostRequestStep>(2); // Default to Step 2 as shown in wireframe
   const [form, setForm] = useState<PostRequestFormData>(SEED_POST_REQUEST);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -115,7 +117,7 @@ export function PostRequestWizardModal({
           {/* TOP HEADER */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.headerTitle}>Post a request</Text>
+              <Text style={styles.headerTitle}>{t('wizard.postRequest')}</Text>
               <Text style={styles.draftSavedText}>{form.draftSavedTimeText}</Text>
             </View>
 

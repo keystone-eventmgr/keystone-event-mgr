@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import { Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   StandardStateKind,
   SEED_CANCEL_EVENT_PAYLOAD,
@@ -32,6 +33,7 @@ import { CancelEventModal } from '@/components/CancelEventModal';
 
 export default function StatesShowcaseScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [activeStateTab, setActiveStateTab] =
     useState<StandardStateKind>('empty_new_account');
   const [cancelModalVisible, setCancelModalVisible] = useState(false);

@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from 'react-native';
 import { FEATURE_FLAGS } from '@/lib/feature-flags';
+import { useTranslation } from '@/lib/useTranslation';
 import { buildFeedUrls, calendarFeedApi } from '@/lib/calendar-feed';
 
 interface CalendarSubscriptionCardProps {
@@ -13,6 +14,7 @@ interface CalendarSubscriptionCardProps {
 }
 
 export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardProps) {
+  const { t } = useTranslation();
   const [token, setToken] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -56,7 +58,7 @@ export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardPro
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>🔗 Private Calendar Subscription</Text>
+      <Text style={styles.title}>🔗 {t('cal.subscribeFeed')}</Text>
       <Text style={styles.subtitle}>
         Subscribe once in Apple Calendar, Google Calendar, or Outlook using your private feed URL.
         Only your own appointments are included (private notes are omitted).
@@ -81,11 +83,11 @@ export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardPro
       <View style={styles.actionsRow}>
         {urls && (
           <TouchableOpacity style={styles.primaryBtn} onPress={handleCopyWebcal}>
-            <Text style={styles.primaryBtnText}>Copy webcal:// Link</Text>
+            <Text style={styles.primaryBtnText}>{t('cal.copyFeedUrl')}</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity style={styles.secondaryBtn} onPress={handleRegenerate}>
-          <Text style={styles.secondaryBtnText}>{urls ? 'Regenerate' : 'Generate Feed Link'}</Text>
+          <Text style={styles.secondaryBtnText}>{urls ? t('cal.regenerateToken') : t('cal.copyFeedUrl')}</Text>
         </TouchableOpacity>
         {urls && (
           <TouchableOpacity style={styles.dangerBtn} onPress={handleRevoke}>

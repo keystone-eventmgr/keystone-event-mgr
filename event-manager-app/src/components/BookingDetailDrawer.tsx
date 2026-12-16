@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import type { Booking } from '@/types';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
 import { FEATURE_FLAGS } from '@/lib/feature-flags';
 import { buildRunningLateMessage } from '@/lib/reminder-ladder';
@@ -39,6 +40,7 @@ export function BookingDetailDrawer({
   onCancelBooking,
 }: BookingDetailDrawerProps) {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [arrivalFeedback, setArrivalFeedback] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(Boolean(booking?.mutedReminders));
   if (!booking) return null;
@@ -240,7 +242,7 @@ export function BookingDetailDrawer({
                 disabled={readOnly}
                 onPress={() => !readOnly && onMessage(booking)}
               >
-                <Text style={styles.messageBtnText}>Message</Text>
+                <Text style={styles.messageBtnText}>{t('cal.messageClient')}</Text>
               </TouchableOpacity>
             )}
 
@@ -250,7 +252,7 @@ export function BookingDetailDrawer({
                 disabled={readOnly}
                 onPress={() => !readOnly && onRequestChange(booking)}
               >
-                <Text style={styles.changeBtnText}>Request change</Text>
+                <Text style={styles.changeBtnText}>{t('cal.reschedule')}</Text>
               </TouchableOpacity>
             )}
 

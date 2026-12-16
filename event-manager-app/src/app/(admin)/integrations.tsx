@@ -13,6 +13,7 @@ import {
   Modal,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_INTEGRATIONS,
   INITIAL_SYNC_RULES,
@@ -24,6 +25,7 @@ import {
 
 export default function IntegrationsScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<string>('All');
   const [integrations, setIntegrations] = useState<AdminIntegrationItem[]>(INITIAL_INTEGRATIONS);
   const [syncRules, setSyncRules] = useState<AdminSyncRules>(INITIAL_SYNC_RULES);
@@ -78,7 +80,7 @@ export default function IntegrationsScreen() {
 
       {/* Screen Header */}
       <View style={styles.headerBox}>
-        <Text style={styles.screenTitle}>Integrations</Text>
+        <Text style={styles.screenTitle}>{t('screen.adminIntegrations')}</Text>
         <Text style={styles.screenSubtitle}>
           Connect calendars and accounting tools so events and invoices stay in sync
         </Text>

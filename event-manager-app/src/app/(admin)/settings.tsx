@@ -14,6 +14,7 @@ import {
   Modal,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_ACCOUNT_SETTINGS,
   canCloseAccount,
@@ -23,6 +24,7 @@ import {
 
 export default function AccountSettingsScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
 
   // Settings State
   const [settings, setSettings] = useState<AdminAccountSettings>(INITIAL_ACCOUNT_SETTINGS);
@@ -62,7 +64,7 @@ export default function AccountSettingsScreen() {
 
       {/* Screen Header */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
-        <Text style={styles.screenTitle}>Account settings</Text>
+        <Text style={styles.screenTitle}>{t('screen.adminSettings')}</Text>
         <TouchableOpacity
           style={styles.saveBtn}
           onPress={handleSaveSettings}

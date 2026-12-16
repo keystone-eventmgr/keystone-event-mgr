@@ -5,6 +5,7 @@ import { Text, View, StyleSheet, FlatList, TouchableOpacity } from 'react-native
 import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { Booking } from '@/types';
+import { useTranslation } from '@/lib/useTranslation';
 
 const mockBookings: Booking[] = [
   { id: 'b1', providerId: 'p1', partnerId: 'user-001', date: new Date('2026-11-20'), startTime: '10:00', endTime: '12:00', status: 'confirmed', totalAmount: 200, createdAt: new Date(), updatedAt: new Date() },
@@ -13,8 +14,9 @@ const mockBookings: Booking[] = [
 
 export default function BookingsScreen() {
   const [bookings] = useState<Booking[]>(mockBookings);
+  const { t, formatDate: formatLocDate } = useTranslation();
 
-  const formatDate = (date: Date) => date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const formatDate = (date: Date) => formatLocDate(date);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -28,7 +30,7 @@ export default function BookingsScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Bookings' }} />
+      <Stack.Screen options={{ title: t('screen.bookings') }} />
       
       {bookings.length === 0 ? (
         <View style={styles.empty}>

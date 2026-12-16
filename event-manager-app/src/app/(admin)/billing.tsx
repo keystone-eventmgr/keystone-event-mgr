@@ -13,6 +13,7 @@ import {
   TextInput,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_BILLING_PLAN,
   INITIAL_MARKETPLACE_FEES,
@@ -30,6 +31,7 @@ type BillingTab = 'Plan' | 'Invoices' | 'Payment methods';
 
 export default function BillingAndPlanScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<BillingTab>('Plan');
 
   // State
@@ -95,7 +97,7 @@ export default function BillingAndPlanScreen() {
 
       {/* Screen Header */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
-        <Text style={styles.screenTitle}>Billing and plan</Text>
+        <Text style={styles.screenTitle}>{t('screen.adminBilling')}</Text>
         <View style={styles.tabsPillsRow}>
           {TABS.map((tab) => {
             const isActive = activeTab === tab;

@@ -6,11 +6,13 @@ import { Stack, router, useLocalSearchParams, useRootNavigationState } from 'exp
 import { useEffect, useState } from 'react';
 import { AUTH_BYPASS_FOR_PREVIEW, getAuth } from '@/lib/auth';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{ redirect?: string }>();
   const rootNavigationState = useRootNavigationState();
   const isNavReady = Boolean(rootNavigationState?.key);
@@ -73,7 +75,7 @@ export default function LoginScreen() {
         />
 
         <TouchableOpacity style={styles.loginBtn} onPress={handleLogin}>
-          <Text style={styles.loginText}>Sign In</Text>
+          <Text style={styles.loginText}>{t('auth.signInBtn')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

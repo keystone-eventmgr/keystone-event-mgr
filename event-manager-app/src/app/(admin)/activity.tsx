@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_AUDIT_LOG_ITEMS,
   filterActivityLogs,
@@ -24,6 +25,7 @@ import {
 
 export default function ActivityLogScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
 
   // State
   const [logs] = useState<AdminActivityItem[]>(INITIAL_AUDIT_LOG_ITEMS);
@@ -91,7 +93,7 @@ export default function ActivityLogScreen() {
       {/* Screen Header */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
         <View>
-          <Text style={styles.screenTitle}>Activity log</Text>
+          <Text style={styles.screenTitle}>{t('screen.adminActivity')}</Text>
           <Text style={styles.screenSubtitle}>
             Every change made by your team, kept for 12 months
           </Text>

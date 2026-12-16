@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Linking, Alert } from 'react-native';
 import type { Booking } from '@/types';
 import { FEATURE_FLAGS } from '@/lib/feature-flags';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   buildBookingIcs,
   buildGoogleCalendarUrl,
@@ -20,6 +21,7 @@ interface AddToCalendarMenuProps {
 }
 
 export function AddToCalendarMenu({ booking, compact = false }: AddToCalendarMenuProps) {
+  const { t } = useTranslation();
   const [feedback, setFeedback] = useState<string | null>(null);
 
   if (!FEATURE_FLAGS.CALENDAR_ICS) {
@@ -56,7 +58,7 @@ export function AddToCalendarMenu({ booking, compact = false }: AddToCalendarMen
 
   return (
     <View style={[styles.container, compact && styles.containerCompact]}>
-      <Text style={styles.heading}>📅 Add to Device Calendar</Text>
+      <Text style={styles.heading}>📅 {t('cal.addToCalendar')}</Text>
       <View style={styles.btnRow}>
         <TouchableOpacity
           style={styles.calBtn}
@@ -64,7 +66,7 @@ export function AddToCalendarMenu({ booking, compact = false }: AddToCalendarMen
           activeOpacity={0.8}
           testID="add-to-calendar-apple"
         >
-          <Text style={styles.calBtnText}>Apple (.ics)</Text>
+          <Text style={styles.calBtnText}>{t('cal.appleIcs')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -73,7 +75,7 @@ export function AddToCalendarMenu({ booking, compact = false }: AddToCalendarMen
           activeOpacity={0.8}
           testID="add-to-calendar-google"
         >
-          <Text style={styles.calBtnText}>Google</Text>
+          <Text style={styles.calBtnText}>{t('cal.googleCal')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -82,7 +84,7 @@ export function AddToCalendarMenu({ booking, compact = false }: AddToCalendarMen
           activeOpacity={0.8}
           testID="add-to-calendar-outlook"
         >
-          <Text style={styles.calBtnText}>Outlook</Text>
+          <Text style={styles.calBtnText}>{t('cal.outlookCal')}</Text>
         </TouchableOpacity>
       </View>
 

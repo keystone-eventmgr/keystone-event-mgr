@@ -14,12 +14,14 @@ import {
   generatePhoneCallUrl,
   filterMapLocations,
 } from '@/lib/calendar-map';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface CalendarMapGuideProps {
   onSelectEventDetails?: (location: MapEventLocation) => void;
 }
 
 export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps) {
+  const { t } = useTranslation();
   const [selectedLoc, setSelectedLoc] = useState<MapEventLocation>(SEED_MAP_LOCATIONS[0]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'pending'>('all');
   const [readAloudMessage, setReadAloudMessage] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <Text style={styles.bannerIcon}>📍</Text>
         </View>
         <View style={styles.bannerTextContainer}>
-          <Text style={styles.bannerTitle}>Event Location Map & Directions</Text>
+          <Text style={styles.bannerTitle}>{t('nav.map')} & {t('cal.directions')}</Text>
           <Text style={styles.bannerSubtitle}>
             Tap any pin on the map or tap the green button below to get direct driving directions.
           </Text>

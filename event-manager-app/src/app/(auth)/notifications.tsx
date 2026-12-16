@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   NotificationTab,
   NotificationItem,
@@ -32,6 +33,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function NotificationsScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState<NotificationItem[]>(SEED_NOTIFICATIONS);
   const [activeTab, setActiveTab] = useState<NotificationTab>('all');
   const [preferencesVisible, setPreferencesVisible] = useState(false);
@@ -109,7 +111,7 @@ export default function NotificationsScreen() {
           {/* TOP HEADER */}
           <View style={styles.headerRow}>
             <View style={styles.titleWithBadge}>
-              <Text style={styles.screenTitle}>Notifications</Text>
+              <Text style={styles.screenTitle}>{t('screen.notifications')}</Text>
               {unreadCount > 0 ? (
                 <View style={styles.unreadBadge}>
                   <Text style={styles.unreadBadgeText}>{unreadCount} unread</Text>

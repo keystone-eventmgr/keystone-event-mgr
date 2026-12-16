@@ -8,8 +8,10 @@ import { getAuth } from '@/lib/auth';
 import { User } from '@/types';
 import { analytics, ReferralMetrics, UserMetrics } from '@/lib/analytics';
 import REFERRAL_LIB from '@/lib/referral';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function AnalyticsScreen() {
+  const { t } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const [referralMetrics, setReferralMetrics] = useState<ReferralMetrics | null>(null);
   const [userMetrics, setUserMetrics] = useState<UserMetrics | null>(null);
@@ -69,7 +71,7 @@ export default function AnalyticsScreen() {
 
   return (
     <ScrollView style={styles.container}>
-      <Stack.Screen options={{ title: 'Analytics Dashboard' }} />
+      <Stack.Screen options={{ title: t('screen.analytics') }} />
       
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Conversion Funnel</Text>

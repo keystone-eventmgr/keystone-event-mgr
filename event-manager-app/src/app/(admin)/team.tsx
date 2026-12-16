@@ -13,6 +13,7 @@ import {
   Modal,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   INITIAL_TEAM_MEMBERS,
   ROLE_PERMISSIONS_MATRIX,
@@ -26,6 +27,7 @@ type RoleFilterTab = 'All' | 'Owners' | 'Managers' | 'Schedulers' | 'Finance' | 
 
 export default function TeamAndRolesScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [members, setMembers] = useState<TeamMember[]>(INITIAL_TEAM_MEMBERS);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<RoleFilterTab>('All');
@@ -101,7 +103,7 @@ export default function TeamAndRolesScreen() {
       {/* Header Row */}
       <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
         <View>
-          <Text style={styles.screenTitle}>Team and roles</Text>
+          <Text style={styles.screenTitle}>{t('screen.adminTeam')}</Text>
           <Text style={styles.screenSubtitle}>
             {activeCount} active · {invitedCount} invited
           </Text>

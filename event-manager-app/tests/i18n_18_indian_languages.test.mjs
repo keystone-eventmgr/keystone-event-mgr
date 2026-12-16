@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   SUPPORTED_LANGUAGES,
   EN_TRANSLATIONS,
+  INDIAN_LANGUAGE_TRANSLATIONS,
   getLanguage,
   setLanguage,
   subscribeLanguage,
@@ -38,7 +39,16 @@ describe('18 Indian Languages + English i18n Engine', () => {
           `Expected localized nav.calendar for ${lang.code}`
         );
       }
-      // Fallback check: every key in EN_TRANSLATIONS must always return a non-empty string
+      // 100% key parity check: every key in EN_TRANSLATIONS must exist directly in each Indian language dictionary
+      if (lang.code !== 'en') {
+        const dict = INDIAN_LANGUAGE_TRANSLATIONS[lang.code];
+        for (const key of Object.keys(EN_TRANSLATIONS)) {
+          assert.ok(
+            dict[key] && dict[key].trim().length > 0,
+            `Missing translation for key "${key}" in language "${lang.code}"`
+          );
+        }
+      }
       for (const key of Object.keys(EN_TRANSLATIONS)) {
         assert.ok(t(key, lang.code).length > 0);
       }

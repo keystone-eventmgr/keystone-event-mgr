@@ -518,7 +518,7 @@ export default function NoticeboardScreen() {
           style={styles.searchInput}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Search by service, requester, or keyword…"
+          placeholder={tl('Search by service, requester, or keyword…')}
           placeholderTextColor="#94A3B8"
         />
         {searchQuery.length > 0 && (
@@ -567,7 +567,7 @@ export default function NoticeboardScreen() {
             style={[styles.viewModeBtn, viewMode === 'cards' && styles.viewModeBtnActive]}
             onPress={() => setViewMode('cards')}
             activeOpacity={0.8}
-            accessibilityLabel="Cards view"
+            accessibilityLabel={tl('Cards view')}
           >
             <Text style={[styles.viewModeBtnText, viewMode === 'cards' && styles.viewModeBtnTextActive]}>
               ▦ Cards
@@ -577,7 +577,7 @@ export default function NoticeboardScreen() {
             style={[styles.viewModeBtn, viewMode === 'table' && styles.viewModeBtnActive]}
             onPress={() => setViewMode('table')}
             activeOpacity={0.8}
-            accessibilityLabel="Table view"
+            accessibilityLabel={tl('Table view')}
           >
             <Text style={[styles.viewModeBtnText, viewMode === 'table' && styles.viewModeBtnTextActive]}>
               ▤ Table
@@ -938,7 +938,7 @@ export default function NoticeboardScreen() {
                   style={styles.textInput}
                   value={serviceName}
                   onChangeText={setServiceName}
-                  placeholder="e.g. Event Planning & Timeline Management"
+                  placeholder={tl('e.g. Event Planning & Timeline Management')}
                   placeholderTextColor="#94A3B8"
                 />
               </View>
@@ -978,7 +978,7 @@ export default function NoticeboardScreen() {
                   onPress={() => setDatePickerVisible(true)}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  accessibilityLabel="Select Event Date"
+                  accessibilityLabel={tl('Select Event Date')}
                 >
                   <View style={styles.dateSelectorLeft}>
                     <View style={styles.dateIconWrapper}>
@@ -1085,7 +1085,7 @@ export default function NoticeboardScreen() {
                   onChangeText={setNotes}
                   multiline
                   numberOfLines={3}
-                  placeholder="Detail equipment requirements, setup location, or venue check-in instructions..."
+                  placeholder={tl('Detail equipment requirements, setup location, or venue check-in instructions...')}
                   placeholderTextColor="#94A3B8"
                 />
               </View>

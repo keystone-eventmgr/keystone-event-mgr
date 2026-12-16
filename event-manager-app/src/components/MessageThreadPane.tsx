@@ -216,7 +216,7 @@ export function MessageThreadPane({
               </TouchableOpacity>
               <TextInput
                 style={styles.inputField}
-                placeholder="Type a message or proposed adjustment…"
+                placeholder={tl('Type a message or proposed adjustment…')}
                 value={inputText}
                 onChangeText={setInputText}
                 placeholderTextColor="#64748B"

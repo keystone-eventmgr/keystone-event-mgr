@@ -337,7 +337,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, username: text }))
                       }
-                      placeholder="username"
+                      placeholder={tl('username')}
                       autoCapitalize="none"
                     />
                     {errors.username && (
@@ -353,7 +353,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, fullName: text }))
                       }
-                      placeholder="Your full name or business name"
+                      placeholder={tl('Your full name or business name')}
                     />
                   </View>
                 </View>
@@ -412,7 +412,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, contactEmail: text }))
                       }
-                      placeholder="contact@example.com"
+                      placeholder={tl('contact@example.com')}
                       keyboardType="email-address"
                       autoCapitalize="none"
                     />
@@ -502,7 +502,7 @@ export default function ProfileScreen() {
                     onChangeText={(text) =>
                       setProfile((prev) => ({ ...prev, professionTitle: text }))
                     }
-                    placeholder="e.g., Wedding & Corporate Event Producer"
+                    placeholder={tl('e.g., Wedding & Corporate Event Producer')}
                   />
                 </View>
 
@@ -514,7 +514,7 @@ export default function ProfileScreen() {
                     onChangeText={(text) =>
                       setProfile((prev) => ({ ...prev, bio: text }))
                     }
-                    placeholder="Briefly describe your services, experience, and specialties"
+                    placeholder={tl('Briefly describe your services, experience, and specialties')}
                     multiline
                     numberOfLines={3}
                   />
@@ -544,7 +544,7 @@ export default function ProfileScreen() {
                     onChangeText={(text) =>
                       setProfile((prev) => ({ ...prev, address: text }))
                     }
-                    placeholder="Street address, building name"
+                    placeholder={tl('Street address, building name')}
                   />
                 </View>
 
@@ -557,7 +557,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, areaLocality: text }))
                       }
-                      placeholder="e.g., Indiranagar"
+                      placeholder={tl('e.g., Indiranagar')}
                     />
                   </View>
 
@@ -569,7 +569,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, city: text }))
                       }
-                      placeholder="e.g., Bangalore"
+                      placeholder={tl('e.g., Bangalore')}
                     />
                   </View>
                 </View>
@@ -583,7 +583,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, state: text }))
                       }
-                      placeholder="e.g., Karnataka"
+                      placeholder={tl('e.g., Karnataka')}
                     />
                   </View>
 
@@ -598,7 +598,7 @@ export default function ProfileScreen() {
                       onChangeText={(text) =>
                         setProfile((prev) => ({ ...prev, pincode: text }))
                       }
-                      placeholder="e.g., 560038"
+                      placeholder={tl('e.g., 560038')}
                       keyboardType="number-pad"
                     />
                     {errors.pincode && (
@@ -798,20 +798,20 @@ export default function ProfileScreen() {
                       style={styles.input}
                       value={portTitle}
                       onChangeText={setPortTitle}
-                      placeholder="Project / Event Title"
+                      placeholder={tl('Project / Event Title')}
                     />
                     <TextInput
                       style={styles.input}
                       value={portImageUrl}
                       onChangeText={setPortImageUrl}
-                      placeholder="Media / Image URL (optional)"
+                      placeholder={tl('Media / Image URL (optional)')}
                       autoCapitalize="none"
                     />
                     <TextInput
                       style={styles.input}
                       value={portDesc}
                       onChangeText={setPortDesc}
-                      placeholder="Short description (optional)"
+                      placeholder={tl('Short description (optional)')}
                     />
                     <View style={styles.inlineFormActions}>
                       <TouchableOpacity
@@ -895,20 +895,20 @@ export default function ProfileScreen() {
                       style={styles.input}
                       value={certName}
                       onChangeText={setCertName}
-                      placeholder="Certification Name"
+                      placeholder={tl('Certification Name')}
                     />
                     <View style={[styles.row2Col, isMobile && styles.colStack]}>
                       <TextInput
                         style={[styles.input, { flex: 1 }]}
                         value={certIssuer}
                         onChangeText={setCertIssuer}
-                        placeholder="Issuing Organization"
+                        placeholder={tl('Issuing Organization')}
                       />
                       <TextInput
                         style={[styles.input, { flex: 1 }]}
                         value={certYear}
                         onChangeText={setCertYear}
-                        placeholder="Year (e.g., 2025)"
+                        placeholder={tl('Year (e.g., 2025)')}
                         keyboardType="number-pad"
                       />
                     </View>
@@ -968,19 +968,19 @@ export default function ProfileScreen() {
                     style={styles.input}
                     value={srvTitle}
                     onChangeText={setSrvTitle}
-                    placeholder="Service title (e.g., Wedding Photography)"
+                    placeholder={tl('Service title (e.g., Wedding Photography)')}
                   />
                   <TextInput
                     style={styles.input}
                     value={srvPrice}
                     onChangeText={setSrvPrice}
-                    placeholder="Price range (e.g., ₹25,000 - ₹50,000)"
+                    placeholder={tl('Price range (e.g., ₹25,000 - ₹50,000)')}
                   />
                   <TextInput
                     style={[styles.input, styles.textArea]}
                     value={srvDesc}
                     onChangeText={setSrvDesc}
-                    placeholder="Description (optional)"
+                    placeholder={tl('Description (optional)')}
                     multiline
                     numberOfLines={2}
                   />

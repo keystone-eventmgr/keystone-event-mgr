@@ -304,7 +304,7 @@ export default function PaymentsScreen() {
                   style={styles.searchInput}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="Search invoices…"
+                  placeholder={tl('Search invoices…')}
                   placeholderTextColor="#64748B"
                 />
               </View>
@@ -575,7 +575,7 @@ export default function PaymentsScreen() {
                 style={styles.formInput}
                 value={newParty}
                 onChangeText={setNewParty}
-                placeholder="e.g. Apex Strategy"
+                placeholder={tl('e.g. Apex Strategy')}
               />
             </View>
 
@@ -585,7 +585,7 @@ export default function PaymentsScreen() {
                 style={styles.formInput}
                 value={newEvent}
                 onChangeText={setNewEvent}
-                placeholder="e.g. Corporate Gala Audio"
+                placeholder={tl('e.g. Corporate Gala Audio')}
               />
             </View>
 
@@ -595,7 +595,7 @@ export default function PaymentsScreen() {
                 style={styles.formInput}
                 value={newDueDate}
                 onChangeText={setNewDueDate}
-                placeholder="e.g. Dec 15"
+                placeholder={tl('e.g. Dec 15')}
               />
             </View>
 

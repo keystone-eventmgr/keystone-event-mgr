@@ -170,7 +170,7 @@ export default function EventDetailScreen() {
           <TouchableOpacity
             style={styles.frozenBackBtn}
             onPress={() => router.back()}
-            accessibilityLabel="Return to Calendar"
+            accessibilityLabel={tl('Return to Calendar')}
           >
             <Text style={styles.frozenBackIcon}>‹</Text>
             <Text style={styles.frozenBackText}>{tl('Calendar')}</Text>
@@ -192,7 +192,7 @@ export default function EventDetailScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={handleOpenGoogleMaps}
-              accessibilityLabel="Open in Google Maps"
+              accessibilityLabel={tl('Open in Google Maps')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🗺️</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextMap}>{tl('Map')}</Text>}
@@ -204,7 +204,7 @@ export default function EventDetailScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={handleCallClient}
-              accessibilityLabel="Call client"
+              accessibilityLabel={tl('Call client')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>📞</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextCall}>{tl('Call')}</Text>}
@@ -216,7 +216,7 @@ export default function EventDetailScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={handleReadAloud}
-              accessibilityLabel="Read aloud"
+              accessibilityLabel={tl('Read aloud')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🔊</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextSpeak}>{tl('Speak')}</Text>}
@@ -252,7 +252,7 @@ export default function EventDetailScreen() {
               <TouchableOpacity
                 style={styles.venueNavigatePrimaryBtn}
                 onPress={handleOpenGoogleMaps}
-                accessibilityLabel="Open Google Maps GPS navigation"
+                accessibilityLabel={tl('Open Google Maps GPS navigation')}
               >
                 <Text style={styles.venueNavigatePrimaryIcon}>🗺️</Text>
                 <View style={styles.venueNavigateTextWrapper}>
@@ -264,7 +264,7 @@ export default function EventDetailScreen() {
               <TouchableOpacity
                 style={styles.venueCallBtn}
                 onPress={handleCallClient}
-                accessibilityLabel="Call client coordinator"
+                accessibilityLabel={tl('Call client coordinator')}
               >
                 <Text style={styles.venueActionIcon}>📞</Text>
                 <Text style={styles.venueCallBtnText}>{tl('Call Client')}</Text>
@@ -273,7 +273,7 @@ export default function EventDetailScreen() {
               <TouchableOpacity
                 style={styles.venueSpeakBtn}
                 onPress={handleReadAloud}
-                accessibilityLabel="Read event aloud"
+                accessibilityLabel={tl('Read event aloud')}
               >
                 <Text style={styles.venueActionIcon}>🔊</Text>
                 <Text style={styles.venueSpeakBtnText}>{tl('Read Aloud')}</Text>
@@ -661,7 +661,7 @@ export default function EventDetailScreen() {
                 style={styles.modalInput}
                 value={proposedDate}
                 onChangeText={setProposedDate}
-                placeholder="e.g. Dec 5, 2026"
+                placeholder={tl('e.g. Dec 5, 2026')}
               />
             </View>
 
@@ -671,7 +671,7 @@ export default function EventDetailScreen() {
                 style={styles.modalInput}
                 value={proposedTime}
                 onChangeText={setProposedTime}
-                placeholder="e.g. 14:00 – 18:00"
+                placeholder={tl('e.g. 14:00 – 18:00')}
               />
             </View>
 
@@ -681,7 +681,7 @@ export default function EventDetailScreen() {
                 style={[styles.modalInput, styles.modalTextArea]}
                 value={rescheduleNote}
                 onChangeText={setRescheduleNote}
-                placeholder="Explain the proposed schedule change..."
+                placeholder={tl('Explain the proposed schedule change...')}
                 multiline
                 numberOfLines={3}
               />
@@ -743,7 +743,7 @@ export default function EventDetailScreen() {
                 style={styles.modalInput}
                 value={newFileName}
                 onChangeText={setNewFileName}
-                placeholder="e.g. Stage-dimensions.pdf"
+                placeholder={tl('e.g. Stage-dimensions.pdf')}
                 autoFocus
               />
             </View>

@@ -9,7 +9,7 @@ import { getAuth } from '@/lib/auth';
 import { useTranslation } from '@/lib/useTranslation';
 
 export default function AdminLoginScreen() {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -34,16 +34,16 @@ export default function AdminLoginScreen() {
   const handleAdminLogin = async () => {
     setErrorMsg(null);
     if (!email.trim() || !password.trim()) {
-      setErrorMsg('Please enter both admin email and password.');
+      setErrorMsg(tl('Please enter both admin email and password.'));
       return;
     }
     const ok = await getAuth.loginAdmin(email, password);
     if (ok) {
       router.replace(targetRoute as any);
     } else {
-      const msg = 'Access denied. Valid administrator credentials are required.';
+      const msg = tl('Access denied. Valid administrator credentials are required.');
       setErrorMsg(msg);
-      Alert.alert('Admin Authentication Required', msg);
+      Alert.alert(tl('Admin Authentication Required'), msg);
     }
   };
 
@@ -57,7 +57,7 @@ export default function AdminLoginScreen() {
         </View>
         <Text style={styles.title}>{t('screen.adminLogin')}</Text>
         <Text style={styles.subtitle}>
-          Sign in with an administrator account to manage categories, billing, team roles, and platform settings.
+          {tl('Sign in with an administrator account to manage categories, billing, team roles, and platform settings.')}
         </Text>
 
         {errorMsg && (
@@ -67,7 +67,7 @@ export default function AdminLoginScreen() {
         )}
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Admin Email</Text>
+          <Text style={styles.label}>{tl('Admin Email')}</Text>
           <TextInput
             style={styles.input}
             placeholder="admin@event.local"
@@ -81,7 +81,7 @@ export default function AdminLoginScreen() {
         </View>
 
         <View style={styles.formGroup}>
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>{tl('Password')}</Text>
           <TextInput
             style={styles.input}
             placeholder="••••••••"
@@ -99,7 +99,7 @@ export default function AdminLoginScreen() {
           activeOpacity={0.85}
           testID="admin-login-submit"
         >
-          <Text style={styles.loginBtnText}>Sign In to Admin Console</Text>
+          <Text style={styles.loginBtnText}>{tl('Sign In to Admin Console')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -107,7 +107,7 @@ export default function AdminLoginScreen() {
           onPress={() => router.replace('/(auth)/calendar')}
           activeOpacity={0.8}
         >
-          <Text style={styles.backBtnText}>← Return to Partner Calendar</Text>
+          <Text style={styles.backBtnText}>{tl('← Return to Partner Calendar')}</Text>
         </TouchableOpacity>
       </View>
     </View>

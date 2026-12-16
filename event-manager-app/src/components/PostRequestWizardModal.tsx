@@ -189,7 +189,7 @@ export function PostRequestWizardModal({
                     style={[styles.input, errors.title && styles.inputError]}
                     value={form.title}
                     onChangeText={(val) => setForm((p) => ({ ...p, title: val }))}
-                    placeholder="e.g. AV setup for an 80-guest client briefing"
+                    placeholder={tl('e.g. AV setup for an 80-guest client briefing')}
                   />
                   {errors.title && <Text style={styles.errorText}>{errors.title}</Text>}
                 </View>
@@ -220,7 +220,7 @@ export function PostRequestWizardModal({
                     style={styles.textArea}
                     value={form.notes}
                     onChangeText={(val) => setForm((p) => ({ ...p, notes: val }))}
-                    placeholder="Specific equipment, technician requirements, schedule constraints..."
+                    placeholder={tl('Specific equipment, technician requirements, schedule constraints...')}
                     multiline
                     numberOfLines={3}
                   />
@@ -257,7 +257,7 @@ export function PostRequestWizardModal({
                       style={[styles.input, errors.date && styles.inputError]}
                       value={form.dateDisplay}
                       onChangeText={(val) => setForm((p) => ({ ...p, dateDisplay: val }))}
-                      placeholder="Dec 4, 2026"
+                      placeholder={tl('Dec 4, 2026')}
                     />
                   </View>
 
@@ -287,7 +287,7 @@ export function PostRequestWizardModal({
                     style={[styles.input, errors.location && styles.inputError]}
                     value={form.location}
                     onChangeText={(val) => setForm((p) => ({ ...p, location: val }))}
-                    placeholder="e.g. Bengaluru, Indiranagar"
+                    placeholder={tl('e.g. Bengaluru, Indiranagar')}
                   />
                   {errors.location && <Text style={styles.errorText}>{errors.location}</Text>}
                 </View>
@@ -337,7 +337,7 @@ export function PostRequestWizardModal({
                     style={styles.input}
                     value={form.closesDate}
                     onChangeText={(val) => setForm((p) => ({ ...p, closesDate: val }))}
-                    placeholder="Nov 30, 2026"
+                    placeholder={tl('Nov 30, 2026')}
                   />
                   <Text style={styles.fieldHint}>
                     Providers are notified as soon as you post.

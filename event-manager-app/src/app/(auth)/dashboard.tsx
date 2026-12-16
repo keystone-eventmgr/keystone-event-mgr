@@ -150,7 +150,7 @@ export default function PartnerDashboardScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={() => router.push('/(auth)/chatbot' as any)}
-              accessibilityLabel="Open Command Chatbot"
+              accessibilityLabel={tl('Open Command Chatbot')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🤖</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Chatbot')}</Text>}
@@ -162,7 +162,7 @@ export default function PartnerDashboardScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={() => router.push('/(auth)/calendar' as any)}
-              accessibilityLabel="Open Calendar"
+              accessibilityLabel={tl('Open Calendar')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>📅</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Calendar')}</Text>}
@@ -174,7 +174,7 @@ export default function PartnerDashboardScreen() {
                 (isMobile || isTablet) && styles.frozenActionBtnIconOnly,
               ]}
               onPress={() => router.push('/(auth)/calendar?mode=map' as any)}
-              accessibilityLabel="Open Map"
+              accessibilityLabel={tl('Open Map')}
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🗺️</Text>
               {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Map')}</Text>}
@@ -362,7 +362,7 @@ export default function PartnerDashboardScreen() {
               <TouchableOpacity
                 style={styles.nextEventNavPrimaryBtn}
                 onPress={handleOpenGoogleMaps}
-                accessibilityLabel="Open in Google Maps GPS navigation"
+                accessibilityLabel={tl('Open in Google Maps GPS navigation')}
               >
                 <Text style={styles.nextEventNavIcon}>🗺️</Text>
                 <View style={styles.nextEventNavTextWrapper}>
@@ -374,7 +374,7 @@ export default function PartnerDashboardScreen() {
               <TouchableOpacity
                 style={styles.nextEventCallBtn}
                 onPress={handleCallVenue}
-                accessibilityLabel="Call venue coordinator"
+                accessibilityLabel={tl('Call venue coordinator')}
               >
                 <Text style={styles.nextEventBtnIcon}>📞</Text>
                 <Text style={styles.nextEventCallText}>{tl('Call')}</Text>
@@ -383,7 +383,7 @@ export default function PartnerDashboardScreen() {
               <TouchableOpacity
                 style={styles.nextEventSpeakBtn}
                 onPress={handleReadAloud}
-                accessibilityLabel="Read next stop out loud"
+                accessibilityLabel={tl('Read next stop out loud')}
               >
                 <Text style={styles.nextEventBtnIcon}>🔊</Text>
                 <Text style={styles.nextEventSpeakText}>{tl('Speak')}</Text>

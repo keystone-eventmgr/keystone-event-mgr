@@ -381,7 +381,7 @@ export default function ServicesScreen() {
             <Text style={styles.fieldLabel}>{tl('Add blocked date (YYYY-MM-DD)')}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. 2026-11-28"
+              placeholder={tl('e.g. 2026-11-28')}
               placeholderTextColor="#94A3B8"
               value={newBlockedDate}
               onChangeText={setNewBlockedDate}
@@ -390,7 +390,7 @@ export default function ServicesScreen() {
             <Text style={styles.fieldLabel}>{tl('Reason (optional)')}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. Venue maintenance"
+              placeholder={tl('e.g. Venue maintenance')}
               placeholderTextColor="#94A3B8"
               value={newBlockedReason}
               onChangeText={setNewBlockedReason}
@@ -426,7 +426,7 @@ export default function ServicesScreen() {
             <Text style={styles.fieldLabel}>{tl('Service name')}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. 4K Drone Photography & Recap"
+              placeholder={tl('e.g. 4K Drone Photography & Recap')}
               placeholderTextColor="#94A3B8"
               value={newServiceName}
               onChangeText={setNewServiceName}
@@ -435,7 +435,7 @@ export default function ServicesScreen() {
             <Text style={styles.fieldLabel}>{tl('Pricing')}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. Starting at ₹65,000 per event"
+              placeholder={tl('e.g. Starting at ₹65,000 per event')}
               placeholderTextColor="#94A3B8"
               value={newServicePrice}
               onChangeText={setNewServicePrice}
@@ -444,7 +444,7 @@ export default function ServicesScreen() {
             <Text style={styles.fieldLabel}>{tl('Typical duration')}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. 4 to 6 hours"
+              placeholder={tl('e.g. 4 to 6 hours')}
               placeholderTextColor="#94A3B8"
               value={newServiceDuration}
               onChangeText={setNewServiceDuration}

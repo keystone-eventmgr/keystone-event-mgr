@@ -205,7 +205,7 @@ export default function MessagesScreen() {
                   style={styles.searchInput}
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="Search threads…"
+                  placeholder={tl('Search threads…')}
                   placeholderTextColor="#64748B"
                 />
                 {searchQuery.length > 0 && (
@@ -416,7 +416,7 @@ export default function MessagesScreen() {
                   style={styles.composerInput}
                   value={inputText}
                   onChangeText={setInputText}
-                  placeholder="Write a message…"
+                  placeholder={tl('Write a message…')}
                   placeholderTextColor="#64748B"
                   onSubmitEditing={handleSendMessage}
                   returnKeyType="send"
@@ -466,7 +466,7 @@ export default function MessagesScreen() {
                 style={styles.modalInput}
                 value={newAttachmentName}
                 onChangeText={setNewAttachmentName}
-                placeholder="e.g. Venue plan.pdf"
+                placeholder={tl('e.g. Venue plan.pdf')}
                 autoFocus
               />
             </View>

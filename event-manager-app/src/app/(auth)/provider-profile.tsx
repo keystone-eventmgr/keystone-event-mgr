@@ -415,7 +415,7 @@ export default function ProviderProfileScreen() {
                 style={styles.modalInput}
                 value={eventDate}
                 onChangeText={setEventDate}
-                placeholder="e.g. Dec 4, 2026"
+                placeholder={tl('e.g. Dec 4, 2026')}
               />
             </View>
 
@@ -425,7 +425,7 @@ export default function ProviderProfileScreen() {
                 style={[styles.modalInput, styles.modalTextArea]}
                 value={quoteNotes}
                 onChangeText={setQuoteNotes}
-                placeholder="Describe your event requirements..."
+                placeholder={tl('Describe your event requirements...')}
                 multiline
                 numberOfLines={3}
               />

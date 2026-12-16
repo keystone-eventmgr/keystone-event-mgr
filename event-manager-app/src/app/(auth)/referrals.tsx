@@ -170,12 +170,12 @@ export default function ReferralDashboard() {
           text: shareMessage,
           url: shareableWebUrl,
         });
-        toastRef.current?.show({ message: '✓ Referral invite shared!', type: 'success' });
+        toastRef.current?.show({ message: `✓ ${tl('Referral invite shared!')}`, type: 'success' });
         return;
       }
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareableWebUrl);
-        toastRef.current?.show({ message: `✓ Copied referral link: ${shareableWebUrl}`, type: 'success' });
+        toastRef.current?.show({ message: `✓ ${tl('Copied referral link')}: ${shareableWebUrl}`, type: 'success' });
         return;
       }
       await Share.share({
@@ -183,18 +183,18 @@ export default function ReferralDashboard() {
         url: shareableWebUrl,
         title: 'Keystone Partner Invitation',
       });
-      toastRef.current?.show({ message: '✓ Referral link ready to share!', type: 'success' });
+      toastRef.current?.show({ message: `✓ ${tl('Referral link ready to share!')}`, type: 'success' });
     } catch {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(shareableWebUrl);
-          toastRef.current?.show({ message: `✓ Copied referral link: ${shareableWebUrl}`, type: 'success' });
+          toastRef.current?.show({ message: `✓ ${tl('Copied referral link')}: ${shareableWebUrl}`, type: 'success' });
           return;
         } catch {
           // ignore
         }
       }
-      toastRef.current?.show({ message: `Referral link: ${shareableWebUrl}`, type: 'info' });
+      toastRef.current?.show({ message: `✓ ${tl('Copied referral link')}: ${shareableWebUrl}`, type: 'info' });
     }
   };
 
@@ -386,7 +386,7 @@ export default function ReferralDashboard() {
               style={[styles.viewModeBtn, viewMode === 'cards' && styles.viewModeBtnActive]}
               onPress={() => setViewMode('cards')}
               activeOpacity={0.8}
-              accessibilityLabel="Cards view"
+              accessibilityLabel={tl('Cards view')}
             >
               <Text style={[styles.viewModeBtnText, viewMode === 'cards' && styles.viewModeBtnTextActive]}>
                 ▦ Cards
@@ -396,7 +396,7 @@ export default function ReferralDashboard() {
               style={[styles.viewModeBtn, viewMode === 'table' && styles.viewModeBtnActive]}
               onPress={() => setViewMode('table')}
               activeOpacity={0.8}
-              accessibilityLabel="Table view"
+              accessibilityLabel={tl('Table view')}
             >
               <Text style={[styles.viewModeBtnText, viewMode === 'table' && styles.viewModeBtnTextActive]}>
                 ▤ Table

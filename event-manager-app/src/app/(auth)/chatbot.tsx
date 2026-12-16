@@ -240,19 +240,19 @@ export default function ChatbotScreen() {
                 {dbReady === true
                   ? isMobile
                     ? '🟢 DB'
-                    : '🟢 Supabase Live'
+                    : `🟢 ${tl('Supabase Connected')}`
                   : dbReady === false
                   ? isMobile
                     ? '🟡 Local'
-                    : '🟡 DB Ready (Run SQL)'
-                  : '⏳ Checking...'}
+                    : `🟡 ${tl('DB Ready (Run SQL)')}`
+                  : `⏳ ${tl('Checking DB...')}`}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.clearBtn}
               onPress={handleClearChat}
-              accessibilityLabel="Clear chat history"
+              accessibilityLabel={tl('Clear chat history')}
             >
               <Text style={styles.clearBtnText}>{isMobile || isTablet ? '🗑️' : '🗑️ Clear'}</Text>
             </TouchableOpacity>
@@ -372,7 +372,7 @@ export default function ChatbotScreen() {
                   )}
 
                   <Text style={isUser ? styles.timestampUser : styles.timestampBot}>
-                    {msg.timestamp}
+                    {msg.timestamp === 'Ready' ? tl('Ready') : msg.timestamp}
                   </Text>
                 </View>
 
@@ -385,7 +385,7 @@ export default function ChatbotScreen() {
                         style={styles.suggestionPill}
                         onPress={() => handleSendCommand(reply)}
                       >
-                        <Text style={styles.suggestionPillText}>{reply}</Text>
+                        <Text style={styles.suggestionPillText}>{tl(reply)}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -423,7 +423,7 @@ export default function ChatbotScreen() {
             ]}
             onPress={() => handleSendCommand()}
             disabled={!inputText.trim() || busy}
-            accessibilityLabel="Send command"
+            accessibilityLabel={tl('Send command')}
             testID="chatbot-send-btn"
           >
             <Text style={styles.sendBtnText}>{t('chatbot.send')} ➤</Text>

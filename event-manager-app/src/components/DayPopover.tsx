@@ -66,7 +66,7 @@ export function DayPopover({
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel="Close popover"
+              accessibilityLabel={tl('Close popover')}
             >
               <Text style={styles.closeBtnText}>✕</Text>
             </TouchableOpacity>

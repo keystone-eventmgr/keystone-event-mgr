@@ -351,7 +351,7 @@ export default function CompareQuotesScreen() {
 
             <TextInput
               style={styles.declineInput}
-              placeholder="Optional message to provider..."
+              placeholder={tl('Optional message to provider...')}
               value={declineNote}
               onChangeText={setDeclineNote}
             />

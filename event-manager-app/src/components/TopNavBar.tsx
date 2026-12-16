@@ -138,7 +138,7 @@ export default function TopNavBar() {
             style={styles.searchTrigger}
             onPress={() => setSearchOverlayVisible(true)}
             activeOpacity={0.8}
-            accessibilityLabel="Search events, requests, providers"
+            accessibilityLabel={tl('Search events, requests, providers')}
           >
             <Text style={styles.searchTriggerIcon}>🔍</Text>
             <Text style={styles.searchTriggerPlaceholder}>{t('nav.search')}</Text>
@@ -151,7 +151,7 @@ export default function TopNavBar() {
             style={styles.alertsTrigger}
             onPress={() => router.push('/(auth)/messages' as any)}
             activeOpacity={0.8}
-            accessibilityLabel="Messages"
+            accessibilityLabel={tl('Messages')}
             testID="top-nav-messages-btn"
           >
             <Text style={styles.alertsIcon}>💬</Text>
@@ -162,7 +162,7 @@ export default function TopNavBar() {
             style={styles.alertsTrigger}
             onPress={() => router.push('/(auth)/notifications' as any)}
             activeOpacity={0.8}
-            accessibilityLabel="Notifications"
+            accessibilityLabel={tl('Notifications')}
             testID="top-nav-notifications-btn"
           >
             <Text style={styles.alertsIcon}>🔔</Text>
@@ -173,7 +173,7 @@ export default function TopNavBar() {
             style={styles.adminSwitchBtn}
             onPress={() => router.push('/(admin)/overview' as any)}
             activeOpacity={0.8}
-            accessibilityLabel="Admin Console"
+            accessibilityLabel={tl('Admin Console')}
             testID="top-nav-admin-console-btn"
           >
             <Text style={styles.adminSwitchIcon}>⚙️</Text>

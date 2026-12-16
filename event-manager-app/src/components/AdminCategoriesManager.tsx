@@ -370,7 +370,7 @@ export default function AdminCategoriesManager({
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             style={styles.searchInput}
-            placeholder="Search categories or sub-categories..."
+            placeholder={tl('Search categories or sub-categories...')}
             placeholderTextColor="#94A3B8"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -623,7 +623,7 @@ export default function AdminCategoriesManager({
             <Text style={styles.fieldLabel}>{tl('Category Name *')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g., Stage & Audiovisual Production"
+              placeholder={tl('e.g., Stage & Audiovisual Production')}
               placeholderTextColor="#94A3B8"
               value={catTitle}
               onChangeText={(v) => {
@@ -635,7 +635,7 @@ export default function AdminCategoriesManager({
             <Text style={styles.fieldLabel}>{tl('Description')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
-              placeholder="Brief scope summary for this category..."
+              placeholder={tl('Brief scope summary for this category...')}
               placeholderTextColor="#94A3B8"
               value={catDesc}
               onChangeText={setCatDesc}
@@ -682,7 +682,7 @@ export default function AdminCategoriesManager({
             <Text style={styles.fieldLabel}>{tl('Sub-category Name *')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g., 4K LED Video Wall Setup"
+              placeholder={tl('e.g., 4K LED Video Wall Setup')}
               placeholderTextColor="#94A3B8"
               value={subName}
               onChangeText={(v) => {
@@ -707,7 +707,7 @@ export default function AdminCategoriesManager({
             <Text style={styles.fieldLabel}>{tl('Scope Description')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
-              placeholder="Deliverables, gear included, setup hours..."
+              placeholder={tl('Deliverables, gear included, setup hours...')}
               placeholderTextColor="#94A3B8"
               value={subDesc}
               onChangeText={setSubDesc}

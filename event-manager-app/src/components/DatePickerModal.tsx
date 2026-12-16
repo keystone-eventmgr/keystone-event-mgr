@@ -142,7 +142,7 @@ export default function DatePickerModal({
               <Text style={styles.headerTitle}>{title}</Text>
               <Text style={styles.headerSubtitle}>{formattedSelected}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel="Close">
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel={tl('Close')}>
               <Text style={styles.closeBtnText}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -176,14 +176,14 @@ export default function DatePickerModal({
               <TouchableOpacity
                 onPress={handleJumpToToday}
                 style={styles.todayPill}
-                accessibilityLabel="Jump to today"
+                accessibilityLabel={tl('Jump to today')}
               >
                 <Text style={styles.todayPillText}>{tl('Today')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handlePrevMonth} style={styles.arrowBtn} accessibilityLabel="Previous month">
+              <TouchableOpacity onPress={handlePrevMonth} style={styles.arrowBtn} accessibilityLabel={tl('Previous month')}>
                 <Text style={styles.arrowText}>‹</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleNextMonth} style={styles.arrowBtn} accessibilityLabel="Next month">
+              <TouchableOpacity onPress={handleNextMonth} style={styles.arrowBtn} accessibilityLabel={tl('Next month')}>
                 <Text style={styles.arrowText}>›</Text>
               </TouchableOpacity>
             </View>

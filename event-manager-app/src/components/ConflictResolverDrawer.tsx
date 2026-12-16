@@ -85,7 +85,7 @@ export function ConflictResolverDrawer({
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeButton}
-              accessibilityLabel="Close Drawer"
+              accessibilityLabel={tl('Close Drawer')}
             >
               <Text style={styles.closeButtonText}>✕</Text>
             </TouchableOpacity>

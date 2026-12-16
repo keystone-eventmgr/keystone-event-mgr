@@ -115,7 +115,7 @@ export function DeclineReasonModal({
                 style={styles.textInput}
                 value={note}
                 onChangeText={setNote}
-                placeholder="We can take it if scheduled morning only — happy to requote."
+                placeholder={tl('We can take it if scheduled morning only — happy to requote.')}
                 placeholderTextColor="#64748B"
                 multiline
               />

@@ -201,7 +201,7 @@ export default function DiscoveryScreen() {
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Search services, for example &quot;AV setup&quot;"
+              placeholder={tl('Search services, for example &quot;AV setup&quot;')}
               placeholderTextColor="#64748B"
             />
             {searchQuery.length > 0 && (
@@ -519,7 +519,7 @@ export default function DiscoveryScreen() {
                   style={[styles.modalInput, styles.modalTextArea]}
                   value={quoteNotes}
                   onChangeText={setQuoteNotes}
-                  placeholder="Need 2 wireless mics, projector, and on-site technician..."
+                  placeholder={tl('Need 2 wireless mics, projector, and on-site technician...')}
                   placeholderTextColor="#64748B"
                   multiline
                   numberOfLines={3}

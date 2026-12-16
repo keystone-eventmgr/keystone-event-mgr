@@ -176,7 +176,7 @@ export function CounterOfferModal({
                 value={message}
                 onChangeText={setMessage}
                 multiline
-                placeholder="Explain the time or scope adjustment..."
+                placeholder={tl('Explain the time or scope adjustment...')}
                 placeholderTextColor="#64748B"
               />
             </View>

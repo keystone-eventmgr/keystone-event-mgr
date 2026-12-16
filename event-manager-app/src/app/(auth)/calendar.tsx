@@ -924,8 +924,8 @@ export default function CalendarScreen() {
               </View>
               <Text style={styles.topConflictText}>
                 {topConflict.dateString === '2026-12-15'
-                  ? 'Dec 15 — Catering delivery overlaps Keynote rehearsal 12:00–13:00.'
-                  : `${topConflict.itemA.title} overlaps ${topConflict.itemB.title}`}
+                  ? tl('Dec 15 — Catering delivery overlaps Keynote rehearsal 12:00–13:00.')
+                  : `${topConflict.itemA.title} ${tl('overlaps')} ${topConflict.itemB.title}`}
               </Text>
             </View>
             <TouchableOpacity
@@ -959,10 +959,10 @@ export default function CalendarScreen() {
               <Text style={styles.todayButtonText}>{t('calendar.today')}</Text>
             </TouchableOpacity>
             <Text style={styles.yearTitle}>{currentMonth.getFullYear()}</Text>
-            <TouchableOpacity style={styles.navArrow} onPress={handlePrevMonth} accessibilityLabel="Previous month">
+            <TouchableOpacity style={styles.navArrow} onPress={handlePrevMonth} accessibilityLabel={tl('Previous month')}>
               <Text style={styles.navArrowText}>‹</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.navArrow} onPress={handleNextMonth} accessibilityLabel="Next month">
+            <TouchableOpacity style={styles.navArrow} onPress={handleNextMonth} accessibilityLabel={tl('Next month')}>
               <Text style={styles.navArrowText}>›</Text>
             </TouchableOpacity>
           </View>
@@ -1433,7 +1433,7 @@ export default function CalendarScreen() {
                 onPress={() => setTimelineFilter('all')}
               >
                 <Text style={[styles.smallFilterPillText, timelineFilter === 'all' && styles.smallFilterPillTextActive]}>
-                  24h
+                  {tl('24h')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1441,7 +1441,7 @@ export default function CalendarScreen() {
                 onPress={() => setTimelineFilter('business')}
               >
                 <Text style={[styles.smallFilterPillText, timelineFilter === 'business' && styles.smallFilterPillTextActive]}>
-                  8 AM - 8 PM
+                  {tl('8 AM - 8 PM')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1675,7 +1675,7 @@ export default function CalendarScreen() {
                 <Text style={styles.formLabel}>{tl('Service Work Order Title')}</Text>
                 <TextInput
                   style={styles.formInput}
-                  placeholder="e.g. Stage Lighting Rig, PA Audio"
+                  placeholder={tl('e.g. Stage Lighting Rig, PA Audio')}
                   value={woServiceName}
                   onChangeText={setWoServiceName}
                   placeholderTextColor="#A0A0A5"
@@ -1738,7 +1738,7 @@ export default function CalendarScreen() {
                 <Text style={styles.formLabel}>{tl('Scope & Requirements Notes')}</Text>
                 <TextInput
                   style={[styles.formInput, { height: 70, textAlignVertical: 'top' }]}
-                  placeholder="Describe required equipment, crew headcount, or setup notes..."
+                  placeholder={tl('Describe required equipment, crew headcount, or setup notes...')}
                   value={woNotes}
                   onChangeText={setWoNotes}
                   multiline
@@ -1784,7 +1784,7 @@ export default function CalendarScreen() {
               <Text style={styles.formLabel}>{tl('Client / Partner Name')}</Text>
               <TextInput
                 style={styles.formInput}
-                placeholder="e.g. Venue A, Sound Stage 1"
+                placeholder={tl('e.g. Venue A, Sound Stage 1')}
                 value={clientName}
                 onChangeText={setClientName}
                 placeholderTextColor="#A0A0A5"

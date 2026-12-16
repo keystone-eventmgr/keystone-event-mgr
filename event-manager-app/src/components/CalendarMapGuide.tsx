@@ -80,7 +80,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
         <TouchableOpacity
           style={styles.bannerAudioBtn}
           onPress={() => handleReadAloud(selectedLoc)}
-          accessibilityLabel="Read current destination aloud"
+          accessibilityLabel={tl('Read current destination aloud')}
         >
           <Text style={styles.bannerAudioIcon}>🔊</Text>
           <Text style={styles.bannerAudioText}>{tl('Speak')}</Text>
@@ -95,7 +95,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <TouchableOpacity
             onPress={() => setReadAloudMessage(null)}
             style={styles.voicePromptClose}
-            accessibilityLabel="Close voice message"
+            accessibilityLabel={tl('Close voice message')}
           >
             <Text style={styles.voicePromptCloseText}>✕</Text>
           </TouchableOpacity>
@@ -109,7 +109,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           onPress={() => setStatusFilter('all')}
         >
           <Text style={[styles.filterChipText, statusFilter === 'all' && styles.filterChipTextActive]}>
-            All Places ({SEED_MAP_LOCATIONS.length})
+            {tl('All Places')} ({SEED_MAP_LOCATIONS.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -117,7 +117,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           onPress={() => setStatusFilter('confirmed')}
         >
           <Text style={[styles.filterChipText, statusFilter === 'confirmed' && styles.filterChipTextActive]}>
-            🟢 Confirmed (4)
+            🟢 {t('status.confirmed')} (4)
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -125,7 +125,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           onPress={() => setStatusFilter('pending')}
         >
           <Text style={[styles.filterChipText, statusFilter === 'pending' && styles.filterChipTextActive]}>
-            🟡 Pending (1)
+            🟡 {t('status.pending')} (1)
           </Text>
         </TouchableOpacity>
       </View>
@@ -235,7 +235,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <TouchableOpacity
             style={styles.primaryNavigateBtn}
             onPress={() => handleOpenMaps(selectedLoc)}
-            accessibilityLabel="Start navigation in Google Maps"
+            accessibilityLabel={tl('Start navigation in Google Maps')}
           >
             <Text style={styles.navigateBtnIcon}>🗺️</Text>
             <View style={styles.navigateBtnTextWrapper}>
@@ -248,7 +248,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
             <TouchableOpacity
               style={styles.detailsButton}
               onPress={() => onSelectEventDetails(selectedLoc)}
-              accessibilityLabel="View full booking details"
+              accessibilityLabel={tl('View full booking details')}
             >
               <Text style={styles.actionBtnIcon}>📄</Text>
               <Text style={styles.detailsButtonText}>{tl('View Event Details')}</Text>
@@ -259,7 +259,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
             <TouchableOpacity
               style={styles.callButton}
               onPress={() => handleCall(selectedLoc.phone, selectedLoc.client)}
-              accessibilityLabel="Call venue coordinator"
+              accessibilityLabel={tl('Call venue coordinator')}
             >
               <Text style={styles.actionBtnIcon}>📞</Text>
               <Text style={styles.callButtonText}>{tl('Call Coordinator')}</Text>
@@ -268,7 +268,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
             <TouchableOpacity
               style={styles.listenButton}
               onPress={() => handleReadAloud(selectedLoc)}
-              accessibilityLabel="Listen to voice instructions"
+              accessibilityLabel={tl('Listen to voice instructions')}
             >
               <Text style={styles.actionBtnIcon}>🔊</Text>
               <Text style={styles.listenButtonText}>{tl('Read Aloud')}</Text>

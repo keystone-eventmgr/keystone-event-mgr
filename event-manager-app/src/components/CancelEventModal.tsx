@@ -134,7 +134,7 @@ export function CancelEventModal({
               style={styles.messageInput}
               value={message}
               onChangeText={setMessage}
-              placeholder="Provide context for the cancellation..."
+              placeholder={tl('Provide context for the cancellation...')}
               placeholderTextColor="#64748B"
               multiline
               numberOfLines={3}

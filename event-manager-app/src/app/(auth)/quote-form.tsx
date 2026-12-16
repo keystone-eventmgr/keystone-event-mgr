@@ -284,7 +284,7 @@ export default function ProviderQuoteScreen() {
                           style={styles.addingItemInput}
                           value={newItemText}
                           onChangeText={setNewItemText}
-                          placeholder="Item name..."
+                          placeholder={tl('Item name...')}
                           autoFocus
                           onSubmitEditing={addItem}
                         />
@@ -353,7 +353,7 @@ export default function ProviderQuoteScreen() {
                     style={styles.textArea}
                     value={form.message}
                     onChangeText={(val) => setForm((p) => ({ ...p, message: val }))}
-                    placeholder="Provide logistics notes, team details, or custom terms..."
+                    placeholder={tl('Provide logistics notes, team details, or custom terms...')}
                     multiline
                     numberOfLines={3}
                   />
@@ -478,7 +478,7 @@ export default function ProviderQuoteScreen() {
 
             <TextInput
               style={styles.declineTextArea}
-              placeholder="Optional message to client..."
+              placeholder={tl('Optional message to client...')}
               value={declineNote}
               onChangeText={setDeclineNote}
               multiline

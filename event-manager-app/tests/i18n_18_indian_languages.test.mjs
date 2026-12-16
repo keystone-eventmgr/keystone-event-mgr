@@ -13,7 +13,9 @@ import {
   localizeCategory,
   formatLocalizedDate,
   t,
+  translateLiteral,
 } from '../src/lib/i18n.ts';
+import { UI_PHRASES } from '../src/lib/locales/phrases.ts';
 
 describe('18 Indian Languages + English i18n Engine', () => {
   it('supports English plus 18 Indian languages (19 total)', () => {
@@ -86,5 +88,36 @@ describe('18 Indian Languages + English i18n Engine', () => {
     assert.equal(localizeStatus('confirmed', 'hi'), 'पुष्ट');
     assert.equal(localizeCategory('Audio & Visual', 'hi'), 'ऑडियो और विज़ुअल');
     assert.ok(formatLocalizedDate('2026-12-16', 'hi').length > 0);
+  });
+
+  it('provides 100% key parity in UI_PHRASES and translates partner-flow literals across all 18 Indian languages', () => {
+    const indianCodes = SUPPORTED_LANGUAGES.filter((l) => l.code !== 'en').map((l) => l.code);
+    const baseKeys = Object.keys(UI_PHRASES.hi || {});
+    assert.ok(baseKeys.length >= 350, `Expected >= 350 phrase keys, got ${baseKeys.length}`);
+
+    for (const code of indianCodes) {
+      const pack = UI_PHRASES[code];
+      assert.ok(pack, `Missing UI_PHRASES pack for ${code}`);
+      for (const k of baseKeys) {
+        assert.ok(pack[k] && pack[k].trim().length > 0, `Missing phrase "${k}" in ${code}`);
+      }
+      for (const sample of [
+        'Request Quote',
+        'Confirm booking',
+        'Save changes',
+        'Availability',
+        'Pending Request',
+        'Booking lifecycle',
+        'Your catalog',
+        'Partner Referral Engine',
+        'Cancel this event?',
+        'Today',
+        'Booked',
+        'Available',
+      ]) {
+        const translated = translateLiteral(sample, code);
+        assert.notEqual(translated, sample, `Expected "${sample}" to translate in ${code}`);
+      }
+    }
   });
 });

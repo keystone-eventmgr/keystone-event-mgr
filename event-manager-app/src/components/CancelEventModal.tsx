@@ -29,6 +29,7 @@ import {
   CancelEventPayload,
   formatINR,
 } from '@/lib/states-cancellation';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface CancelEventModalProps {
   visible: boolean;
@@ -43,6 +44,7 @@ export function CancelEventModal({
   onClose,
   onConfirmCancel,
 }: CancelEventModalProps) {
+  const { tl } = useTranslation();
   const [selectedReason, setSelectedReason] = useState(
     event.reason || CANCELLATION_REASONS[0]
   );
@@ -71,13 +73,13 @@ export function CancelEventModal({
               </Text>
             </View>
             <View style={styles.confirmedBadge}>
-              <Text style={styles.confirmedBadgeText}>Confirmed</Text>
+              <Text style={styles.confirmedBadgeText}>{tl('Confirmed')}</Text>
             </View>
           </View>
 
           {/* MAIN PROMPT */}
           <View style={styles.promptSection}>
-            <Text style={styles.promptTitle}>Cancel this event?</Text>
+            <Text style={styles.promptTitle}>{tl('Cancel this event?')}</Text>
             <Text style={styles.promptSub}>
               {event.counterpartyName} will be notified straight away.
             </Text>
@@ -85,7 +87,7 @@ export function CancelEventModal({
 
           {/* REASON DROPDOWN */}
           <View style={styles.fieldBlock}>
-            <Text style={styles.fieldLabel}>Reason</Text>
+            <Text style={styles.fieldLabel}>{tl('Reason')}</Text>
             <TouchableOpacity
               style={styles.dropdownTrigger}
               onPress={() => setReasonDropdownOpen(!reasonDropdownOpen)}
@@ -142,8 +144,8 @@ export function CancelEventModal({
           {/* IMPACT TERMS SUMMARY BOX */}
           <View style={styles.termsBox}>
             <View style={styles.termRow}>
-              <Text style={styles.termLabel}>Calendars</Text>
-              <Text style={styles.termValue}>Event removed for both sides</Text>
+              <Text style={styles.termLabel}>{tl('Calendars')}</Text>
+              <Text style={styles.termValue}>{tl('Event removed for both sides')}</Text>
             </View>
             <View style={[styles.termRow, styles.termRowLast]}>
               <Text style={styles.termLabel}>
@@ -162,7 +164,7 @@ export function CancelEventModal({
               onPress={onClose}
               activeOpacity={0.8}
             >
-              <Text style={styles.keepEventBtnText}>Keep event</Text>
+              <Text style={styles.keepEventBtnText}>{tl('Keep event')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -170,7 +172,7 @@ export function CancelEventModal({
               onPress={() => onConfirmCancel(selectedReason, message)}
               activeOpacity={0.8}
             >
-              <Text style={styles.cancelEventBtnText}>Cancel event</Text>
+              <Text style={styles.cancelEventBtnText}>{tl('Cancel event')}</Text>
             </TouchableOpacity>
           </View>
         </View>

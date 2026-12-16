@@ -38,7 +38,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function MessagesScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [threads, setThreads] = useState<MessageThread[]>(SEED_MESSAGE_THREADS);
   const [selectedThreadId, setSelectedThreadId] = useState<string>('th-harbor-legal');
   const [activeCategoryTab, setActiveCategoryTab] = useState<ThreadCategory>('All');
@@ -219,7 +219,7 @@ export default function MessagesScreen() {
               <ScrollView style={styles.threadsScroll} showsVerticalScrollIndicator={false}>
                 {filteredThreads.length === 0 ? (
                   <View style={styles.emptyThreadsBox}>
-                    <Text style={styles.emptyThreadsText}>No threads found in this view</Text>
+                    <Text style={styles.emptyThreadsText}>{tl('No threads found in this view')}</Text>
                   </View>
                 ) : (
                   filteredThreads.map((thread) => {
@@ -431,7 +431,7 @@ export default function MessagesScreen() {
                   disabled={!inputText.trim()}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.sendBtnText}>Send</Text>
+                  <Text style={styles.sendBtnText}>{tl('Send')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -455,13 +455,13 @@ export default function MessagesScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Attach Document</Text>
+            <Text style={styles.modalTitle}>{tl('Attach Document')}</Text>
             <Text style={styles.modalSubtitle}>
               Share a floor plan, technical specification, or revised brief with {activeThread?.contactName}.
             </Text>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>File Name</Text>
+              <Text style={styles.modalLabel}>{tl('File Name')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={newAttachmentName}
@@ -476,13 +476,13 @@ export default function MessagesScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setAttachModalVisible(false)}
               >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmBtn}
                 onPress={handleSendAttachment}
               >
-                <Text style={styles.modalConfirmBtnText}>Send Attachment</Text>
+                <Text style={styles.modalConfirmBtnText}>{tl('Send Attachment')}</Text>
               </TouchableOpacity>
             </View>
           </View>

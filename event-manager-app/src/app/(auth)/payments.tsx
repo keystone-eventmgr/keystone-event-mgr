@@ -52,7 +52,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function PaymentsScreen() {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [mode, setMode] = useState<PaymentLedgerMode>('receivable');
   const [receivableInvoices, setReceivableInvoices] = useState<B2BInvoice[]>(
     SEED_RECEIVABLE_INVOICES
@@ -252,7 +252,7 @@ export default function PaymentsScreen() {
 
             {/* Card 2: Paid this month */}
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiLabel}>Paid this month</Text>
+              <Text style={styles.kpiLabel}>{tl('Paid this month')}</Text>
               <Text style={[styles.kpiValue, styles.kpiValueGreen]}>
                 {formatINR(kpis.paidThisMonthAmount)}
               </Text>
@@ -359,12 +359,12 @@ export default function PaymentsScreen() {
               <View style={styles.tableContainer}>
                 {/* Table Header */}
                 <View style={styles.tableHeaderRow}>
-                  <Text style={[styles.tableTh, { flex: 1.2 }]}>Invoice</Text>
+                  <Text style={[styles.tableTh, { flex: 1.2 }]}>{tl('Invoice')}</Text>
                   <Text style={[styles.tableTh, { flex: 2 }]}>
                     {mode === 'receivable' ? 'Client' : 'Vendor'}
                   </Text>
-                  <Text style={[styles.tableTh, { flex: 2.2 }]}>Event</Text>
-                  <Text style={[styles.tableTh, { flex: 1.4 }]}>Due</Text>
+                  <Text style={[styles.tableTh, { flex: 2.2 }]}>{tl('Event')}</Text>
+                  <Text style={[styles.tableTh, { flex: 1.4 }]}>{tl('Due')}</Text>
                   <Text style={[styles.tableTh, { flex: 1.8, textAlign: 'right' }]}>
                     Amount
                   </Text>
@@ -496,17 +496,17 @@ export default function PaymentsScreen() {
 
               <View style={styles.modalDetailsList}>
                 <View style={styles.modalDetailRow}>
-                  <Text style={styles.modalLabel}>Event Context</Text>
+                  <Text style={styles.modalLabel}>{tl('Event Context')}</Text>
                   <Text style={styles.modalValue}>{selectedInvoice.eventName}</Text>
                 </View>
 
                 <View style={styles.modalDetailRow}>
-                  <Text style={styles.modalLabel}>Due Date</Text>
+                  <Text style={styles.modalLabel}>{tl('Due Date')}</Text>
                   <Text style={styles.modalValue}>{selectedInvoice.dueDate}, 2026</Text>
                 </View>
 
                 <View style={styles.modalDetailRow}>
-                  <Text style={styles.modalLabel}>Subtotal</Text>
+                  <Text style={styles.modalLabel}>{tl('Subtotal')}</Text>
                   <Text style={styles.modalValue}>
                     {formatINR(Math.round(selectedInvoice.amount / 1.18))}
                   </Text>
@@ -523,7 +523,7 @@ export default function PaymentsScreen() {
                 </View>
 
                 <View style={[styles.modalDetailRow, styles.modalTotalRow]}>
-                  <Text style={styles.modalTotalLabel}>Total Amount</Text>
+                  <Text style={styles.modalTotalLabel}>{tl('Total Amount')}</Text>
                   <Text style={styles.modalTotalValue}>
                     {formatINR(selectedInvoice.amount)}
                   </Text>
@@ -535,7 +535,7 @@ export default function PaymentsScreen() {
                   style={styles.modalCloseBtn}
                   onPress={() => setSelectedInvoice(null)}
                 >
-                  <Text style={styles.modalCloseBtnText}>Close</Text>
+                  <Text style={styles.modalCloseBtnText}>{tl('Close')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -570,7 +570,7 @@ export default function PaymentsScreen() {
             </Text>
 
             <View style={styles.formField}>
-              <Text style={styles.formLabel}>Client / Vendor</Text>
+              <Text style={styles.formLabel}>{tl('Client / Vendor')}</Text>
               <TextInput
                 style={styles.formInput}
                 value={newParty}
@@ -580,7 +580,7 @@ export default function PaymentsScreen() {
             </View>
 
             <View style={styles.formField}>
-              <Text style={styles.formLabel}>Event Reference</Text>
+              <Text style={styles.formLabel}>{tl('Event Reference')}</Text>
               <TextInput
                 style={styles.formInput}
                 value={newEvent}
@@ -590,7 +590,7 @@ export default function PaymentsScreen() {
             </View>
 
             <View style={styles.formField}>
-              <Text style={styles.formLabel}>Due Date</Text>
+              <Text style={styles.formLabel}>{tl('Due Date')}</Text>
               <TextInput
                 style={styles.formInput}
                 value={newDueDate}
@@ -600,7 +600,7 @@ export default function PaymentsScreen() {
             </View>
 
             <View style={styles.formField}>
-              <Text style={styles.formLabel}>Amount (INR)</Text>
+              <Text style={styles.formLabel}>{tl('Amount (INR)')}</Text>
               <TextInput
                 style={styles.formInput}
                 value={newAmount}
@@ -615,14 +615,14 @@ export default function PaymentsScreen() {
                 style={styles.modalCloseBtn}
                 onPress={() => setCreateModalVisible(false)}
               >
-                <Text style={styles.modalCloseBtnText}>Cancel</Text>
+                <Text style={styles.modalCloseBtnText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.createBtn}
                 onPress={handleCreateInvoice}
               >
-                <Text style={styles.createBtnText}>Generate Invoice</Text>
+                <Text style={styles.createBtnText}>{tl('Generate Invoice')}</Text>
               </TouchableOpacity>
             </View>
           </View>

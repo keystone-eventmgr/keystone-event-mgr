@@ -33,7 +33,7 @@ export function ConflictResolverDrawer({
   onResolve,
 }: ConflictResolverDrawerProps) {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [selectedChoice, setSelectedChoice] =
     useState<ConflictResolutionChoice>('move_internal');
   const [isApplying, setIsApplying] = useState(false);
@@ -148,7 +148,7 @@ export function ConflictResolverDrawer({
             </View>
 
             {/* RESOLUTION OPTIONS */}
-            <Text style={styles.sectionHeader}>RESOLUTION OPTIONS</Text>
+            <Text style={styles.sectionHeader}>{tl('RESOLUTION OPTIONS')}</Text>
 
             {/* Option 1: Move internal */}
             <TouchableOpacity
@@ -238,7 +238,7 @@ export function ConflictResolverDrawer({
               onPress={onClose}
               activeOpacity={0.7}
             >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
+              <Text style={styles.cancelButtonText}>{tl('Cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

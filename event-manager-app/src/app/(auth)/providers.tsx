@@ -45,7 +45,7 @@ import {
 
 export default function DiscoveryScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [mode, setMode] = useState<DiscoveryMode>('providers');
   const [providers, setProviders] = useState<DiscoveryProvider[]>(
     SEED_DISCOVERY_PROVIDERS
@@ -339,7 +339,7 @@ export default function DiscoveryScreen() {
 
                     <View style={styles.openRequestFooter}>
                       <View>
-                        <Text style={styles.budgetLabel}>Budget range</Text>
+                        <Text style={styles.budgetLabel}>{tl('Budget range')}</Text>
                         <Text style={styles.budgetVal}>{req.budgetRange}</Text>
                       </View>
 
@@ -348,7 +348,7 @@ export default function DiscoveryScreen() {
                         onPress={() => router.push('/(auth)/quote-form' as any)}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.quoteBtnText}>Send quote</Text>
+                        <Text style={styles.quoteBtnText}>{tl('Send quote')}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -514,7 +514,7 @@ export default function DiscoveryScreen() {
               </Text>
 
               <View style={styles.modalField}>
-                <Text style={styles.modalLabel}>Service Scope & Notes</Text>
+                <Text style={styles.modalLabel}>{tl('Service Scope & Notes')}</Text>
                 <TextInput
                   style={[styles.modalInput, styles.modalTextArea]}
                   value={quoteNotes}
@@ -527,7 +527,7 @@ export default function DiscoveryScreen() {
               </View>
 
               <View style={styles.modalField}>
-                <Text style={styles.modalLabel}>Event Date & Location</Text>
+                <Text style={styles.modalLabel}>{tl('Event Date & Location')}</Text>
                 <Text style={styles.modalValueReadonly}>
                   Dec 4, 2026 · {quoteModalProvider.city}
                 </Text>
@@ -538,14 +538,14 @@ export default function DiscoveryScreen() {
                   style={styles.modalCancelBtn}
                   onPress={() => setQuoteModalProvider(null)}
                 >
-                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                  <Text style={styles.modalCancelBtnText}>{tl('Cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.modalConfirmBtn}
                   onPress={handleSendQuoteRequest}
                 >
-                  <Text style={styles.modalConfirmBtnText}>Dispatch Request</Text>
+                  <Text style={styles.modalConfirmBtnText}>{tl('Dispatch Request')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -566,7 +566,7 @@ export default function DiscoveryScreen() {
           onPress={() => setSelectedCityPickerOpen(false)}
         >
           <View style={styles.pickerMenuCard}>
-            <Text style={styles.pickerMenuTitle}>Select City</Text>
+            <Text style={styles.pickerMenuTitle}>{tl('Select City')}</Text>
             {DISCOVERY_CITIES.map((c) => (
               <TouchableOpacity
                 key={c}
@@ -606,7 +606,7 @@ export default function DiscoveryScreen() {
           onPress={() => setSelectedBudgetPickerOpen(false)}
         >
           <View style={styles.pickerMenuCard}>
-            <Text style={styles.pickerMenuTitle}>Budget Range</Text>
+            <Text style={styles.pickerMenuTitle}>{tl('Budget Range')}</Text>
             {BUDGET_FILTER_OPTIONS.map((opt, idx) => (
               <TouchableOpacity
                 key={opt.label}

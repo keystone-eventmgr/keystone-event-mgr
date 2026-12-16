@@ -89,7 +89,7 @@ const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
 
 export default function CalendarScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t, localizeStatus, formatDate, formatMonthYear, weekdays } = useTranslation();
+  const { t, localizeStatus, formatDate, formatMonthYear, weekdays, tl } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser() || mockUsers[0]);
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -935,7 +935,7 @@ export default function CalendarScreen() {
                 setConflictDrawerVisible(true);
               }}
             >
-              <Text style={styles.topConflictResolveText}>Resolve</Text>
+              <Text style={styles.topConflictResolveText}>{tl('Resolve')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -1085,7 +1085,7 @@ export default function CalendarScreen() {
                         </Text>
                       </View>
 
-                      {isToday && <Text style={styles.todayLabel}>today</Text>}
+                      {isToday && <Text style={styles.todayLabel}>{tl('today')}</Text>}
 
                       {/* Dot Indicators */}
                       <View style={[styles.dotsContainer, isPastDay && !isFullListAppointmentDay && styles.dotsContainerPast]}>
@@ -1118,15 +1118,15 @@ export default function CalendarScreen() {
         <View style={styles.legendContainer}>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, styles.dotBooking]} />
-            <Text style={styles.legendText}>Booked</Text>
+            <Text style={styles.legendText}>{tl('Booked')}</Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, styles.dotAvailability]} />
-            <Text style={styles.legendText}>Available</Text>
+            <Text style={styles.legendText}>{tl('Available')}</Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, styles.dotPendingRequest]} />
-            <Text style={styles.legendText}>Pending Request</Text>
+            <Text style={styles.legendText}>{tl('Pending Request')}</Text>
           </View>
         </View>
       </View>
@@ -1145,7 +1145,7 @@ export default function CalendarScreen() {
             </Text>
             {isPastSelected && (
               <View style={styles.pastReadOnlyBadge}>
-                <Text style={styles.pastReadOnlyBadgeText}>VIEW ONLY (PAST DATE)</Text>
+                <Text style={styles.pastReadOnlyBadgeText}>{tl('VIEW ONLY (PAST DATE)')}</Text>
               </View>
             )}
           </View>
@@ -1268,7 +1268,7 @@ export default function CalendarScreen() {
       {dayFocusTab === 'requests' && (
         <View style={styles.sectionContainer}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionHeading}>Incoming Service Requests</Text>
+            <Text style={styles.sectionHeading}>{tl('Incoming Service Requests')}</Text>
             <Text style={styles.sectionCountBadge}>
               {selectedDayIncomingRequests.filter(r => r.status === 'open').length} Available for Acceptance
             </Text>
@@ -1276,7 +1276,7 @@ export default function CalendarScreen() {
 
           {selectedDayIncomingRequests.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No incoming requests for this date</Text>
+              <Text style={styles.emptyTitle}>{tl('No incoming requests for this date')}</Text>
               <Text style={styles.emptySubtitle}>
                 Clients and event managers requesting your services will appear here for one-click acceptance.
               </Text>
@@ -1290,7 +1290,7 @@ export default function CalendarScreen() {
                 <View key={req.id} style={styles.requestCard}>
                   <View style={styles.requestHeaderRow}>
                     <View style={styles.requestTypeBadge}>
-                      <Text style={styles.requestTypeBadgeText}>INCOMING REQUEST</Text>
+                      <Text style={styles.requestTypeBadgeText}>{tl('INCOMING REQUEST')}</Text>
                     </View>
                     <View style={[
                       styles.requestStatusBadge,
@@ -1313,7 +1313,7 @@ export default function CalendarScreen() {
 
                   <View style={styles.requestPricingRow}>
                     <View>
-                      <Text style={styles.requestAmountLabel}>Estimated Budget</Text>
+                      <Text style={styles.requestAmountLabel}>{tl('Estimated Budget')}</Text>
                       <Text style={styles.requestAmountValue}>${req.estimatedAmount.toFixed(2)}</Text>
                     </View>
                     <View style={styles.requestBonusBox}>
@@ -1341,7 +1341,7 @@ export default function CalendarScreen() {
                         disabled={isPastSelected}
                         activeOpacity={0.8}
                       >
-                        <Text style={[styles.requestDeclineBtnText, isPastSelected && styles.disabledActionBtnText]}>Decline</Text>
+                        <Text style={[styles.requestDeclineBtnText, isPastSelected && styles.disabledActionBtnText]}>{tl('Decline')}</Text>
                       </TouchableOpacity>
                     </View>
                   )}
@@ -1356,7 +1356,7 @@ export default function CalendarScreen() {
       {dayFocusTab === 'work_orders' && (
         <View style={styles.sectionContainer}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionHeading}>Services Required (Work Orders)</Text>
+            <Text style={styles.sectionHeading}>{tl('Services Required (Work Orders)')}</Text>
             <TouchableOpacity
               style={[styles.sectionAddWorkOrderBtn, isPastSelected && styles.disabledActionBtn]}
               onPress={handleOpenWorkOrderModal}
@@ -1370,7 +1370,7 @@ export default function CalendarScreen() {
 
           {selectedDayWorkOrders.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No work orders dispatched for this date</Text>
+              <Text style={styles.emptyTitle}>{tl('No work orders dispatched for this date')}</Text>
               <Text style={styles.emptySubtitle}>
                 Need AV gear, catering, security, or lighting? Create a work order to source verified providers.
               </Text>
@@ -1389,7 +1389,7 @@ export default function CalendarScreen() {
               <View key={wo.id} style={styles.workOrderCard}>
                 <View style={styles.requestHeaderRow}>
                   <View style={styles.workOrderTypeBadge}>
-                    <Text style={styles.workOrderTypeBadgeText}>WORK ORDER</Text>
+                    <Text style={styles.workOrderTypeBadgeText}>{tl('WORK ORDER')}</Text>
                   </View>
                   <View style={styles.workOrderStatusBadge}>
                     <Text style={styles.workOrderStatusText}>{wo.status.toUpperCase()}</Text>
@@ -1409,7 +1409,7 @@ export default function CalendarScreen() {
 
                 <View style={styles.requestPricingRow}>
                   <View>
-                    <Text style={styles.requestAmountLabel}>Target Budget</Text>
+                    <Text style={styles.requestAmountLabel}>{tl('Target Budget')}</Text>
                     <Text style={styles.requestAmountValue}>${wo.estimatedAmount.toFixed(2)}</Text>
                   </View>
                   <View style={styles.workOrderVendorBadge}>
@@ -1426,7 +1426,7 @@ export default function CalendarScreen() {
       {dayFocusTab === 'timeline' && (
         <View style={styles.timelineCard}>
           <View style={styles.timelineHeaderRow}>
-            <Text style={styles.timelineHeaderLabel}>TIME</Text>
+            <Text style={styles.timelineHeaderLabel}>{tl('TIME')}</Text>
             <View style={styles.timelineControlsRow}>
               <TouchableOpacity
                 style={[styles.smallFilterPill, timelineFilter === 'all' && styles.smallFilterPillActive]}
@@ -1517,7 +1517,7 @@ export default function CalendarScreen() {
                       <View style={styles.availableInfo}>
                         <View style={styles.availableBadge}>
                           <View style={styles.dotAvailabilitySmall} />
-                          <Text style={styles.availableBadgeText}>AVAILABLE SLOT</Text>
+                          <Text style={styles.availableBadgeText}>{tl('AVAILABLE SLOT')}</Text>
                         </View>
                         <Text style={styles.availableTimeText}>{h.startTime} - {h.endTime}</Text>
                       </View>
@@ -1527,7 +1527,7 @@ export default function CalendarScreen() {
                           onPress={() => handleOpenBookingModal(h.startTime)}
                           disabled={isPastSelected}
                         >
-                          <Text style={[styles.bookSlotButtonText, isPastSelected && styles.disabledActionBtnText]}>Book</Text>
+                          <Text style={[styles.bookSlotButtonText, isPastSelected && styles.disabledActionBtnText]}>{tl('Book')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={[styles.removeSlotButton, isPastSelected && styles.disabledActionBtn]}
@@ -1593,13 +1593,13 @@ export default function CalendarScreen() {
           <ScrollView contentContainerStyle={styles.modalScrollContent}>
             <View style={styles.modalCard}>
               <View style={styles.modalGrabBar} />
-              <Text style={styles.modalHeading}>Create Service Work Order</Text>
+              <Text style={styles.modalHeading}>{tl('Create Service Work Order')}</Text>
               <Text style={styles.modalSubheading}>
                 Dispatch services required for {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </Text>
 
               {/* Quick Template Shortcuts */}
-              <Text style={styles.formSectionLabel}>QUICK POPULAR SHORTCUTS</Text>
+              <Text style={styles.formSectionLabel}>{tl('QUICK POPULAR SHORTCUTS')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                 {POPULAR_WORK_ORDERS.map(item => (
                   <TouchableOpacity
@@ -1672,7 +1672,7 @@ export default function CalendarScreen() {
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Service Work Order Title</Text>
+                <Text style={styles.formLabel}>{tl('Service Work Order Title')}</Text>
                 <TextInput
                   style={styles.formInput}
                   placeholder="e.g. Stage Lighting Rig, PA Audio"
@@ -1683,7 +1683,7 @@ export default function CalendarScreen() {
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Target Provider / Network</Text>
+                <Text style={styles.formLabel}>{tl('Target Provider / Network')}</Text>
                 <View style={styles.providerPickerList}>
                   {VENDOR_PROVIDERS.map(p => (
                     <TouchableOpacity
@@ -1701,7 +1701,7 @@ export default function CalendarScreen() {
 
               <View style={styles.formRowTwo}>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>Start Time</Text>
+                  <Text style={styles.formLabel}>{tl('Start Time')}</Text>
                   <TextInput
                     style={styles.formInput}
                     placeholder="14:00"
@@ -1711,7 +1711,7 @@ export default function CalendarScreen() {
                   />
                 </View>
                 <View style={[styles.formGroup, { flex: 1 }]}>
-                  <Text style={styles.formLabel}>End Time</Text>
+                  <Text style={styles.formLabel}>{tl('End Time')}</Text>
                   <TextInput
                     style={styles.formInput}
                     placeholder="17:00"
@@ -1723,7 +1723,7 @@ export default function CalendarScreen() {
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Estimated Budget ($)</Text>
+                <Text style={styles.formLabel}>{tl('Estimated Budget ($)')}</Text>
                 <TextInput
                   style={styles.formInput}
                   placeholder="350"
@@ -1735,7 +1735,7 @@ export default function CalendarScreen() {
               </View>
 
               <View style={styles.formGroup}>
-                <Text style={styles.formLabel}>Scope & Requirements Notes</Text>
+                <Text style={styles.formLabel}>{tl('Scope & Requirements Notes')}</Text>
                 <TextInput
                   style={[styles.formInput, { height: 70, textAlignVertical: 'top' }]}
                   placeholder="Describe required equipment, crew headcount, or setup notes..."
@@ -1751,13 +1751,13 @@ export default function CalendarScreen() {
                   style={styles.modalCancelButton}
                   onPress={() => setActiveModal(null)}
                 >
-                  <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                  <Text style={styles.modalCancelButtonText}>{tl('Cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.modalConfirmButton}
                   onPress={handleDispatchWorkOrder}
                 >
-                  <Text style={styles.modalConfirmButtonText}>Dispatch Work Order</Text>
+                  <Text style={styles.modalConfirmButtonText}>{tl('Dispatch Work Order')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1775,13 +1775,13 @@ export default function CalendarScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <View style={styles.modalGrabBar} />
-            <Text style={styles.modalHeading}>Schedule Booking</Text>
+            <Text style={styles.modalHeading}>{tl('Schedule Booking')}</Text>
             <Text style={styles.modalSubheading}>
               {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} • {targetHour}
             </Text>
 
             <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Client / Partner Name</Text>
+              <Text style={styles.formLabel}>{tl('Client / Partner Name')}</Text>
               <TextInput
                 style={styles.formInput}
                 placeholder="e.g. Venue A, Sound Stage 1"
@@ -1792,7 +1792,7 @@ export default function CalendarScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <Text style={styles.formLabel}>Service Booking Rate ($)</Text>
+              <Text style={styles.formLabel}>{tl('Service Booking Rate ($)')}</Text>
               <TextInput
                 style={styles.formInput}
                 placeholder="200"
@@ -1806,11 +1806,11 @@ export default function CalendarScreen() {
             {/* Apple Reward Preview Card */}
             <View style={styles.rewardPreviewCard}>
               <View style={styles.rewardRow}>
-                <Text style={styles.rewardLabel}>Partner Reward Rate:</Text>
+                <Text style={styles.rewardLabel}>{tl('Partner Reward Rate:')}</Text>
                 <Text style={styles.rewardValue}>{rewardRate * 100}%</Text>
               </View>
               <View style={styles.rewardRow}>
-                <Text style={styles.rewardLabel}>Referral Credit Earned:</Text>
+                <Text style={styles.rewardLabel}>{tl('Referral Credit Earned:')}</Text>
                 <Text style={styles.rewardValueGreen}>+${commissionPreview.toFixed(2)}</Text>
               </View>
               <Text style={styles.rewardFootnote}>
@@ -1823,13 +1823,13 @@ export default function CalendarScreen() {
                 style={styles.modalCancelButton}
                 onPress={() => setActiveModal(null)}
               >
-                <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                <Text style={styles.modalCancelButtonText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmButton}
                 onPress={handleConfirmBooking}
               >
-                <Text style={styles.modalConfirmButtonText}>Confirm & Book</Text>
+                <Text style={styles.modalConfirmButtonText}>{tl('Confirm & Book')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1846,30 +1846,30 @@ export default function CalendarScreen() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <View style={styles.modalGrabBar} />
-            <Text style={styles.modalHeading}>Booking Inspector</Text>
+            <Text style={styles.modalHeading}>{tl('Booking Inspector')}</Text>
             <Text style={styles.modalSubheading}>{selectedBooking?.partnerId}</Text>
 
             <View style={styles.inspectorDetailRow}>
-              <Text style={styles.inspectorLabel}>Date & Time:</Text>
+              <Text style={styles.inspectorLabel}>{tl('Date & Time:')}</Text>
               <Text style={styles.inspectorValue}>
                 {selectedBooking?.startTime} - {selectedBooking?.endTime}
               </Text>
             </View>
 
             <View style={styles.inspectorDetailRow}>
-              <Text style={styles.inspectorLabel}>Status:</Text>
+              <Text style={styles.inspectorLabel}>{tl('Status:')}</Text>
               <Text style={[styles.inspectorValue, { color: '#34C759', fontWeight: '700' }]}>
                 {selectedBooking?.status.toUpperCase()}
               </Text>
             </View>
 
             <View style={styles.inspectorDetailRow}>
-              <Text style={styles.inspectorLabel}>Total Amount:</Text>
+              <Text style={styles.inspectorLabel}>{tl('Total Amount:')}</Text>
               <Text style={styles.inspectorValue}>${selectedBooking?.totalAmount.toFixed(2)}</Text>
             </View>
 
             <View style={styles.inspectorDetailRow}>
-              <Text style={styles.inspectorLabel}>Referral Bonus:</Text>
+              <Text style={styles.inspectorLabel}>{tl('Referral Bonus:')}</Text>
               <Text style={[styles.inspectorValue, { color: '#007AFF', fontWeight: '700' }]}>
                 +${((selectedBooking?.totalAmount || 0) * rewardRate).toFixed(2)}
               </Text>
@@ -1880,13 +1880,13 @@ export default function CalendarScreen() {
                 style={styles.modalDangerButton}
                 onPress={() => selectedBooking && handleCancelBooking(selectedBooking.id)}
               >
-                <Text style={styles.modalDangerButtonText}>Cancel Booking</Text>
+                <Text style={styles.modalDangerButtonText}>{tl('Cancel Booking')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalSecondaryButton}
                 onPress={() => setActiveModal(null)}
               >
-                <Text style={styles.modalSecondaryButtonText}>Close</Text>
+                <Text style={styles.modalSecondaryButtonText}>{tl('Close')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1975,7 +1975,7 @@ export default function CalendarScreen() {
                     {formatSelectedDateFull(contextMenuDate)}
                   </Text>
                   {isPastCalendarDate(contextMenuDate, systemToday) && (
-                    <Text style={styles.contextMenuPastTag}>VIEW ONLY</Text>
+                    <Text style={styles.contextMenuPastTag}>{tl('VIEW ONLY')}</Text>
                   )}
                 </View>
 
@@ -2175,7 +2175,7 @@ export default function CalendarScreen() {
                     style={[styles.hourPopupBtn, styles.hourPopupBtnGhost]}
                     onPress={() => setHourActionTarget(null)}
                   >
-                    <Text style={styles.hourPopupBtnGhostText}>Close</Text>
+                    <Text style={styles.hourPopupBtnGhostText}>{tl('Close')}</Text>
                   </TouchableOpacity>
                 </View>
               </>

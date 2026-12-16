@@ -88,7 +88,7 @@ export default function TopNavBar() {
   };
 
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const activeNavItem = NAV_ITEMS.find(i => i.key === activeTab);
 
   return (
@@ -177,7 +177,7 @@ export default function TopNavBar() {
             testID="top-nav-admin-console-btn"
           >
             <Text style={styles.adminSwitchIcon}>⚙️</Text>
-            <Text style={styles.adminSwitchText}>Admin</Text>
+            <Text style={styles.adminSwitchText}>{tl('Admin')}</Text>
           </TouchableOpacity>
         </View>
       </View>

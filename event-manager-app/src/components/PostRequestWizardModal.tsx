@@ -40,7 +40,7 @@ export function PostRequestWizardModal({
   onClose,
   onPublish,
 }: PostRequestWizardModalProps) {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [currentStep, setCurrentStep] = useState<PostRequestStep>(2); // Default to Step 2 as shown in wireframe
   const [form, setForm] = useState<PostRequestFormData>(SEED_POST_REQUEST);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -184,7 +184,7 @@ export function PostRequestWizardModal({
             {currentStep === 1 && (
               <View style={styles.stepForm}>
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>What do you need?</Text>
+                  <Text style={styles.fieldLabel}>{tl('What do you need?')}</Text>
                   <TextInput
                     style={[styles.input, errors.title && styles.inputError]}
                     value={form.title}
@@ -195,7 +195,7 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Category</Text>
+                  <Text style={styles.fieldLabel}>{tl('Category')}</Text>
                   <View style={styles.chipsRow}>
                     {REQUEST_CATEGORIES.map((cat) => {
                       const isSel = form.category === cat;
@@ -215,7 +215,7 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Notes for providers</Text>
+                  <Text style={styles.fieldLabel}>{tl('Notes for providers')}</Text>
                   <TextInput
                     style={styles.textArea}
                     value={form.notes}
@@ -227,10 +227,10 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Attachments</Text>
+                  <Text style={styles.fieldLabel}>{tl('Attachments')}</Text>
                   <View style={styles.dropZone}>
                     <Text style={styles.dropZoneIcon}>📁</Text>
-                    <Text style={styles.dropZoneText}>Drop venue plan or brief here</Text>
+                    <Text style={styles.dropZoneText}>{tl('Drop venue plan or brief here')}</Text>
                     {form.attachments.map((f) => (
                       <View key={f.name} style={styles.filePill}>
                         <Text style={styles.filePillText}>📄 {f.name} ({f.size})</Text>
@@ -241,7 +241,7 @@ export function PostRequestWizardModal({
 
                 <View style={styles.actionRow}>
                   <TouchableOpacity style={styles.primaryBtn} onPress={handleNext}>
-                    <Text style={styles.primaryBtnText}>Continue to schedule and budget →</Text>
+                    <Text style={styles.primaryBtnText}>{tl('Continue to schedule and budget →')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -252,7 +252,7 @@ export function PostRequestWizardModal({
               <View style={styles.stepForm}>
                 <View style={styles.formTwoCols}>
                   <View style={[styles.formGroup, { flex: 1 }]}>
-                    <Text style={styles.fieldLabel}>Date</Text>
+                    <Text style={styles.fieldLabel}>{tl('Date')}</Text>
                     <TextInput
                       style={[styles.input, errors.date && styles.inputError]}
                       value={form.dateDisplay}
@@ -262,7 +262,7 @@ export function PostRequestWizardModal({
                   </View>
 
                   <View style={[styles.formGroup, { flex: 1 }]}>
-                    <Text style={styles.fieldLabel}>Time window</Text>
+                    <Text style={styles.fieldLabel}>{tl('Time window')}</Text>
                     <TextInput
                       style={[styles.input, errors.time && styles.inputError]}
                       value={`${form.startTime} – ${form.endTime}`}
@@ -282,7 +282,7 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Location</Text>
+                  <Text style={styles.fieldLabel}>{tl('Location')}</Text>
                   <TextInput
                     style={[styles.input, errors.location && styles.inputError]}
                     value={form.location}
@@ -293,10 +293,10 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Budget range</Text>
+                  <Text style={styles.fieldLabel}>{tl('Budget range')}</Text>
                   <View style={styles.formTwoCols}>
                     <View style={styles.budgetCol}>
-                      <Text style={styles.budgetLabel}>Min</Text>
+                      <Text style={styles.budgetLabel}>{tl('Min')}</Text>
                       <TextInput
                         style={styles.input}
                         value={String(form.budgetMin)}
@@ -311,7 +311,7 @@ export function PostRequestWizardModal({
                     </View>
                     <Text style={styles.hyphen}>—</Text>
                     <View style={styles.budgetCol}>
-                      <Text style={styles.budgetLabel}>Max</Text>
+                      <Text style={styles.budgetLabel}>{tl('Max')}</Text>
                       <TextInput
                         style={styles.input}
                         value={String(form.budgetMax)}
@@ -332,7 +332,7 @@ export function PostRequestWizardModal({
                 </View>
 
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Closes</Text>
+                  <Text style={styles.fieldLabel}>{tl('Closes')}</Text>
                   <TextInput
                     style={styles.input}
                     value={form.closesDate}
@@ -346,11 +346,11 @@ export function PostRequestWizardModal({
 
                 <View style={styles.actionRow}>
                   <TouchableOpacity style={styles.backBtn} onPress={() => goToStep(1)}>
-                    <Text style={styles.backBtnText}>Back</Text>
+                    <Text style={styles.backBtnText}>{tl('Back')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.primaryBtn} onPress={handleNext}>
-                    <Text style={styles.primaryBtnText}>Continue to audience →</Text>
+                    <Text style={styles.primaryBtnText}>{tl('Continue to audience →')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -360,7 +360,7 @@ export function PostRequestWizardModal({
             {currentStep === 3 && (
               <View style={styles.stepForm}>
                 <View style={styles.formGroup}>
-                  <Text style={styles.fieldLabel}>Who can respond</Text>
+                  <Text style={styles.fieldLabel}>{tl('Who can respond')}</Text>
                   <View style={styles.audienceCardsRow}>
                     <TouchableOpacity
                       style={[
@@ -374,7 +374,7 @@ export function PostRequestWizardModal({
                         {form.audience.savedPartners && <Text style={styles.checkmark}>✓</Text>}
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.audienceTitle}>Saved partners</Text>
+                        <Text style={styles.audienceTitle}>{tl('Saved partners')}</Text>
                         <Text style={styles.audienceDesc}>
                           Preferred providers you have bookmarked
                         </Text>
@@ -393,7 +393,7 @@ export function PostRequestWizardModal({
                         {form.audience.publicMarketplace && <Text style={styles.checkmark}>✓</Text>}
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.audienceTitle}>Public marketplace</Text>
+                        <Text style={styles.audienceTitle}>{tl('Public marketplace')}</Text>
                         <Text style={styles.audienceDesc}>
                           All verified providers in this city and category
                         </Text>
@@ -412,7 +412,7 @@ export function PostRequestWizardModal({
                         {form.audience.inviteOnly && <Text style={styles.checkmark}>✓</Text>}
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.audienceTitle}>Invite only</Text>
+                        <Text style={styles.audienceTitle}>{tl('Invite only')}</Text>
                         <Text style={styles.audienceDesc}>
                           Only providers you manually select by email or ID
                         </Text>
@@ -437,11 +437,11 @@ export function PostRequestWizardModal({
 
                 <View style={styles.actionRow}>
                   <TouchableOpacity style={styles.backBtn} onPress={() => goToStep(2)}>
-                    <Text style={styles.backBtnText}>Back</Text>
+                    <Text style={styles.backBtnText}>{tl('Back')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity style={styles.primaryBtn} onPress={handleNext}>
-                    <Text style={styles.primaryBtnText}>Continue to review →</Text>
+                    <Text style={styles.primaryBtnText}>{tl('Continue to review →')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -457,40 +457,40 @@ export function PostRequestWizardModal({
                       Your request &quot;{form.title}&quot; has been sent to {matchingCounts.publicCount} public providers and {matchingCounts.savedCount} saved partners.
                     </Text>
                     <TouchableOpacity style={styles.primaryBtn} onPress={handleClose}>
-                      <Text style={styles.primaryBtnText}>View in Requests Bulletin</Text>
+                      <Text style={styles.primaryBtnText}>{tl('View in Requests Bulletin')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
                   <>
                     <View style={styles.summaryCard}>
-                      <Text style={styles.summaryTitle}>Review your request brief</Text>
+                      <Text style={styles.summaryTitle}>{tl('Review your request brief')}</Text>
 
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Service:</Text>
+                        <Text style={styles.summaryKey}>{tl('Service:')}</Text>
                         <Text style={styles.summaryVal}>{form.title}</Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Category:</Text>
+                        <Text style={styles.summaryKey}>{tl('Category:')}</Text>
                         <Text style={styles.summaryVal}>{form.category}</Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Date & Time:</Text>
+                        <Text style={styles.summaryKey}>{tl('Date & Time:')}</Text>
                         <Text style={styles.summaryVal}>
                           {form.dateDisplay}, {form.startTime} – {form.endTime}
                         </Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Location:</Text>
+                        <Text style={styles.summaryKey}>{tl('Location:')}</Text>
                         <Text style={styles.summaryVal}>{form.location}</Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Budget:</Text>
+                        <Text style={styles.summaryKey}>{tl('Budget:')}</Text>
                         <Text style={styles.summaryVal}>
                           {formatINR(form.budgetMin)} – {formatINR(form.budgetMax)}
                         </Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Audience:</Text>
+                        <Text style={styles.summaryKey}>{tl('Audience:')}</Text>
                         <Text style={styles.summaryVal}>
                           {[
                             form.audience.savedPartners && 'Saved partners',
@@ -502,7 +502,7 @@ export function PostRequestWizardModal({
                         </Text>
                       </View>
                       <View style={styles.summaryRow}>
-                        <Text style={styles.summaryKey}>Matching Providers:</Text>
+                        <Text style={styles.summaryKey}>{tl('Matching Providers:')}</Text>
                         <Text style={styles.summaryValBold}>
                           {matchingCounts.publicCount} public, {matchingCounts.savedCount} saved
                         </Text>
@@ -511,11 +511,11 @@ export function PostRequestWizardModal({
 
                     <View style={styles.actionRow}>
                       <TouchableOpacity style={styles.backBtn} onPress={() => goToStep(3)}>
-                        <Text style={styles.backBtnText}>Back</Text>
+                        <Text style={styles.backBtnText}>{tl('Back')}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity style={styles.primaryBtn} onPress={handleNext}>
-                        <Text style={styles.primaryBtnText}>Publish request ✓</Text>
+                        <Text style={styles.primaryBtnText}>{tl('Publish request ✓')}</Text>
                       </TouchableOpacity>
                     </View>
                   </>

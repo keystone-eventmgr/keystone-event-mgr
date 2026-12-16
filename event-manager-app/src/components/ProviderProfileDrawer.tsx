@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import type { ServiceProvider } from '@/types';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface ProviderProfileDrawerProps {
   visible: boolean;
@@ -27,6 +28,7 @@ export function ProviderProfileDrawer({
   onClose,
   onRequestQuote,
 }: ProviderProfileDrawerProps) {
+  const { tl } = useTranslation();
   const { isMobile } = useResponsive();
   if (!provider) return null;
 
@@ -90,22 +92,22 @@ export function ProviderProfileDrawer({
 
             {/* Catalog of Services with Rates */}
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>SERVICES & DAILY RATES</Text>
+              <Text style={styles.sectionHeader}>{tl('SERVICES & DAILY RATES')}</Text>
 
               <View style={styles.serviceRow}>
-                <Text style={styles.serviceName}>Full Conference Package</Text>
+                <Text style={styles.serviceName}>{tl('Full Conference Package')}</Text>
                 <Text style={styles.serviceRate}>$1,800/day</Text>
               </View>
               <View style={styles.serviceRow}>
-                <Text style={styles.serviceName}>LED Display Wall 6×3 m</Text>
+                <Text style={styles.serviceName}>{tl('LED Display Wall 6×3 m')}</Text>
                 <Text style={styles.serviceRate}>$900/day</Text>
               </View>
               <View style={styles.serviceRow}>
-                <Text style={styles.serviceName}>Dedicated Audio Engineer</Text>
+                <Text style={styles.serviceName}>{tl('Dedicated Audio Engineer')}</Text>
                 <Text style={styles.serviceRate}>$480/day</Text>
               </View>
               <View style={styles.serviceRow}>
-                <Text style={styles.serviceName}>Multi-Mic Speech Setup</Text>
+                <Text style={styles.serviceName}>{tl('Multi-Mic Speech Setup')}</Text>
                 <Text style={styles.serviceRate}>$350/day</Text>
               </View>
             </View>
@@ -146,7 +148,7 @@ export function ProviderProfileDrawer({
 
             {/* Reviews Summary */}
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>VERIFIED REVIEWS</Text>
+              <Text style={styles.sectionHeader}>{tl('VERIFIED REVIEWS')}</Text>
               <View style={styles.reviewSnippet}>
                 <Text style={styles.reviewStars}>★★★★★</Text>
                 <Text style={styles.reviewComment}>
@@ -163,14 +165,14 @@ export function ProviderProfileDrawer({
           {/* Footer Actions */}
           <View style={styles.footer}>
             <TouchableOpacity style={styles.closeFooterBtn} onPress={onClose}>
-              <Text style={styles.closeFooterBtnText}>Close</Text>
+              <Text style={styles.closeFooterBtnText}>{tl('Close')}</Text>
             </TouchableOpacity>
             {onRequestQuote && (
               <TouchableOpacity
                 style={styles.bookActionBtn}
                 onPress={() => onRequestQuote(provider)}
               >
-                <Text style={styles.bookActionBtnText}>Request Quote →</Text>
+                <Text style={styles.bookActionBtnText}>{tl('Request Quote →')}</Text>
               </TouchableOpacity>
             )}
           </View>

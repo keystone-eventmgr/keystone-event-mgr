@@ -31,7 +31,7 @@ import {
 
 export default function ProviderQuoteScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const request = SEED_PROVIDER_REQUEST;
 
   const [form, setForm] = useState<QuoteFormData>(INITIAL_QUOTE_FORM);
@@ -171,49 +171,49 @@ export default function ProviderQuoteScreen() {
             {/* LEFT COLUMN: REQUEST DETAILS */}
             <View style={styles.leftColumn}>
               <View style={styles.card}>
-                <Text style={styles.cardSectionTitle}>Request details</Text>
+                <Text style={styles.cardSectionTitle}>{tl('Request details')}</Text>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Requester</Text>
+                  <Text style={styles.detailLabel}>{tl('Requester')}</Text>
                   <View style={styles.requesterValRow}>
                     <Text style={styles.detailValueBold}>{request.requesterName}</Text>
                     {request.isVerifiedRequester && (
                       <View style={styles.verifiedBadge}>
-                        <Text style={styles.verifiedBadgeText}>Verified</Text>
+                        <Text style={styles.verifiedBadgeText}>{tl('Verified')}</Text>
                       </View>
                     )}
                   </View>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Date and time</Text>
+                  <Text style={styles.detailLabel}>{tl('Date and time')}</Text>
                   <Text style={styles.detailValue}>{request.dateTime}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Location</Text>
+                  <Text style={styles.detailLabel}>{tl('Location')}</Text>
                   <Text style={styles.detailValue}>📍 {request.location}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Guests</Text>
+                  <Text style={styles.detailLabel}>{tl('Guests')}</Text>
                   <Text style={styles.detailValue}>{request.guestsCount}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Budget</Text>
+                  <Text style={styles.detailLabel}>{tl('Budget')}</Text>
                   <Text style={styles.detailValueBold}>
                     {formatINR(request.budgetMin)} – {formatINR(request.budgetMax)}
                   </Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Notes</Text>
+                  <Text style={styles.detailLabel}>{tl('Notes')}</Text>
                   <Text style={styles.detailValue}>{request.notes}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Files</Text>
+                  <Text style={styles.detailLabel}>{tl('Files')}</Text>
                   <View style={styles.filesWrap}>
                     {request.files.map((file) => (
                       <TouchableOpacity key={file.name} style={styles.fileChip}>
@@ -228,7 +228,7 @@ export default function ProviderQuoteScreen() {
 
               {/* CALENDAR CHECK BOX */}
               <View style={styles.calendarCheckCard}>
-                <Text style={styles.calendarCheckTitle}>Calendar check</Text>
+                <Text style={styles.calendarCheckTitle}>{tl('Calendar check')}</Text>
                 <Text style={styles.calendarSlotText}>{request.dateTime}</Text>
                 {calendarCheck.isFree ? (
                   <View style={styles.freeIndicator}>
@@ -245,11 +245,11 @@ export default function ProviderQuoteScreen() {
             {/* RIGHT COLUMN: YOUR QUOTE */}
             <View style={styles.rightColumn}>
               <View style={styles.card}>
-                <Text style={styles.cardSectionTitle}>Your quote</Text>
+                <Text style={styles.cardSectionTitle}>{tl('Your quote')}</Text>
 
                 {/* Price (before GST) */}
                 <View style={styles.formGroup}>
-                  <Text style={styles.formLabel}>Price (before GST)</Text>
+                  <Text style={styles.formLabel}>{tl('Price (before GST)')}</Text>
                   <View style={styles.priceInputRow}>
                     <Text style={styles.currencyPrefix}>₹</Text>
                     <TextInput
@@ -267,7 +267,7 @@ export default function ProviderQuoteScreen() {
 
                 {/* What is included */}
                 <View style={styles.formGroup}>
-                  <Text style={styles.formLabel}>What is included</Text>
+                  <Text style={styles.formLabel}>{tl('What is included')}</Text>
                   <View style={styles.inclusionsWrap}>
                     {form.includedItems.map((item, idx) => (
                       <View key={idx} style={styles.inclusionBadge}>
@@ -289,10 +289,10 @@ export default function ProviderQuoteScreen() {
                           onSubmitEditing={addItem}
                         />
                         <TouchableOpacity style={styles.addingItemAddBtn} onPress={addItem}>
-                          <Text style={styles.addingItemAddText}>Add</Text>
+                          <Text style={styles.addingItemAddText}>{tl('Add')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={() => setIsAddingItem(false)}>
-                          <Text style={styles.addingItemCancel}>Cancel</Text>
+                          <Text style={styles.addingItemCancel}>{tl('Cancel')}</Text>
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -312,7 +312,7 @@ export default function ProviderQuoteScreen() {
                 {/* Proposed time & Validity row */}
                 <View style={styles.formTwoCols}>
                   <View style={[styles.formGroup, { flex: 1 }]}>
-                    <Text style={styles.formLabel}>Proposed time</Text>
+                    <Text style={styles.formLabel}>{tl('Proposed time')}</Text>
                     <TextInput
                       style={styles.textInput}
                       value={form.proposedTime}
@@ -321,7 +321,7 @@ export default function ProviderQuoteScreen() {
                   </View>
 
                   <View style={[styles.formGroup, { flex: 1 }]}>
-                    <Text style={styles.formLabel}>Quote valid for</Text>
+                    <Text style={styles.formLabel}>{tl('Quote valid for')}</Text>
                     <View style={styles.validityChipsRow}>
                       {[3, 7, 14, 30].map((d) => (
                         <TouchableOpacity
@@ -348,7 +348,7 @@ export default function ProviderQuoteScreen() {
 
                 {/* Message to requester */}
                 <View style={styles.formGroup}>
-                  <Text style={styles.formLabel}>Message to requester</Text>
+                  <Text style={styles.formLabel}>{tl('Message to requester')}</Text>
                   <TextInput
                     style={styles.textArea}
                     value={form.message}
@@ -362,15 +362,15 @@ export default function ProviderQuoteScreen() {
                 {/* Financial calculations breakdown */}
                 <View style={styles.financialCard}>
                   <View style={styles.financialRow}>
-                    <Text style={styles.financialLabel}>Price before GST</Text>
+                    <Text style={styles.financialLabel}>{tl('Price before GST')}</Text>
                     <Text style={styles.financialVal}>{formatINR(financials.basePrice)}</Text>
                   </View>
                   <View style={styles.financialRow}>
-                    <Text style={styles.financialLabel}>GST 18%</Text>
+                    <Text style={styles.financialLabel}>{tl('GST 18%')}</Text>
                     <Text style={styles.financialVal}>{formatINR(financials.gstAmount)}</Text>
                   </View>
                   <View style={[styles.financialRow, styles.financialTotalRow]}>
-                    <Text style={styles.financialTotalLabel}>Requester sees</Text>
+                    <Text style={styles.financialTotalLabel}>{tl('Requester sees')}</Text>
                     <Text style={styles.financialTotalVal}>{formatINR(financials.totalPrice)}</Text>
                   </View>
                 </View>
@@ -409,7 +409,7 @@ export default function ProviderQuoteScreen() {
                     onPress={handleSaveDraft}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.saveDraftBtnText}>Save draft</Text>
+                    <Text style={styles.saveDraftBtnText}>{tl('Save draft')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -417,7 +417,7 @@ export default function ProviderQuoteScreen() {
                     onPress={() => setDeclineModalVisible(true)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.declineBtnText}>Decline request</Text>
+                    <Text style={styles.declineBtnText}>{tl('Decline request')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -442,7 +442,7 @@ export default function ProviderQuoteScreen() {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Decline Request</Text>
+            <Text style={styles.modalTitle}>{tl('Decline Request')}</Text>
             <Text style={styles.modalSubtitle}>
               Please select a reason so we can help Harbor Legal find alternative providers.
             </Text>
@@ -490,13 +490,13 @@ export default function ProviderQuoteScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setDeclineModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmDeclineBtn}
                 onPress={handleConfirmDecline}
               >
-                <Text style={styles.modalConfirmDeclineText}>Confirm Decline</Text>
+                <Text style={styles.modalConfirmDeclineText}>{tl('Confirm Decline')}</Text>
               </TouchableOpacity>
             </View>
           </View>

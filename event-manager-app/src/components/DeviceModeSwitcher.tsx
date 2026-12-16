@@ -12,8 +12,10 @@ import {
   type DeviceMode,
 } from '@/lib/useResponsive';
 import { router } from 'expo-router';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function DeviceModeSwitcher() {
+  const { tl } = useTranslation();
   const { mode, tier, width } = useResponsive();
   const [minimized, setMinimized] = useState(true);
 
@@ -47,7 +49,7 @@ export default function DeviceModeSwitcher() {
       <View style={styles.headerRow}>
         <View style={styles.headerLeft}>
           <Text style={styles.titleIcon}>🧪</Text>
-          <Text style={styles.titleText}>Layout Switcher</Text>
+          <Text style={styles.titleText}>{tl('Layout Switcher')}</Text>
           <View style={styles.tierBadge}>
             <Text style={styles.tierBadgeText}>{tier.toUpperCase()} ({width}px)</Text>
           </View>

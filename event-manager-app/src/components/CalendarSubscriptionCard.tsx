@@ -14,7 +14,7 @@ interface CalendarSubscriptionCardProps {
 }
 
 export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardProps) {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [token, setToken] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -77,7 +77,7 @@ export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardPro
           </Text>
         </View>
       ) : (
-        <Text style={styles.revokedText}>No active feed token. Generate a new link below.</Text>
+        <Text style={styles.revokedText}>{tl('No active feed token. Generate a new link below.')}</Text>
       )}
 
       <View style={styles.actionsRow}>
@@ -91,7 +91,7 @@ export function CalendarSubscriptionCard({ userId }: CalendarSubscriptionCardPro
         </TouchableOpacity>
         {urls && (
           <TouchableOpacity style={styles.dangerBtn} onPress={handleRevoke}>
-            <Text style={styles.dangerBtnText}>Revoke</Text>
+            <Text style={styles.dangerBtnText}>{tl('Revoke')}</Text>
           </TouchableOpacity>
         )}
       </View>

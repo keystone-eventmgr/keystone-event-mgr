@@ -81,7 +81,7 @@ const WELCOME_MESSAGE: ChatBubbleMessage = {
 
 export default function ChatbotScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { language, t } = useTranslation();
+  const { language, t, tl } = useTranslation();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const [messages, setMessages] = useState<ChatBubbleMessage[]>([WELCOME_MESSAGE]);
   const [agentSession, setAgentSession] = useState<AgentSession>(() =>
@@ -361,7 +361,7 @@ export default function ChatbotScreen() {
                                   style={styles.cardRouteBtn}
                                   onPress={() => router.push(card.route as any)}
                                 >
-                                  <Text style={styles.cardRouteBtnText}>Open Screen ›</Text>
+                                  <Text style={styles.cardRouteBtnText}>{tl('Open Screen ›')}</Text>
                                 </TouchableOpacity>
                               )}
                             </View>
@@ -397,7 +397,7 @@ export default function ChatbotScreen() {
           {busy && (
             <View style={styles.typingIndicator}>
               <ActivityIndicator size="small" color="#F5A623" />
-              <Text style={styles.typingText}>Executing operation...</Text>
+              <Text style={styles.typingText}>{tl('Executing operation...')}</Text>
             </View>
           )}
         </View>

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import type { ServiceRequest } from '@/types';
 import { DECLINE_REASONS, type DeclineReason } from '@/lib/requests';
+import { useTranslation } from '@/lib/useTranslation';
 
 export { DECLINE_REASONS, type DeclineReason };
 
@@ -30,6 +31,7 @@ export function DeclineReasonModal({
   onClose,
   onConfirmDecline,
 }: DeclineReasonModalProps) {
+  const { tl } = useTranslation();
   const [selectedReason, setSelectedReason] = useState<DeclineReason>(
     DECLINE_REASONS[0]
   );
@@ -75,7 +77,7 @@ export function DeclineReasonModal({
 
           <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
             {/* Required Reason Selector */}
-            <Text style={styles.sectionTitle}>REASON (REQUIRED)</Text>
+            <Text style={styles.sectionTitle}>{tl('REASON (REQUIRED)')}</Text>
 
             <View style={styles.radioGroup}>
               {DECLINE_REASONS.map(reason => {
@@ -108,7 +110,7 @@ export function DeclineReasonModal({
 
             {/* Note to Client */}
             <View style={styles.formGroup}>
-              <Text style={styles.sectionTitle}>NOTE TO CLIENT (OPTIONAL)</Text>
+              <Text style={styles.sectionTitle}>{tl('NOTE TO CLIENT (OPTIONAL)')}</Text>
               <TextInput
                 style={styles.textInput}
                 value={note}
@@ -131,7 +133,7 @@ export function DeclineReasonModal({
           {/* Footer */}
           <View style={styles.footer}>
             <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-              <Text style={styles.backBtnText}>Back</Text>
+              <Text style={styles.backBtnText}>{tl('Back')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.declineBtn, isSubmitting && styles.disabledBtn]}

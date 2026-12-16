@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet, Platform } from 'react-native';
 import { FEATURE_FLAGS } from '@/lib/feature-flags';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface PushPermissionModalProps {
   visible: boolean;
@@ -31,6 +32,7 @@ export function PushPermissionModal({
   onClose,
   onSubscribed,
 }: PushPermissionModalProps) {
+  const { tl } = useTranslation();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -90,7 +92,7 @@ export function PushPermissionModal({
 
           {needsIosInstall ? (
             <View style={styles.iosBox}>
-              <Text style={styles.iosHeading}>Install Keystone on iOS / iPadOS First</Text>
+              <Text style={styles.iosHeading}>{tl('Install Keystone on iOS / iPadOS First')}</Text>
               <Text style={styles.iosStep}>1. Tap the Share button (⎙) in Safari.</Text>
               <Text style={styles.iosStep}>2. Choose “Add to Home Screen”.</Text>
               <Text style={styles.iosStep}>3. Open Keystone from your Home Screen, then tap Enable Push.</Text>
@@ -121,7 +123,7 @@ export function PushPermissionModal({
               </TouchableOpacity>
             )}
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={styles.closeBtnText}>Not Now</Text>
+              <Text style={styles.closeBtnText}>{tl('Not Now')}</Text>
             </TouchableOpacity>
           </View>
         </View>

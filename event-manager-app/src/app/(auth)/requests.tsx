@@ -65,7 +65,7 @@ const NETWORK_PROVIDERS = [
 
 export default function NoticeboardScreen() {
   const { isMobile, isTablet, isDesktop } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -180,14 +180,14 @@ export default function NoticeboardScreen() {
               setThreadVisible(true);
             }}
           >
-            <Text style={{ color: '#F5A623', fontSize: 11, fontWeight: '700' }}>Chat</Text>
+            <Text style={{ color: '#F5A623', fontSize: 11, fontWeight: '700' }}>{tl('Chat')}</Text>
           </TouchableOpacity>
           {r.status === 'open' && (
             <TouchableOpacity
               style={{ backgroundColor: '#10B981', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 6 }}
               onPress={() => setAcceptModalRequest(r)}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>Accept</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>{tl('Accept')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -429,7 +429,7 @@ export default function NoticeboardScreen() {
               Active Tier Rate: {rewardRate * 100}%
             </Text>
           </View>
-          <Text style={styles.heroTitle}>Event Services Bulletin</Text>
+          <Text style={styles.heroTitle}>{tl('Event Services Bulletin')}</Text>
           <Text style={styles.heroSubtitle}>
             Accept verified incoming gig requests into your calendar or dispatch required vendor work orders.
           </Text>
@@ -589,7 +589,7 @@ export default function NoticeboardScreen() {
       {/* NOTICEBOARD LIST */}
       {loading ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.loadingText}>Loading noticeboard bulletin...</Text>
+          <Text style={styles.loadingText}>{tl('Loading noticeboard bulletin...')}</Text>
         </View>
       ) : filteredItems.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -695,12 +695,12 @@ export default function NoticeboardScreen() {
                     <View style={styles.statusPipeline}>
                       {/* Step 1: Dispatched — always active */}
                       <View style={[styles.statusPipelineStep, styles.statusPipelineStepActive]}>
-                        <Text style={[styles.statusPipelineStepText, { color: '#F5A623' }]}>Dispatched</Text>
+                        <Text style={[styles.statusPipelineStepText, { color: '#F5A623' }]}>{tl('Dispatched')}</Text>
                       </View>
                       <Text style={styles.statusPipelineArrow}>›</Text>
                       {/* Step 2: Under Review */}
                       <View style={[styles.statusPipelineStep, isUnderReview && styles.statusPipelineStepActive]}>
-                        <Text style={[styles.statusPipelineStepText, isUnderReview ? { color: '#F5A623' } : { color: '#94A3B8' }]}>Under Review</Text>
+                        <Text style={[styles.statusPipelineStepText, isUnderReview ? { color: '#F5A623' } : { color: '#94A3B8' }]}>{tl('Under Review')}</Text>
                       </View>
                       <Text style={styles.statusPipelineArrow}>›</Text>
                       {/* Step 3: Accepted / Rejected */}
@@ -723,7 +723,7 @@ export default function NoticeboardScreen() {
                 {/* Payout & Referral Reward Banner */}
                 <View style={styles.pricingBanner}>
                   <View>
-                    <Text style={styles.priceLabel}>Estimated Budget</Text>
+                    <Text style={styles.priceLabel}>{tl('Estimated Budget')}</Text>
                     <Text style={styles.priceValue}>${item.estimatedAmount.toFixed(2)}</Text>
                   </View>
                   {isIncoming && (
@@ -751,7 +751,7 @@ export default function NoticeboardScreen() {
                       onPress={() => setCounterModalRequest(item)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.counterButtonText}>Counter</Text>
+                      <Text style={styles.counterButtonText}>{tl('Counter')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -759,7 +759,7 @@ export default function NoticeboardScreen() {
                       onPress={() => setDeclineModalRequest(item)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.declineButtonText}>Decline</Text>
+                      <Text style={styles.declineButtonText}>{tl('Decline')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -848,13 +848,13 @@ export default function NoticeboardScreen() {
             <View style={styles.modalCard}>
               <View style={styles.modalGrabBar} />
 
-              <Text style={styles.modalTitle}>Create Service Request / Work Order</Text>
+              <Text style={styles.modalTitle}>{tl('Create Service Request / Work Order')}</Text>
               <Text style={styles.modalSubtitle}>
                 Dispatch an event service requirement to verified network partners or broadcast to the entire pool.
               </Text>
 
               {/* Quick Template Chips */}
-              <Text style={styles.fieldSectionLabel}>Quick Template Services</Text>
+              <Text style={styles.fieldSectionLabel}>{tl('Quick Template Services')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.templateScroll}>
                 {POPULAR_TEMPLATES.map(tpl => (
                   <TouchableOpacity
@@ -945,7 +945,7 @@ export default function NoticeboardScreen() {
 
               {/* Target Provider */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Target Provider / Dispatch Destination</Text>
+                <Text style={styles.inputLabel}>{tl('Target Provider / Dispatch Destination')}</Text>
                 {NETWORK_PROVIDERS.map(prov => (
                   <TouchableOpacity
                     key={prov}
@@ -963,13 +963,13 @@ export default function NoticeboardScreen() {
               {/* Interactive Calendar Date Picker Selector */}
               <View style={styles.inputGroup}>
                 <View style={styles.dateLabelRow}>
-                  <Text style={styles.inputLabel}>Scheduled Date *</Text>
+                  <Text style={styles.inputLabel}>{tl('Scheduled Date *')}</Text>
                   <TouchableOpacity
                     onPress={() => setDatePickerVisible(true)}
                     style={styles.openPickerLink}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.openPickerLinkText}>Open Month Grid 📅</Text>
+                    <Text style={styles.openPickerLinkText}>{tl('Open Month Grid 📅')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -997,7 +997,7 @@ export default function NoticeboardScreen() {
                     </View>
                   </View>
                   <View style={styles.changeDatePill}>
-                    <Text style={styles.changeDatePillText}>Change Date</Text>
+                    <Text style={styles.changeDatePillText}>{tl('Change Date')}</Text>
                   </View>
                 </TouchableOpacity>
 
@@ -1041,7 +1041,7 @@ export default function NoticeboardScreen() {
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Estimated Budget ($) *</Text>
+                <Text style={styles.inputLabel}>{tl('Estimated Budget ($) *')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={budget}
@@ -1054,7 +1054,7 @@ export default function NoticeboardScreen() {
 
               <View style={styles.twoColRow}>
                 <View style={[styles.inputGroup, { flex: 1 }]}>
-                  <Text style={styles.inputLabel}>Start Time (HH:MM)</Text>
+                  <Text style={styles.inputLabel}>{tl('Start Time (HH:MM)')}</Text>
                   <TextInput
                     style={styles.textInput}
                     value={startTime}
@@ -1065,7 +1065,7 @@ export default function NoticeboardScreen() {
                 </View>
 
                 <View style={[styles.inputGroup, { flex: 1 }]}>
-                  <Text style={styles.inputLabel}>End Time (HH:MM)</Text>
+                  <Text style={styles.inputLabel}>{tl('End Time (HH:MM)')}</Text>
                   <TextInput
                     style={styles.textInput}
                     value={endTime}
@@ -1078,7 +1078,7 @@ export default function NoticeboardScreen() {
 
               {/* Notes */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Scope & Requirements</Text>
+                <Text style={styles.inputLabel}>{tl('Scope & Requirements')}</Text>
                 <TextInput
                   style={[styles.textInput, styles.textArea]}
                   value={notes}
@@ -1096,7 +1096,7 @@ export default function NoticeboardScreen() {
                   style={styles.modalCancelBtn}
                   onPress={() => setCreateModalVisible(false)}
                 >
-                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                  <Text style={styles.modalCancelBtnText}>{tl('Cancel')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -1104,7 +1104,7 @@ export default function NoticeboardScreen() {
                   onPress={handleCreateWorkOrder}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.modalSubmitBtnText}>Dispatch Work Order</Text>
+                  <Text style={styles.modalSubmitBtnText}>{tl('Dispatch Work Order')}</Text>
                 </TouchableOpacity>
               </View>
             </View>

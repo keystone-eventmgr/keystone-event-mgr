@@ -14,7 +14,7 @@ const mockBookings: Booking[] = [
 
 export default function BookingsScreen() {
   const [bookings] = useState<Booking[]>(mockBookings);
-  const { t, formatDate: formatLocDate } = useTranslation();
+  const { t, formatDate: formatLocDate, tl } = useTranslation();
 
   const formatDate = (date: Date) => formatLocDate(date);
 
@@ -34,7 +34,7 @@ export default function BookingsScreen() {
       
       {bookings.length === 0 ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>No bookings yet</Text>
+          <Text style={styles.emptyText}>{tl('No bookings yet')}</Text>
         </View>
       ) : (
         <FlatList

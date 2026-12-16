@@ -51,7 +51,7 @@ type SectionKey =
 
 export default function ProfileScreen() {
   const { isMobile } = useResponsive();
-  const { t, localizeCategory } = useTranslation();
+  const { t, localizeCategory, tl } = useTranslation();
   const currentUser = getAuth.getCurrentUser();
 
   const [profile, setProfile] = useState<UserProfileData>(() => {
@@ -703,7 +703,7 @@ export default function ProfileScreen() {
 
                 <View style={[styles.row2Col, isMobile && styles.colStack]}>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>WhatsApp Number</Text>
+                    <Text style={styles.fieldLabel}>{tl('WhatsApp Number')}</Text>
                     <TextInput
                       style={styles.input}
                       value={profile.socialLinks.whatsappNumber}
@@ -721,7 +721,7 @@ export default function ProfileScreen() {
                     />
                   </View>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>X (Twitter)</Text>
+                    <Text style={styles.fieldLabel}>{tl('X (Twitter)')}</Text>
                     <TextInput
                       style={[
                         styles.input,
@@ -787,7 +787,7 @@ export default function ProfileScreen() {
                         )
                       }
                     >
-                      <Text style={styles.removeChipText}>Remove</Text>
+                      <Text style={styles.removeChipText}>{tl('Remove')}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -826,7 +826,7 @@ export default function ProfileScreen() {
                         style={styles.outlineBtn}
                         onPress={() => setShowPortfolioForm(false)}
                       >
-                        <Text style={styles.outlineBtnText}>Cancel</Text>
+                        <Text style={styles.outlineBtnText}>{tl('Cancel')}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -884,7 +884,7 @@ export default function ProfileScreen() {
                         )
                       }
                     >
-                      <Text style={styles.removeChipText}>Remove</Text>
+                      <Text style={styles.removeChipText}>{tl('Remove')}</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -925,7 +925,7 @@ export default function ProfileScreen() {
                         style={styles.outlineBtn}
                         onPress={() => setShowCertForm(false)}
                       >
-                        <Text style={styles.outlineBtnText}>Cancel</Text>
+                        <Text style={styles.outlineBtnText}>{tl('Cancel')}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -1019,7 +1019,7 @@ export default function ProfileScreen() {
                           )
                         }
                       >
-                        <Text style={styles.removeChipText}>Remove</Text>
+                        <Text style={styles.removeChipText}>{tl('Remove')}</Text>
                       </TouchableOpacity>
                     </View>
                   ))

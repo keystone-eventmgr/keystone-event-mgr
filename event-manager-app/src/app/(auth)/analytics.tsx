@@ -11,7 +11,7 @@ import REFERRAL_LIB from '@/lib/referral';
 import { useTranslation } from '@/lib/useTranslation';
 
 export default function AnalyticsScreen() {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const [referralMetrics, setReferralMetrics] = useState<ReferralMetrics | null>(null);
   const [userMetrics, setUserMetrics] = useState<UserMetrics | null>(null);
@@ -47,7 +47,7 @@ export default function AnalyticsScreen() {
   if (loading || !referralMetrics || !userMetrics || !user) {
     return (
       <View style={styles.center}>
-        <Text>Loading analytics...</Text>
+        <Text>{tl('Loading analytics...')}</Text>
       </View>
     );
   }
@@ -74,45 +74,45 @@ export default function AnalyticsScreen() {
       <Stack.Screen options={{ title: t('screen.analytics') }} />
       
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Conversion Funnel</Text>
+        <Text style={styles.sectionTitle}>{tl('Conversion Funnel')}</Text>
         <View style={styles.funnelRow}>
           <View style={styles.funnelItem}>
             <Text style={styles.number}>{referralMetrics.totalReferrals}</Text>
-            <Text style={styles.label}>Total Shares</Text>
+            <Text style={styles.label}>{tl('Total Shares')}</Text>
           </View>
           <Text style={styles.arrow}>→</Text>
           <View style={styles.funnelItem}>
             <Text style={styles.number}>{referralMetrics.convertedReferrals}</Text>
-            <Text style={styles.label}>Conversions</Text>
+            <Text style={styles.label}>{tl('Conversions')}</Text>
           </View>
           <Text style={styles.arrow}>→</Text>
           <View style={styles.funnelItem}>
             <Text style={styles.number}>{conversionRate.toFixed(1)}%</Text>
-            <Text style={styles.label}>Conversion Rate</Text>
+            <Text style={styles.label}>{tl('Conversion Rate')}</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Revenue & Commissions</Text>
+        <Text style={styles.sectionTitle}>{tl('Revenue & Commissions')}</Text>
         <View style={styles.metricsGrid}>
           <View style={styles.metricItem}>
             <Text style={styles.metricValue}>{userMetrics.totalBookings}</Text>
-            <Text style={styles.metricLabel}>Total Bookings</Text>
+            <Text style={styles.metricLabel}>{tl('Total Bookings')}</Text>
           </View>
           <View style={styles.metricItem}>
             <Text style={styles.metricValue}>${userMetrics.revenue.toFixed(2)}</Text>
-            <Text style={styles.metricLabel}>Revenue</Text>
+            <Text style={styles.metricLabel}>{tl('Revenue')}</Text>
           </View>
           <View style={styles.metricItem}>
             <Text style={styles.metricValue}>{userMetrics.completedBookings}</Text>
-            <Text style={styles.metricLabel}>Completed</Text>
+            <Text style={styles.metricLabel}>{tl('Completed')}</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Referral Activity (7 Days)</Text>
+        <Text style={styles.sectionTitle}>{tl('Referral Activity (7 Days)')}</Text>
         <View style={styles.chartContainer}>
           {chartData.map((item, i) => (
             <View key={i} style={styles.barContainer}>
@@ -129,7 +129,7 @@ export default function AnalyticsScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Referral Performance</Text>
+        <Text style={styles.sectionTitle}>{tl('Referral Performance')}</Text>
         <Text style={styles.totalCommission}>
           Total Commission Earned: ${referralMetrics.totalCommissionEarned.toFixed(2)}
         </Text>
@@ -144,12 +144,12 @@ export default function AnalyticsScreen() {
             ))}
           </View>
         ) : (
-          <Text style={styles.noData}>No referral data yet</Text>
+          <Text style={styles.noData}>{tl('No referral data yet')}</Text>
         )}
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Referral Tier Progress</Text>
+        <Text style={styles.sectionTitle}>{tl('Referral Tier Progress')}</Text>
         <Text style={styles.tierInfo}>
           Current: {tier?.toUpperCase()} ({referralCount} referrals)
         </Text>
@@ -164,8 +164,8 @@ export default function AnalyticsScreen() {
         </View>
         
         <View style={styles.tierLabels}>
-          <Text style={styles.tierLabel}>Silver (10)</Text>
-          <Text style={styles.tierLabel}>Gold (50)</Text>
+          <Text style={styles.tierLabel}>{tl('Silver (10)')}</Text>
+          <Text style={styles.tierLabel}>{tl('Gold (50)')}</Text>
         </View>
         
         {tier !== 'gold' && referralCount >= REFERRAL_LIB.REFERRAL_SILVER_THRESHOLD - 5 && (

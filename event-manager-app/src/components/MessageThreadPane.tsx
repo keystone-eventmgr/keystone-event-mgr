@@ -13,6 +13,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export interface ChatMessage {
   id: string;
@@ -40,6 +41,7 @@ export function MessageThreadPane({
   onClose,
   onSendStructuredProposal,
 }: MessageThreadPaneProps) {
+  const { tl } = useTranslation();
   const { isMobile } = useResponsive();
   const [inputText, setInputText] = useState('');
   const [asStructuredChange, setAsStructuredChange] = useState(false);
@@ -139,7 +141,7 @@ export function MessageThreadPane({
               if (msg.sender === 'system') {
                 return (
                   <View key={msg.id} style={styles.systemBubble}>
-                    <Text style={styles.systemBadge}>SYSTEM EVENT</Text>
+                    <Text style={styles.systemBadge}>{tl('SYSTEM EVENT')}</Text>
                     <Text style={styles.systemText}>{msg.text}</Text>
                     <Text style={styles.systemTime}>{msg.timestamp}</Text>
                   </View>

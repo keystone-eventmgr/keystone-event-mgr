@@ -21,7 +21,7 @@ interface CalendarMapGuideProps {
 }
 
 export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps) {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [selectedLoc, setSelectedLoc] = useState<MapEventLocation>(SEED_MAP_LOCATIONS[0]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'pending'>('all');
   const [readAloudMessage, setReadAloudMessage] = useState<string | null>(null);
@@ -83,7 +83,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           accessibilityLabel="Read current destination aloud"
         >
           <Text style={styles.bannerAudioIcon}>🔊</Text>
-          <Text style={styles.bannerAudioText}>Speak</Text>
+          <Text style={styles.bannerAudioText}>{tl('Speak')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -144,7 +144,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <Text style={[styles.districtLabel, { top: 12, left: 16 }]}>CBD / Central</Text>
           <Text style={[styles.districtLabel, { top: 12, right: 16 }]}>East Zone / Indiranagar</Text>
           <Text style={[styles.districtLabel, { bottom: 12, left: 16 }]}>South Zone / Koramangala</Text>
-          <Text style={[styles.districtLabel, { bottom: 12, right: 16 }]}>Tech Corridor / Whitefield</Text>
+          <Text style={[styles.districtLabel, { bottom: 12, right: 16 }]}>{tl('Tech Corridor / Whitefield')}</Text>
 
           {/* Interactive Event Location Pins */}
           {displayedLocations.map((loc, idx) => {
@@ -205,7 +205,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <View style={styles.detailRow}>
             <Text style={styles.detailIcon}>🏢</Text>
             <View style={styles.detailContent}>
-              <Text style={styles.detailHeading}>Venue & Address</Text>
+              <Text style={styles.detailHeading}>{tl('Venue & Address')}</Text>
               <Text style={styles.detailText}>{selectedLoc.venueName}</Text>
               <Text style={styles.detailSubtext}>{selectedLoc.address}, {selectedLoc.city}</Text>
             </View>
@@ -214,7 +214,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <View style={styles.detailRow}>
             <Text style={styles.detailIcon}>🕒</Text>
             <View style={styles.detailContent}>
-              <Text style={styles.detailHeading}>Time & Travel</Text>
+              <Text style={styles.detailHeading}>{tl('Time & Travel')}</Text>
               <Text style={styles.detailText}>
                 {selectedLoc.dayLabel} · {selectedLoc.startTime} – {selectedLoc.endTime}
               </Text>
@@ -239,8 +239,8 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           >
             <Text style={styles.navigateBtnIcon}>🗺️</Text>
             <View style={styles.navigateBtnTextWrapper}>
-              <Text style={styles.primaryNavigateBtnText}>Open in Google Maps</Text>
-              <Text style={styles.primaryNavigateBtnSub}>Tap to start GPS turn-by-turn navigation</Text>
+              <Text style={styles.primaryNavigateBtnText}>{tl('Open in Google Maps')}</Text>
+              <Text style={styles.primaryNavigateBtnSub}>{tl('Tap to start GPS turn-by-turn navigation')}</Text>
             </View>
           </TouchableOpacity>
 
@@ -251,7 +251,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               accessibilityLabel="View full booking details"
             >
               <Text style={styles.actionBtnIcon}>📄</Text>
-              <Text style={styles.detailsButtonText}>View Event Details</Text>
+              <Text style={styles.detailsButtonText}>{tl('View Event Details')}</Text>
             </TouchableOpacity>
           )}
 
@@ -262,7 +262,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               accessibilityLabel="Call venue coordinator"
             >
               <Text style={styles.actionBtnIcon}>📞</Text>
-              <Text style={styles.callButtonText}>Call Coordinator</Text>
+              <Text style={styles.callButtonText}>{tl('Call Coordinator')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -271,7 +271,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               accessibilityLabel="Listen to voice instructions"
             >
               <Text style={styles.actionBtnIcon}>🔊</Text>
-              <Text style={styles.listenButtonText}>Read Aloud</Text>
+              <Text style={styles.listenButtonText}>{tl('Read Aloud')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -280,7 +280,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
       {/* ALL DESTINATIONS TIMELINE LIST */}
       <View style={styles.listSection}>
         <Text style={styles.listSectionTitle}>All Event Stops ({displayedLocations.length})</Text>
-        <Text style={styles.listSectionSubtitle}>Tap any stop to preview location details and start navigation.</Text>
+        <Text style={styles.listSectionSubtitle}>{tl('Tap any stop to preview location details and start navigation.')}</Text>
 
         {displayedLocations.map((loc, idx) => {
           const isSelected = selectedLoc.id === loc.id;

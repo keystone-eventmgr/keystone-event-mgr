@@ -46,7 +46,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
 export default function AdminSidebar() {
   const pathname = usePathname();
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const inferredTier: AdminTierMode = pathname.includes('master-categories')
     ? 'master'
     : 'partner';
@@ -79,7 +79,7 @@ export default function AdminSidebar() {
         <View style={styles.mobileTopRow}>
           <View>
             <Text style={styles.brandTitle}>Brightbook</Text>
-            <Text style={styles.brandSubtitle}>ADMIN CONSOLE</Text>
+            <Text style={styles.brandSubtitle}>{tl('ADMIN CONSOLE')}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <LanguageSwitcher compact />
@@ -120,7 +120,7 @@ export default function AdminSidebar() {
         <Text style={styles.brandTitle}>Brightbook</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
           <View style={styles.adminConsoleBadge}>
-            <Text style={styles.brandSubtitle}>ADMIN CONSOLE</Text>
+            <Text style={styles.brandSubtitle}>{tl('ADMIN CONSOLE')}</Text>
           </View>
           <LanguageSwitcher compact />
         </View>
@@ -134,7 +134,7 @@ export default function AdminSidebar() {
         testID="admin-switch-to-partner"
       >
         <Text style={styles.partnerSwitchIcon}>‹</Text>
-        <Text style={styles.partnerSwitchText}>Back to Partner</Text>
+        <Text style={styles.partnerSwitchText}>{tl('Back to Partner')}</Text>
       </TouchableOpacity>
 
       {/* Master Admin vs Partner Admin Tier Switcher */}
@@ -195,7 +195,7 @@ export default function AdminSidebar() {
       {/* Organization Footer */}
       <View style={styles.sidebarFooter}>
         <Text style={styles.footerOrgName}>Northwind Events</Text>
-        <Text style={styles.footerPlan}>Business Plan · 14/20</Text>
+        <Text style={styles.footerPlan}>{tl('Business Plan · 14/20')}</Text>
       </View>
     </View>
   );

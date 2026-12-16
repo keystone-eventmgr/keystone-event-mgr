@@ -41,7 +41,7 @@ export default function AdminCategoriesManager({
   ownerId = 'user-001',
 }: AdminCategoriesManagerProps) {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const isMaster = scope === 'master';
 
   const [categories, setCategories] = useState<AdminCategoryRecord[]>([]);
@@ -351,15 +351,15 @@ export default function AdminCategoriesManager({
         <View style={styles.statsStrip}>
           <View style={styles.statChip}>
             <Text style={styles.statVal}>{categories.length}</Text>
-            <Text style={styles.statLbl}>Categories</Text>
+            <Text style={styles.statLbl}>{tl('Categories')}</Text>
           </View>
           <View style={styles.statChip}>
             <Text style={styles.statVal}>{subcategories.length}</Text>
-            <Text style={styles.statLbl}>Sub-categories</Text>
+            <Text style={styles.statLbl}>{tl('Sub-categories')}</Text>
           </View>
           <View style={styles.statChip}>
             <Text style={styles.statVal}>{activeCategoriesCount}</Text>
-            <Text style={styles.statLbl}>Active</Text>
+            <Text style={styles.statLbl}>{tl('Active')}</Text>
           </View>
         </View>
       </View>
@@ -423,7 +423,7 @@ export default function AdminCategoriesManager({
       {filteredCategories.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyIcon}>{isMaster ? '🗂️' : '🏷️'}</Text>
-          <Text style={styles.emptyTitle}>No categories found</Text>
+          <Text style={styles.emptyTitle}>{tl('No categories found')}</Text>
           <Text style={styles.emptySub}>
             Try clearing your search filter or click &ldquo;+ Add Category&rdquo; to create one.
           </Text>
@@ -497,7 +497,7 @@ export default function AdminCategoriesManager({
                       style={styles.actionChip}
                       onPress={() => openEditCategory(cat)}
                     >
-                      <Text style={styles.actionChipText}>Edit</Text>
+                      <Text style={styles.actionChipText}>{tl('Edit')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.actionChip, styles.deleteChip]}
@@ -505,7 +505,7 @@ export default function AdminCategoriesManager({
                         setDeleteConfirm({ kind: 'category', id: cat.id, label: cat.title })
                       }
                     >
-                      <Text style={styles.deleteChipText}>Delete</Text>
+                      <Text style={styles.deleteChipText}>{tl('Delete')}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -565,7 +565,7 @@ export default function AdminCategoriesManager({
                                 style={styles.subActionBtn}
                                 onPress={() => openEditSubcategory(sub)}
                               >
-                                <Text style={styles.subActionText}>Edit</Text>
+                                <Text style={styles.subActionText}>{tl('Edit')}</Text>
                               </TouchableOpacity>
                               <TouchableOpacity
                                 style={[styles.subActionBtn, styles.subDeleteBtn]}
@@ -577,7 +577,7 @@ export default function AdminCategoriesManager({
                                   })
                                 }
                               >
-                                <Text style={styles.subDeleteText}>Delete</Text>
+                                <Text style={styles.subDeleteText}>{tl('Delete')}</Text>
                               </TouchableOpacity>
                             </View>
                           </View>
@@ -607,7 +607,7 @@ export default function AdminCategoriesManager({
                 : `Create ${isMaster ? 'Master' : 'Partner'} Category`}
             </Text>
 
-            <Text style={styles.fieldLabel}>Icon</Text>
+            <Text style={styles.fieldLabel}>{tl('Icon')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.iconRow}>
               {ICON_PRESETS.map((ic) => (
                 <TouchableOpacity
@@ -620,7 +620,7 @@ export default function AdminCategoriesManager({
               ))}
             </ScrollView>
 
-            <Text style={styles.fieldLabel}>Category Name *</Text>
+            <Text style={styles.fieldLabel}>{tl('Category Name *')}</Text>
             <TextInput
               style={styles.input}
               placeholder="e.g., Stage & Audiovisual Production"
@@ -632,7 +632,7 @@ export default function AdminCategoriesManager({
               }}
             />
 
-            <Text style={styles.fieldLabel}>Description</Text>
+            <Text style={styles.fieldLabel}>{tl('Description')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder="Brief scope summary for this category..."
@@ -643,7 +643,7 @@ export default function AdminCategoriesManager({
             />
 
             <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>Active in Catalog</Text>
+              <Text style={styles.switchLabel}>{tl('Active in Catalog')}</Text>
               <Switch value={catActive} onValueChange={setCatActive} />
             </View>
 
@@ -654,7 +654,7 @@ export default function AdminCategoriesManager({
                 style={styles.modalCancelBtn}
                 onPress={() => setCatModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveCategory}>
                 <Text style={styles.modalSaveText}>
@@ -679,7 +679,7 @@ export default function AdminCategoriesManager({
               {editingSubcategory ? 'Edit Sub-category' : 'Add Sub-category'}
             </Text>
 
-            <Text style={styles.fieldLabel}>Sub-category Name *</Text>
+            <Text style={styles.fieldLabel}>{tl('Sub-category Name *')}</Text>
             <TextInput
               style={styles.input}
               placeholder="e.g., 4K LED Video Wall Setup"
@@ -691,7 +691,7 @@ export default function AdminCategoriesManager({
               }}
             />
 
-            <Text style={styles.fieldLabel}>Default Base Rate (₹) *</Text>
+            <Text style={styles.fieldLabel}>{tl('Default Base Rate (₹) *')}</Text>
             <TextInput
               style={styles.input}
               placeholder="50000"
@@ -704,7 +704,7 @@ export default function AdminCategoriesManager({
               }}
             />
 
-            <Text style={styles.fieldLabel}>Scope Description</Text>
+            <Text style={styles.fieldLabel}>{tl('Scope Description')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder="Deliverables, gear included, setup hours..."
@@ -715,7 +715,7 @@ export default function AdminCategoriesManager({
             />
 
             <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>Active Service</Text>
+              <Text style={styles.switchLabel}>{tl('Active Service')}</Text>
               <Switch value={subActive} onValueChange={setSubActive} />
             </View>
 
@@ -726,7 +726,7 @@ export default function AdminCategoriesManager({
                 style={styles.modalCancelBtn}
                 onPress={() => setSubModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.modalSaveBtn} onPress={handleSaveSubcategory}>
                 <Text style={styles.modalSaveText}>
@@ -747,7 +747,7 @@ export default function AdminCategoriesManager({
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Import from Master Categories</Text>
+            <Text style={styles.modalTitle}>{tl('Import from Master Categories')}</Text>
             <Text style={styles.modalSub}>
               Select a Master Admin category to clone into your Partner catalog with all nested sub-categories.
             </Text>
@@ -765,7 +765,7 @@ export default function AdminCategoriesManager({
                       {mc.description}
                     </Text>
                   </View>
-                  <Text style={styles.cloneCta}>Import +</Text>
+                  <Text style={styles.cloneCta}>{tl('Import +')}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -773,7 +773,7 @@ export default function AdminCategoriesManager({
               style={[styles.modalCancelBtn, { marginTop: 12 }]}
               onPress={() => setCloneModalVisible(false)}
             >
-              <Text style={styles.modalCancelText}>Close</Text>
+              <Text style={styles.modalCancelText}>{tl('Close')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -802,13 +802,13 @@ export default function AdminCategoriesManager({
                 style={styles.modalCancelBtn}
                 onPress={() => setDeleteConfirm(null)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalSaveBtn, styles.modalDeleteBtn]}
                 onPress={handleConfirmDelete}
               >
-                <Text style={styles.modalDeleteText}>Delete Permanently</Text>
+                <Text style={styles.modalDeleteText}>{tl('Delete Permanently')}</Text>
               </TouchableOpacity>
             </View>
           </View>

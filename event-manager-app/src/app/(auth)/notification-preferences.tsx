@@ -35,7 +35,7 @@ import { getAuth } from '@/lib/auth';
 
 export default function NotificationPreferencesScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [state, setState] = useState<NotificationPreferencesState>(INITIAL_PREFERENCES_STATE);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [pushModalVisible, setPushModalVisible] = useState(false);
@@ -106,7 +106,7 @@ export default function NotificationPreferencesScreen() {
                 onPress={handleSave}
                 activeOpacity={0.8}
               >
-                <Text style={styles.saveBtnText}>Save changes</Text>
+                <Text style={styles.saveBtnText}>{tl('Save changes')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -123,11 +123,11 @@ export default function NotificationPreferencesScreen() {
             <View style={styles.leftCol}>
               <View style={styles.gridCard}>
                 <View style={styles.tableHeaderRow}>
-                  <Text style={styles.colHeaderEvent}>Notify me about</Text>
+                  <Text style={styles.colHeaderEvent}>{tl('Notify me about')}</Text>
                   <View style={styles.channelsHeaderRow}>
-                    <Text style={styles.colHeaderChannel}>In app</Text>
-                    <Text style={styles.colHeaderChannel}>Email</Text>
-                    <Text style={styles.colHeaderChannel}>Mobile push</Text>
+                    <Text style={styles.colHeaderChannel}>{tl('In app')}</Text>
+                    <Text style={styles.colHeaderChannel}>{tl('Email')}</Text>
+                    <Text style={styles.colHeaderChannel}>{tl('Mobile push')}</Text>
                   </View>
                 </View>
 
@@ -204,7 +204,7 @@ export default function NotificationPreferencesScreen() {
               {/* QUIET HOURS CARD */}
               <View style={styles.sideCard}>
                 <View style={styles.sideCardHeader}>
-                  <Text style={styles.sideCardTitle}>Quiet hours</Text>
+                  <Text style={styles.sideCardTitle}>{tl('Quiet hours')}</Text>
                 </View>
 
                 <TouchableOpacity
@@ -212,7 +212,7 @@ export default function NotificationPreferencesScreen() {
                   onPress={toggleQuietHours}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.switchLabel}>Pause push notifications</Text>
+                  <Text style={styles.switchLabel}>{tl('Pause push notifications')}</Text>
                   <View
                     style={[
                       styles.toggleTrack,
@@ -230,7 +230,7 @@ export default function NotificationPreferencesScreen() {
 
                 <View style={styles.timeInputsRow}>
                   <View style={styles.timeInputCol}>
-                    <Text style={styles.timeInputLabel}>From</Text>
+                    <Text style={styles.timeInputLabel}>{tl('From')}</Text>
                     <TextInput
                       style={styles.timeInput}
                       value={state.quietHours.startTime}
@@ -247,7 +247,7 @@ export default function NotificationPreferencesScreen() {
                   <Text style={styles.timeSeparator}>—</Text>
 
                   <View style={styles.timeInputCol}>
-                    <Text style={styles.timeInputLabel}>Until</Text>
+                    <Text style={styles.timeInputLabel}>{tl('Until')}</Text>
                     <TextInput
                       style={styles.timeInput}
                       value={state.quietHours.endTime}
@@ -270,7 +270,7 @@ export default function NotificationPreferencesScreen() {
               {/* DIGEST CARD */}
               <View style={styles.sideCard}>
                 <View style={styles.sideCardHeader}>
-                  <Text style={styles.sideCardTitle}>Digest</Text>
+                  <Text style={styles.sideCardTitle}>{tl('Digest')}</Text>
                 </View>
 
                 <View style={styles.radioList}>
@@ -327,13 +327,13 @@ export default function NotificationPreferencesScreen() {
                 style={styles.pushSetupBtn}
                 onPress={() => setPushModalVisible(true)}
               >
-                <Text style={styles.pushSetupBtnText}>Enable Device Push</Text>
+                <Text style={styles.pushSetupBtnText}>{tl('Enable Device Push')}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.smartFieldsRow}>
               <View style={styles.smartFieldCol}>
-                <Text style={styles.timeInputLabel}>Default Travel Time (mins)</Text>
+                <Text style={styles.timeInputLabel}>{tl('Default Travel Time (mins)')}</Text>
                 <TextInput
                   style={styles.timeInput}
                   keyboardType="numeric"
@@ -344,7 +344,7 @@ export default function NotificationPreferencesScreen() {
                 />
               </View>
               <View style={styles.smartFieldCol}>
-                <Text style={styles.timeInputLabel}>Arrival Buffer (mins)</Text>
+                <Text style={styles.timeInputLabel}>{tl('Arrival Buffer (mins)')}</Text>
                 <TextInput
                   style={styles.timeInput}
                   keyboardType="numeric"
@@ -356,7 +356,7 @@ export default function NotificationPreferencesScreen() {
               </View>
             </View>
 
-            <Text style={styles.timeInputLabel}>Reminder Delivery Source (Avoid Double Alerts)</Text>
+            <Text style={styles.timeInputLabel}>{tl('Reminder Delivery Source (Avoid Double Alerts)')}</Text>
             <View style={styles.sourceRow}>
               {(
                 [

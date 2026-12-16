@@ -13,6 +13,7 @@ import {
   ScrollView,
 } from 'react-native';
 import type { ServiceRequest } from '@/types';
+import { useTranslation } from '@/lib/useTranslation';
 
 export interface CounterProposalData {
   requestId: string;
@@ -37,6 +38,7 @@ export function CounterOfferModal({
   onClose,
   onSubmitCounter,
 }: CounterOfferModalProps) {
+  const { tl } = useTranslation();
   const [startTime, setStartTime] = useState('14:00');
   const [endTime, setEndTime] = useState('18:00');
   const [price, setPrice] = useState(
@@ -103,7 +105,7 @@ export function CounterOfferModal({
           <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
             {/* Their Terms Banner */}
             <View style={styles.theirTermsCard}>
-              <Text style={styles.termsLabel}>THEIR REQUESTED TERMS</Text>
+              <Text style={styles.termsLabel}>{tl('THEIR REQUESTED TERMS')}</Text>
               <Text style={styles.termsValue}>
                 {request.date ? new Date(request.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Scheduled date'}
                 {' · '}
@@ -114,11 +116,11 @@ export function CounterOfferModal({
             </View>
 
             {/* Your Proposal Section */}
-            <Text style={styles.sectionTitle}>YOUR PROPOSAL</Text>
+            <Text style={styles.sectionTitle}>{tl('YOUR PROPOSAL')}</Text>
 
             <View style={styles.timeRow}>
               <View style={styles.timeInputBox}>
-                <Text style={styles.inputLabel}>PROPOSED START</Text>
+                <Text style={styles.inputLabel}>{tl('PROPOSED START')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={startTime}
@@ -129,7 +131,7 @@ export function CounterOfferModal({
               </View>
 
               <View style={styles.timeInputBox}>
-                <Text style={styles.inputLabel}>PROPOSED END</Text>
+                <Text style={styles.inputLabel}>{tl('PROPOSED END')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={endTime}
@@ -150,7 +152,7 @@ export function CounterOfferModal({
 
             {/* Proposed Price & Validity */}
             <View style={styles.formGroup}>
-              <Text style={styles.inputLabel}>PROPOSED TOTAL PRICE ($)</Text>
+              <Text style={styles.inputLabel}>{tl('PROPOSED TOTAL PRICE ($)')}</Text>
               <TextInput
                 style={styles.textInput}
                 value={price}
@@ -162,13 +164,13 @@ export function CounterOfferModal({
             </View>
 
             <View style={styles.validityBadge}>
-              <Text style={styles.validityLabel}>PROPOSAL VALID UNTIL</Text>
+              <Text style={styles.validityLabel}>{tl('PROPOSAL VALID UNTIL')}</Text>
               <Text style={styles.validityValue}>72 hours from dispatch</Text>
             </View>
 
             {/* Message to Requester */}
             <View style={styles.formGroup}>
-              <Text style={styles.inputLabel}>NOTE TO CLIENT (OPTIONAL)</Text>
+              <Text style={styles.inputLabel}>{tl('NOTE TO CLIENT (OPTIONAL)')}</Text>
               <TextInput
                 style={[styles.textInput, styles.textArea]}
                 value={message}
@@ -191,7 +193,7 @@ export function CounterOfferModal({
           {/* Footer Actions */}
           <View style={styles.footer}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Back</Text>
+              <Text style={styles.cancelBtnText}>{tl('Back')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.submitBtn, submitting && styles.disabledBtn]}

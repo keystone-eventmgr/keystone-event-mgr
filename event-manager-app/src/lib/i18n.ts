@@ -11,6 +11,7 @@ import {
   type LanguageMeta,
   type TranslationKey,
 } from './locales/indian-languages.ts';
+import { UI_PHRASES } from './locales/phrases.ts';
 
 export {
   SUPPORTED_LANGUAGES,
@@ -172,4 +173,55 @@ export function getLocalizedWeekdays(
     t('day.fri', lang),
     t('day.sat', lang),
   ];
+}
+
+const EN_VALUE_TO_KEY: Map<string, TranslationKey> = (() => {
+  const map = new Map<string, TranslationKey>();
+  for (const [k, v] of Object.entries(EN_TRANSLATIONS)) {
+    const norm = v.trim().toLowerCase();
+    if (!map.has(norm)) {
+      map.set(norm, k as TranslationKey);
+    }
+  }
+  return map;
+})();
+
+/**
+ * Deterministically translates a literal English UI phrase using:
+ * 1. Exact match in UI_PHRASES[lang]
+ * 2. Case-insensitive match in EN_TRANSLATIONS -> t(key, lang)
+ * 3. Preserves leading/trailing punctuation (: or *) when matching base phrase
+ */
+export function translateLiteral(
+  text: string,
+  lang: LanguageCode = currentLanguage
+): string {
+  if (!text || lang === 'en') return text;
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+
+  const pack = UI_PHRASES[lang];
+  if (pack && pack[trimmed]) {
+    return pack[trimmed];
+  }
+
+  const lower = trimmed.toLowerCase();
+  const key = EN_VALUE_TO_KEY.get(lower);
+  if (key) {
+    return t(key, lang);
+  }
+
+  // Try stripping trailing ':' or ' *'
+  if (trimmed.endsWith(':')) {
+    const base = trimmed.slice(0, -1).trim();
+    const baseTranslated = translateLiteral(base, lang);
+    if (baseTranslated !== base) return `${baseTranslated}:`;
+  }
+  if (trimmed.endsWith(' *')) {
+    const base = trimmed.slice(0, -2).trim();
+    const baseTranslated = translateLiteral(base, lang);
+    if (baseTranslated !== base) return `${baseTranslated} *`;
+  }
+
+  return text;
 }

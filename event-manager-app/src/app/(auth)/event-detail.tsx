@@ -47,7 +47,7 @@ import { CancelEventModal } from '@/components/CancelEventModal';
 
 export default function EventDetailScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [eventData, setEventData] = useState<EventDetailData>(SEED_EVENT_DETAIL);
 
   // Reschedule Modal State
@@ -173,7 +173,7 @@ export default function EventDetailScreen() {
             accessibilityLabel="Return to Calendar"
           >
             <Text style={styles.frozenBackIcon}>‹</Text>
-            <Text style={styles.frozenBackText}>Calendar</Text>
+            <Text style={styles.frozenBackText}>{tl('Calendar')}</Text>
           </TouchableOpacity>
 
           <View style={styles.frozenHeaderTitleBlock}>
@@ -195,7 +195,7 @@ export default function EventDetailScreen() {
               accessibilityLabel="Open in Google Maps"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🗺️</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextMap}>Map</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextMap}>{tl('Map')}</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -207,7 +207,7 @@ export default function EventDetailScreen() {
               accessibilityLabel="Call client"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>📞</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextCall}>Call</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextCall}>{tl('Call')}</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -219,7 +219,7 @@ export default function EventDetailScreen() {
               accessibilityLabel="Read aloud"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🔊</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextSpeak}>Speak</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextSpeak}>{tl('Speak')}</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -240,7 +240,7 @@ export default function EventDetailScreen() {
                 <Text style={styles.accessibleVenueIcon}>📍</Text>
               </View>
               <View style={styles.accessibleVenueInfo}>
-                <Text style={styles.accessibleVenueTitle}>Event Destination</Text>
+                <Text style={styles.accessibleVenueTitle}>{tl('Event Destination')}</Text>
                 <Text style={styles.accessibleVenueAddress}>{eventData.location}</Text>
                 <Text style={styles.accessibleVenueTime}>
                   🕒 {eventData.dateStr} · {eventData.timeWindow} · Client: {eventData.overview.requester}
@@ -256,8 +256,8 @@ export default function EventDetailScreen() {
               >
                 <Text style={styles.venueNavigatePrimaryIcon}>🗺️</Text>
                 <View style={styles.venueNavigateTextWrapper}>
-                  <Text style={styles.venueNavigatePrimaryTitle}>Open in Google Maps</Text>
-                  <Text style={styles.venueNavigatePrimarySub}>Tap to start GPS turn-by-turn navigation</Text>
+                  <Text style={styles.venueNavigatePrimaryTitle}>{tl('Open in Google Maps')}</Text>
+                  <Text style={styles.venueNavigatePrimarySub}>{tl('Tap to start GPS turn-by-turn navigation')}</Text>
                 </View>
               </TouchableOpacity>
 
@@ -267,7 +267,7 @@ export default function EventDetailScreen() {
                 accessibilityLabel="Call client coordinator"
               >
                 <Text style={styles.venueActionIcon}>📞</Text>
-                <Text style={styles.venueCallBtnText}>Call Client</Text>
+                <Text style={styles.venueCallBtnText}>{tl('Call Client')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -276,7 +276,7 @@ export default function EventDetailScreen() {
                 accessibilityLabel="Read event aloud"
               >
                 <Text style={styles.venueActionIcon}>🔊</Text>
-                <Text style={styles.venueSpeakBtnText}>Read Aloud</Text>
+                <Text style={styles.venueSpeakBtnText}>{tl('Read Aloud')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -339,7 +339,7 @@ export default function EventDetailScreen() {
                   onPress={() => setRescheduleModalVisible(true)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.rescheduleBtnText}>Reschedule</Text>
+                  <Text style={styles.rescheduleBtnText}>{tl('Reschedule')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -347,7 +347,7 @@ export default function EventDetailScreen() {
                   onPress={() => setCancelModalVisible(true)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                  <Text style={styles.cancelBtnText}>{tl('Cancel')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -364,11 +364,11 @@ export default function EventDetailScreen() {
             <View style={styles.leftColumn}>
               {/* 1. OVERVIEW CARD */}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>Overview</Text>
+                <Text style={styles.cardTitle}>{tl('Overview')}</Text>
 
                 <View style={styles.overviewRows}>
                   <View style={styles.overviewRow}>
-                    <Text style={styles.overviewLabel}>Requester</Text>
+                    <Text style={styles.overviewLabel}>{tl('Requester')}</Text>
                     <View style={styles.overviewValueGroup}>
                       <Text style={styles.overviewValueBold}>
                         {eventData.overview.requester}
@@ -377,32 +377,32 @@ export default function EventDetailScreen() {
                         style={styles.inlineActionLink}
                         onPress={() => router.push('/(auth)/messages' as any)}
                       >
-                        <Text style={styles.inlineActionLinkText}>Message</Text>
+                        <Text style={styles.inlineActionLinkText}>{tl('Message')}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
 
                   <View style={styles.overviewRow}>
-                    <Text style={styles.overviewLabel}>Provider</Text>
+                    <Text style={styles.overviewLabel}>{tl('Provider')}</Text>
                     <View style={styles.overviewValueGroup}>
                       <Text style={styles.overviewValueBold}>
                         {eventData.overview.provider}
                       </Text>
                       <View style={styles.savedPartnerTag}>
-                        <Text style={styles.savedPartnerTagText}>Saved partner</Text>
+                        <Text style={styles.savedPartnerTagText}>{tl('Saved partner')}</Text>
                       </View>
                     </View>
                   </View>
 
                   <View style={styles.overviewRow}>
-                    <Text style={styles.overviewLabel}>Scope</Text>
+                    <Text style={styles.overviewLabel}>{tl('Scope')}</Text>
                     <Text style={styles.overviewValueText}>
                       {eventData.overview.scope}
                     </Text>
                   </View>
 
                   <View style={[styles.overviewRow, styles.noBorderBottom]}>
-                    <Text style={styles.overviewLabel}>Price</Text>
+                    <Text style={styles.overviewLabel}>{tl('Price')}</Text>
                     <View>
                       <Text style={styles.priceHighlight}>
                         {formatINR(eventData.overview.price)}
@@ -418,8 +418,8 @@ export default function EventDetailScreen() {
               {/* 2. STATUS TIMELINE CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Status timeline</Text>
-                  <Text style={styles.cardHeaderSub}>Booking lifecycle</Text>
+                  <Text style={styles.cardTitle}>{tl('Status timeline')}</Text>
+                  <Text style={styles.cardHeaderSub}>{tl('Booking lifecycle')}</Text>
                 </View>
 
                 <View style={styles.timelineList}>
@@ -489,11 +489,11 @@ export default function EventDetailScreen() {
               {/* 3. CONVERSATION CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Conversation</Text>
+                  <Text style={styles.cardTitle}>{tl('Conversation')}</Text>
                   <TouchableOpacity
                     onPress={() => router.push('/(auth)/messages' as any)}
                   >
-                    <Text style={styles.openThreadLink}>Open thread →</Text>
+                    <Text style={styles.openThreadLink}>{tl('Open thread →')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -512,7 +512,7 @@ export default function EventDetailScreen() {
                     onPress={() => router.push('/(auth)/messages' as any)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.openThreadBtnText}>Open thread</Text>
+                    <Text style={styles.openThreadBtnText}>{tl('Open thread')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -523,7 +523,7 @@ export default function EventDetailScreen() {
               {/* 4. ATTENDEES AND ASSIGNMENTS CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Attendees and assignments</Text>
+                  <Text style={styles.cardTitle}>{tl('Attendees and assignments')}</Text>
                 </View>
 
                 <View style={styles.attendeesList}>
@@ -565,12 +565,12 @@ export default function EventDetailScreen() {
 
               {/* 5. PAYMENT BREAKDOWN CARD */}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>Payment</Text>
+                <Text style={styles.cardTitle}>{tl('Payment')}</Text>
 
                 <View style={styles.paymentRows}>
                   <View style={styles.paymentRow}>
                     <View>
-                      <Text style={styles.paymentLabel}>Deposit (50%)</Text>
+                      <Text style={styles.paymentLabel}>{tl('Deposit (50%)')}</Text>
                       <Text style={styles.paymentSub}>{eventData.payment.depositNote}</Text>
                     </View>
                     <View style={styles.paidPill}>
@@ -580,7 +580,7 @@ export default function EventDetailScreen() {
 
                   <View style={[styles.paymentRow, styles.noBorderBottom]}>
                     <View>
-                      <Text style={styles.paymentLabel}>Balance</Text>
+                      <Text style={styles.paymentLabel}>{tl('Balance')}</Text>
                       <Text style={styles.paymentSub}>{eventData.payment.balanceNote}</Text>
                     </View>
                     <View style={styles.duePill}>
@@ -597,7 +597,7 @@ export default function EventDetailScreen() {
               {/* 6. FILES ATTACHMENTS CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Files</Text>
+                  <Text style={styles.cardTitle}>{tl('Files')}</Text>
                   <TouchableOpacity
                     style={styles.addFileTrigger}
                     onPress={() => setAddFileModalVisible(true)}
@@ -622,7 +622,7 @@ export default function EventDetailScreen() {
                         onPress={() => showNotification(`Downloading ${file.name}...`)}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.downloadBtnText}>Download</Text>
+                        <Text style={styles.downloadBtnText}>{tl('Download')}</Text>
                       </TouchableOpacity>
                     </View>
                   ))}
@@ -649,14 +649,14 @@ export default function EventDetailScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Propose Reschedule</Text>
+            <Text style={styles.modalTitle}>{tl('Propose Reschedule')}</Text>
             <Text style={styles.modalSubtitle}>
               Propose an alternate date and time window to {eventData.overview.requester}.
               Your schedule will be updated once they confirm.
             </Text>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Proposed Date</Text>
+              <Text style={styles.modalLabel}>{tl('Proposed Date')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={proposedDate}
@@ -666,7 +666,7 @@ export default function EventDetailScreen() {
             </View>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Proposed Time Window</Text>
+              <Text style={styles.modalLabel}>{tl('Proposed Time Window')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={proposedTime}
@@ -676,7 +676,7 @@ export default function EventDetailScreen() {
             </View>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Note to Counterparty</Text>
+              <Text style={styles.modalLabel}>{tl('Note to Counterparty')}</Text>
               <TextInput
                 style={[styles.modalInput, styles.modalTextArea]}
                 value={rescheduleNote}
@@ -692,13 +692,13 @@ export default function EventDetailScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setRescheduleModalVisible(false)}
               >
-                <Text style={styles.modalCancelBtnText}>Dismiss</Text>
+                <Text style={styles.modalCancelBtnText}>{tl('Dismiss')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmBtn}
                 onPress={handleConfirmReschedule}
               >
-                <Text style={styles.modalConfirmBtnText}>Propose New Time</Text>
+                <Text style={styles.modalConfirmBtnText}>{tl('Propose New Time')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -732,13 +732,13 @@ export default function EventDetailScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Attach File</Text>
+            <Text style={styles.modalTitle}>{tl('Attach File')}</Text>
             <Text style={styles.modalSubtitle}>
               Add venue specifications, technical riders, or contracts to this booking.
             </Text>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Document Name</Text>
+              <Text style={styles.modalLabel}>{tl('Document Name')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={newFileName}
@@ -753,13 +753,13 @@ export default function EventDetailScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setAddFileModalVisible(false)}
               >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmBtn}
                 onPress={handleAddFile}
               >
-                <Text style={styles.modalConfirmBtnText}>Add Document</Text>
+                <Text style={styles.modalConfirmBtnText}>{tl('Add Document')}</Text>
               </TouchableOpacity>
             </View>
           </View>

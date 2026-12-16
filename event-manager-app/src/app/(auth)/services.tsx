@@ -30,7 +30,7 @@ import {
 
 export default function ServicesScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
 
   // State
   const [catalog, setCatalog] = useState<PartnerCatalogItem[]>(INITIAL_PARTNER_CATALOG);
@@ -166,7 +166,7 @@ export default function ServicesScreen() {
           activeOpacity={0.8}
           testID="partner-add-service-btn"
         >
-          <Text style={styles.addServiceBtnText}>Add service</Text>
+          <Text style={styles.addServiceBtnText}>{tl('Add service')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -176,7 +176,7 @@ export default function ServicesScreen() {
         <View style={styles.columnHalf}>
           {/* CARD 1: Your catalog */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Your catalog</Text>
+            <Text style={styles.cardTitle}>{tl('Your catalog')}</Text>
 
             <View style={styles.catalogList}>
               {catalog.map((item) => {
@@ -212,7 +212,7 @@ export default function ServicesScreen() {
                         onPress={() => handleSelectServiceForEdit(item)}
                         testID={`partner-edit-service-${item.id}`}
                       >
-                        <Text style={styles.editItemBtnText}>Edit</Text>
+                        <Text style={styles.editItemBtnText}>{tl('Edit')}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -226,7 +226,7 @@ export default function ServicesScreen() {
             <Text style={styles.cardTitle}>Edit: {selectedService.name}</Text>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Service name</Text>
+              <Text style={styles.fieldLabel}>{tl('Service name')}</Text>
               <TextInput
                 style={styles.textInput}
                 value={serviceName}
@@ -237,7 +237,7 @@ export default function ServicesScreen() {
 
             <View style={[styles.fieldsPairRow, isMobile && styles.fieldsPairRowMobile]}>
               <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.fieldLabel}>Pricing</Text>
+                <Text style={styles.fieldLabel}>{tl('Pricing')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={servicePricing}
@@ -246,7 +246,7 @@ export default function ServicesScreen() {
                 />
               </View>
               <View style={[styles.fieldGroup, { flex: 1 }]}>
-                <Text style={styles.fieldLabel}>Typical duration</Text>
+                <Text style={styles.fieldLabel}>{tl('Typical duration')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={typicalDuration}
@@ -257,7 +257,7 @@ export default function ServicesScreen() {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Booking mode</Text>
+              <Text style={styles.fieldLabel}>{tl('Booking mode')}</Text>
               <View style={styles.segmentedRow}>
                 {(['Quote first', 'Instant book'] as BookingMode[]).map((mode) => {
                   const isActive = bookingMode === mode;
@@ -278,7 +278,7 @@ export default function ServicesScreen() {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Lead time required</Text>
+              <Text style={styles.fieldLabel}>{tl('Lead time required')}</Text>
               <TextInput
                 style={styles.textInput}
                 value={leadTime}
@@ -293,7 +293,7 @@ export default function ServicesScreen() {
               activeOpacity={0.8}
               testID="partner-save-service-btn"
             >
-              <Text style={styles.saveServiceBtnText}>Save service</Text>
+              <Text style={styles.saveServiceBtnText}>{tl('Save service')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -301,7 +301,7 @@ export default function ServicesScreen() {
         {/* Right Column: Weekly Availability */}
         <View style={styles.columnHalf}>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Weekly availability</Text>
+            <Text style={styles.cardTitle}>{tl('Weekly availability')}</Text>
 
             <View style={styles.scheduleList}>
               {weeklySchedule.map((item) => (
@@ -339,7 +339,7 @@ export default function ServicesScreen() {
               activeOpacity={0.8}
               testID="partner-block-dates-btn"
             >
-              <Text style={styles.blockDatesBtnText}>Block specific dates</Text>
+              <Text style={styles.blockDatesBtnText}>{tl('Block specific dates')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -356,7 +356,7 @@ export default function ServicesScreen() {
       <Modal visible={blockDatesModalVisible} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Block specific dates</Text>
+            <Text style={styles.modalTitle}>{tl('Block specific dates')}</Text>
             <Text style={styles.modalSubtitle}>
               Requesters will not be able to book on blocked days.
             </Text>
@@ -372,13 +372,13 @@ export default function ServicesScreen() {
                     style={styles.unblockBtn}
                     onPress={() => handleRemoveBlockedDate(b.id)}
                   >
-                    <Text style={styles.unblockBtnText}>Unblock</Text>
+                    <Text style={styles.unblockBtnText}>{tl('Unblock')}</Text>
                   </TouchableOpacity>
                 </View>
               ))}
             </View>
 
-            <Text style={styles.fieldLabel}>Add blocked date (YYYY-MM-DD)</Text>
+            <Text style={styles.fieldLabel}>{tl('Add blocked date (YYYY-MM-DD)')}</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. 2026-11-28"
@@ -387,7 +387,7 @@ export default function ServicesScreen() {
               onChangeText={setNewBlockedDate}
             />
 
-            <Text style={styles.fieldLabel}>Reason (optional)</Text>
+            <Text style={styles.fieldLabel}>{tl('Reason (optional)')}</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. Venue maintenance"
@@ -401,13 +401,13 @@ export default function ServicesScreen() {
                 style={styles.modalDismissBtn}
                 onPress={() => setBlockDatesModalVisible(false)}
               >
-                <Text style={styles.modalDismissBtnText}>Close</Text>
+                <Text style={styles.modalDismissBtnText}>{tl('Close')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalPrimaryBtn}
                 onPress={handleAddBlockedDate}
               >
-                <Text style={styles.modalPrimaryBtnText}>Block date</Text>
+                <Text style={styles.modalPrimaryBtnText}>{tl('Block date')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -418,12 +418,12 @@ export default function ServicesScreen() {
       <Modal visible={addServiceModalVisible} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add new service</Text>
+            <Text style={styles.modalTitle}>{tl('Add new service')}</Text>
             <Text style={styles.modalSubtitle}>
               Create a new listing for your service catalog.
             </Text>
 
-            <Text style={styles.fieldLabel}>Service name</Text>
+            <Text style={styles.fieldLabel}>{tl('Service name')}</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. 4K Drone Photography & Recap"
@@ -432,7 +432,7 @@ export default function ServicesScreen() {
               onChangeText={setNewServiceName}
             />
 
-            <Text style={styles.fieldLabel}>Pricing</Text>
+            <Text style={styles.fieldLabel}>{tl('Pricing')}</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. Starting at ₹65,000 per event"
@@ -441,7 +441,7 @@ export default function ServicesScreen() {
               onChangeText={setNewServicePrice}
             />
 
-            <Text style={styles.fieldLabel}>Typical duration</Text>
+            <Text style={styles.fieldLabel}>{tl('Typical duration')}</Text>
             <TextInput
               style={styles.textInput}
               placeholder="e.g. 4 to 6 hours"
@@ -450,7 +450,7 @@ export default function ServicesScreen() {
               onChangeText={setNewServiceDuration}
             />
 
-            <Text style={styles.fieldLabel}>Booking mode</Text>
+            <Text style={styles.fieldLabel}>{tl('Booking mode')}</Text>
             <View style={styles.segmentedRow}>
               {(['Quote first', 'Instant book'] as BookingMode[]).map((mode) => {
                 const isActive = newServiceMode === mode;
@@ -473,13 +473,13 @@ export default function ServicesScreen() {
                 style={styles.modalDismissBtn}
                 onPress={() => setAddServiceModalVisible(false)}
               >
-                <Text style={styles.modalDismissBtnText}>Cancel</Text>
+                <Text style={styles.modalDismissBtnText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalPrimaryBtn}
                 onPress={handleCreateNewService}
               >
-                <Text style={styles.modalPrimaryBtnText}>Add to catalog</Text>
+                <Text style={styles.modalPrimaryBtnText}>{tl('Add to catalog')}</Text>
               </TouchableOpacity>
             </View>
           </View>

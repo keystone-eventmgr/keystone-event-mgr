@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { useTranslation } from '@/lib/useTranslation';
 
 export interface AlertSettingItem {
   id: string;
@@ -105,6 +106,7 @@ export function AlertPreferencesModal({
   onClose,
   onSave,
 }: AlertPreferencesModalProps) {
+  const { tl } = useTranslation();
   const [settings, setSettings] = useState<AlertSettingItem[]>(
     DEFAULT_ALERT_SETTINGS
   );
@@ -144,7 +146,7 @@ export function AlertPreferencesModal({
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.headerTitle}>Alert Preferences</Text>
+              <Text style={styles.headerTitle}>{tl('Alert Preferences')}</Text>
               <Text style={styles.headerSubtitle}>
                 Configure delivery channels and quiet hours
               </Text>
@@ -157,10 +159,10 @@ export function AlertPreferencesModal({
           <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
             {/* Table Header */}
             <View style={styles.tableHeaderRow}>
-              <Text style={styles.tableHeaderEvent}>EVENT TYPE</Text>
+              <Text style={styles.tableHeaderEvent}>{tl('EVENT TYPE')}</Text>
               <View style={styles.tableHeaderChannels}>
-                <Text style={styles.tableHeaderChannelText}>IN-APP</Text>
-                <Text style={styles.tableHeaderChannelText}>EMAIL</Text>
+                <Text style={styles.tableHeaderChannelText}>{tl('IN-APP')}</Text>
+                <Text style={styles.tableHeaderChannelText}>{tl('EMAIL')}</Text>
               </View>
             </View>
 
@@ -229,7 +231,7 @@ export function AlertPreferencesModal({
             <View style={styles.quietHoursSection}>
               <View style={styles.quietHoursHeader}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.quietTitle}>Quiet Hours (20:00 – 08:00)</Text>
+                  <Text style={styles.quietTitle}>{tl('Quiet Hours (20:00 – 08:00)')}</Text>
                   <Text style={styles.quietSubtitle}>
                     Pause non-critical alerts during night hours. Safety-critical
                     conflicts always deliver immediately.
@@ -256,10 +258,10 @@ export function AlertPreferencesModal({
           {/* Footer Actions */}
           <View style={styles.footer}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
+              <Text style={styles.cancelBtnText}>{tl('Cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-              <Text style={styles.saveBtnText}>Save Preferences</Text>
+              <Text style={styles.saveBtnText}>{tl('Save Preferences')}</Text>
             </TouchableOpacity>
           </View>
         </View>

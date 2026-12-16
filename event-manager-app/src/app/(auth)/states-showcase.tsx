@@ -33,7 +33,7 @@ import { CancelEventModal } from '@/components/CancelEventModal';
 
 export default function StatesShowcaseScreen() {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [activeStateTab, setActiveStateTab] =
     useState<StandardStateKind>('empty_new_account');
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
@@ -74,7 +74,7 @@ export default function StatesShowcaseScreen() {
           {/* HEADER */}
           <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
             <View>
-              <Text style={styles.pageTitle}>System States & Cancellation</Text>
+              <Text style={styles.pageTitle}>{tl('System States & Cancellation')}</Text>
               <Text style={styles.pageSubtitle}>
                 Screen P15 List States Pattern & Screen P16 Event Cancellation Dialog
               </Text>
@@ -185,14 +185,14 @@ export default function StatesShowcaseScreen() {
           {/* P15 & P16 FOOTNOTES */}
           <View style={styles.footnoteStack}>
             <View style={styles.footnoteBoxP15}>
-              <Text style={styles.footnoteLabel}>Screen P15 Design Rule:</Text>
+              <Text style={styles.footnoteLabel}>{tl('Screen P15 Design Rule:')}</Text>
               <Text style={styles.footnoteText}>
                 Every state names what happened and offers one clear next step. The same four patterns apply to Requests, Messages, Payments, and Discovery.
               </Text>
             </View>
 
             <View style={styles.footnoteBoxP16}>
-              <Text style={styles.footnoteLabel}>Screen P16 Cancellation Rule:</Text>
+              <Text style={styles.footnoteLabel}>{tl('Screen P16 Cancellation Rule:')}</Text>
               <Text style={styles.footnoteText}>
                 The deposit line is deliberately open: it depends on the cancellation policy decision still listed in the Workflow Handoff sheet. Event is removed for both sides and notification dispatched.
               </Text>

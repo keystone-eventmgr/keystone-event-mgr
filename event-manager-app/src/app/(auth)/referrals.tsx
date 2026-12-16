@@ -35,7 +35,7 @@ const mockReferrals = [
 
 export default function ReferralDashboard() {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [user] = useState(() => getAuth.getCurrentUser());
 
@@ -238,7 +238,7 @@ export default function ReferralDashboard() {
           </View>
         </View>
 
-        <Text style={styles.heroTitle}>Partner Referral Engine</Text>
+        <Text style={styles.heroTitle}>{tl('Partner Referral Engine')}</Text>
         <Text style={styles.heroSubtitle}>
           Share your partner link with venues, artists, and event organizers. Earn recurring tiered commission on every service booked.
         </Text>
@@ -246,7 +246,7 @@ export default function ReferralDashboard() {
         {/* Link Box */}
         <View style={styles.linkContainer}>
           <View style={styles.codeRow}>
-            <Text style={styles.codeLabel}>YOUR REFERRAL CODE:</Text>
+            <Text style={styles.codeLabel}>{tl('YOUR REFERRAL CODE:')}</Text>
             <Text style={styles.codeValue}>{userId.substring(0, 8).toUpperCase()}</Text>
           </View>
           <Text style={styles.linkUrl}>{referralLink}</Text>
@@ -258,32 +258,32 @@ export default function ReferralDashboard() {
 
       {/* TIER REWARDS COMPARISON */}
       <View style={styles.tierCard}>
-        <Text style={styles.sectionHeading}>Tiered Incentive Zones</Text>
-        <Text style={styles.sectionSubheading}>Unlock higher commission rates as your network grows:</Text>
+        <Text style={styles.sectionHeading}>{tl('Tiered Incentive Zones')}</Text>
+        <Text style={styles.sectionSubheading}>{tl('Unlock higher commission rates as your network grows:')}</Text>
 
         <View style={styles.tierRow}>
           {/* Bronze */}
           <View style={[styles.tierCol, tier === 'bronze' && styles.tierColActive]}>
-            <Text style={styles.tierName}>Bronze</Text>
+            <Text style={styles.tierName}>{tl('Bronze')}</Text>
             <Text style={styles.tierRate}>5%</Text>
             <Text style={styles.tierThreshold}>0 - 9 referrals</Text>
-            {tier === 'bronze' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>CURRENT</Text></View>}
+            {tier === 'bronze' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
 
           {/* Silver */}
           <View style={[styles.tierCol, tier === 'silver' && styles.tierColActive]}>
-            <Text style={styles.tierName}>Silver</Text>
+            <Text style={styles.tierName}>{tl('Silver')}</Text>
             <Text style={styles.tierRate}>10%</Text>
             <Text style={styles.tierThreshold}>10 - 49 referrals</Text>
-            {tier === 'silver' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>CURRENT</Text></View>}
+            {tier === 'silver' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
 
           {/* Gold */}
           <View style={[styles.tierCol, tier === 'gold' && styles.tierColActive]}>
-            <Text style={styles.tierName}>Gold</Text>
+            <Text style={styles.tierName}>{tl('Gold')}</Text>
             <Text style={styles.tierRate}>15%</Text>
             <Text style={styles.tierThreshold}>50+ referrals</Text>
-            {tier === 'gold' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>CURRENT</Text></View>}
+            {tier === 'gold' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
         </View>
       </View>
@@ -292,7 +292,7 @@ export default function ReferralDashboard() {
       <View style={styles.payoutCard}>
         <View style={styles.earningsHeaderRow}>
           <View>
-            <Text style={styles.earningsLabel}>Available Balance</Text>
+            <Text style={styles.earningsLabel}>{tl('Available Balance')}</Text>
             <Text style={styles.earningsValue}>${totalCredits.toFixed(2)}</Text>
           </View>
           <View style={styles.pendingBadge}>
@@ -328,22 +328,22 @@ export default function ReferralDashboard() {
 
       {/* PERFORMANCE & CONVERSION FUNNEL */}
       <View style={styles.analyticsCard}>
-        <Text style={styles.sectionHeading}>Conversion Funnel & Analytics</Text>
+        <Text style={styles.sectionHeading}>{tl('Conversion Funnel & Analytics')}</Text>
 
         <View style={styles.funnelRow}>
           <View style={styles.funnelBlock}>
             <Text style={styles.funnelVal}>{totalShares}</Text>
-            <Text style={styles.funnelLbl}>Total Shares</Text>
+            <Text style={styles.funnelLbl}>{tl('Total Shares')}</Text>
           </View>
           <Text style={styles.funnelArrow}>→</Text>
           <View style={styles.funnelBlock}>
             <Text style={styles.funnelVal}>{totalConversions}</Text>
-            <Text style={styles.funnelLbl}>Gigs Booked</Text>
+            <Text style={styles.funnelLbl}>{tl('Gigs Booked')}</Text>
           </View>
           <Text style={styles.funnelArrow}>→</Text>
           <View style={styles.funnelBlock}>
             <Text style={[styles.funnelVal, { color: '#059669' }]}>{conversionRate.toFixed(1)}%</Text>
-            <Text style={styles.funnelLbl}>Conversion</Text>
+            <Text style={styles.funnelLbl}>{tl('Conversion')}</Text>
           </View>
         </View>
 
@@ -368,11 +368,11 @@ export default function ReferralDashboard() {
         <View style={styles.chartLegend}>
           <View style={styles.legendItem}>
             <View style={[styles.legendBox, { backgroundColor: '#CBD5E1' }]} />
-            <Text style={styles.legendText}>Shares</Text>
+            <Text style={styles.legendText}>{tl('Shares')}</Text>
           </View>
           <View style={styles.legendItem}>
             <View style={[styles.legendBox, { backgroundColor: '#F5A623' }]} />
-            <Text style={styles.legendText}>Bookings</Text>
+            <Text style={styles.legendText}>{tl('Bookings')}</Text>
           </View>
         </View>
       </View>
@@ -380,7 +380,7 @@ export default function ReferralDashboard() {
       {/* RECENT REFERRAL ACTIVITY WITH VIEW MODE TOGGLE */}
       <View style={styles.activityCard}>
         <View style={styles.activityHeaderRow}>
-          <Text style={styles.sectionHeading}>Recent Referral Activity</Text>
+          <Text style={styles.sectionHeading}>{tl('Recent Referral Activity')}</Text>
           <View style={styles.viewModeToggleRow}>
             <TouchableOpacity
               style={[styles.viewModeBtn, viewMode === 'cards' && styles.viewModeBtnActive]}
@@ -435,7 +435,7 @@ export default function ReferralDashboard() {
                     {item.creditsAwarded > 0 ? (
                       <Text style={styles.creditsRewardText}>+${item.creditsAwarded}.00</Text>
                     ) : (
-                      <Text style={styles.creditsPendingText}>Pending Gig</Text>
+                      <Text style={styles.creditsPendingText}>{tl('Pending Gig')}</Text>
                     )}
                   </View>
                 </View>

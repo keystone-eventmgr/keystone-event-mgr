@@ -40,7 +40,7 @@ import {
 
 export default function PartnerDashboardScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t, formatDate, localizeStatus } = useTranslation();
+  const { t, formatDate, localizeStatus, tl } = useTranslation();
   const [mode, setMode] = useState<DashboardMode>('provide');
   const [queryState, setQueryState] = useState(getCalendarQueryState());
 
@@ -153,7 +153,7 @@ export default function PartnerDashboardScreen() {
               accessibilityLabel="Open Command Chatbot"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🤖</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>Chatbot</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Chatbot')}</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -165,7 +165,7 @@ export default function PartnerDashboardScreen() {
               accessibilityLabel="Open Calendar"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>📅</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>Calendar</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Calendar')}</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -177,7 +177,7 @@ export default function PartnerDashboardScreen() {
               accessibilityLabel="Open Map"
             >
               <Text style={(isMobile || isTablet) ? styles.frozenActionIconOnly : styles.frozenActionIcon}>🗺️</Text>
-              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>Map</Text>}
+              {!isMobile && !isTablet && <Text style={styles.frozenActionTextLight}>{tl('Map')}</Text>}
             </TouchableOpacity>
 
             <View style={styles.frozenModeToggle}>
@@ -337,7 +337,7 @@ export default function PartnerDashboardScreen() {
               <View style={styles.nextEventInfo}>
                 <View style={styles.nextEventBadgeRow}>
                   <View style={styles.nextEventStatusBadge}>
-                    <Text style={styles.nextEventStatusText}>NEXT STOP</Text>
+                    <Text style={styles.nextEventStatusText}>{tl('NEXT STOP')}</Text>
                   </View>
                   <Text style={styles.nextEventDistance}>
                     {nextUpDestination.distanceKm} km away
@@ -366,8 +366,8 @@ export default function PartnerDashboardScreen() {
               >
                 <Text style={styles.nextEventNavIcon}>🗺️</Text>
                 <View style={styles.nextEventNavTextWrapper}>
-                  <Text style={styles.nextEventNavPrimaryTitle}>Start GPS Navigation</Text>
-                  <Text style={styles.nextEventNavPrimarySub}>Turn-by-turn Google Maps driving route</Text>
+                  <Text style={styles.nextEventNavPrimaryTitle}>{tl('Start GPS Navigation')}</Text>
+                  <Text style={styles.nextEventNavPrimarySub}>{tl('Turn-by-turn Google Maps driving route')}</Text>
                 </View>
               </TouchableOpacity>
 
@@ -377,7 +377,7 @@ export default function PartnerDashboardScreen() {
                 accessibilityLabel="Call venue coordinator"
               >
                 <Text style={styles.nextEventBtnIcon}>📞</Text>
-                <Text style={styles.nextEventCallText}>Call</Text>
+                <Text style={styles.nextEventCallText}>{tl('Call')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -386,7 +386,7 @@ export default function PartnerDashboardScreen() {
                 accessibilityLabel="Read next stop out loud"
               >
                 <Text style={styles.nextEventBtnIcon}>🔊</Text>
-                <Text style={styles.nextEventSpeakText}>Speak</Text>
+                <Text style={styles.nextEventSpeakText}>{tl('Speak')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -473,7 +473,7 @@ export default function PartnerDashboardScreen() {
             <View style={styles.leftColumn}>
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Needs your action</Text>
+                  <Text style={styles.cardTitle}>{tl('Needs your action')}</Text>
                   <View style={styles.actionCountBadge}>
                     <Text style={styles.actionCountText}>
                       {data.needsActionItems.length} pending
@@ -535,11 +535,11 @@ export default function PartnerDashboardScreen() {
               {/* UPCOMING EVENTS CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Upcoming events</Text>
+                  <Text style={styles.cardTitle}>{tl('Upcoming events')}</Text>
                   <TouchableOpacity
                     onPress={() => router.push('/(auth)/calendar' as any)}
                   >
-                    <Text style={styles.cardHeaderLink}>Calendar →</Text>
+                    <Text style={styles.cardHeaderLink}>{tl('Calendar →')}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -589,11 +589,11 @@ export default function PartnerDashboardScreen() {
               {/* MESSAGES CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Messages</Text>
+                  <Text style={styles.cardTitle}>{tl('Messages')}</Text>
                   <TouchableOpacity
                     onPress={() => router.push('/(auth)/messages' as any)}
                   >
-                    <Text style={styles.cardHeaderLink}>View all →</Text>
+                    <Text style={styles.cardHeaderLink}>{tl('View all →')}</Text>
                   </TouchableOpacity>
                 </View>
 

@@ -44,7 +44,7 @@ import {
 
 export default function ProviderProfileScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const params = useLocalSearchParams<{ id?: string }>();
   const [profile, setProfile] = useState<ProviderProfileData>(() =>
     getProviderProfile(params.id)
@@ -112,7 +112,7 @@ export default function ProviderProfileScreen() {
               <Text style={styles.backBtnText}>← Back to Discovery</Text>
             </TouchableOpacity>
             <View style={styles.navPathRow}>
-              <Text style={styles.navPathDim}>Discover / </Text>
+              <Text style={styles.navPathDim}>{tl('Discover /')}</Text>
               <Text style={styles.navPathActive}>{profile.name}</Text>
             </View>
           </View>
@@ -129,7 +129,7 @@ export default function ProviderProfileScreen() {
                   <Text style={styles.providerName}>{profile.name}</Text>
                   {profile.verified && (
                     <View style={styles.verifiedBadge}>
-                      <Text style={styles.verifiedBadgeText}>Verified</Text>
+                      <Text style={styles.verifiedBadgeText}>{tl('Verified')}</Text>
                     </View>
                   )}
                 </View>
@@ -144,7 +144,7 @@ export default function ProviderProfileScreen() {
                 onPress={() => setQuoteModalVisible(true)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.requestQuoteBtnText}>Request quote</Text>
+                <Text style={styles.requestQuoteBtnText}>{tl('Request quote')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -178,7 +178,7 @@ export default function ProviderProfileScreen() {
           {/* 3 TRUST / METRIC STAT CARDS */}
           <View style={[styles.kpisRow, isMobile && styles.kpisRowMobile]}>
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiLabel}>Rating (sample)</Text>
+              <Text style={styles.kpiLabel}>{tl('Rating (sample)')}</Text>
               <View style={styles.kpiValueRow}>
                 <Text style={styles.kpiStar}>★</Text>
                 <Text style={styles.kpiValue}>{profile.rating}</Text>
@@ -189,15 +189,15 @@ export default function ProviderProfileScreen() {
             </View>
 
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiLabel}>Typical reply time</Text>
+              <Text style={styles.kpiLabel}>{tl('Typical reply time')}</Text>
               <Text style={styles.kpiValue}>{profile.typicalReplyTime}</Text>
-              <Text style={styles.kpiSubtext}>Sample data</Text>
+              <Text style={styles.kpiSubtext}>{tl('Sample data')}</Text>
             </View>
 
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiLabel}>Repeat clients</Text>
+              <Text style={styles.kpiLabel}>{tl('Repeat clients')}</Text>
               <Text style={styles.kpiValue}>{profile.repeatClientsPercentage}%</Text>
-              <Text style={styles.kpiSubtext}>Sample data</Text>
+              <Text style={styles.kpiSubtext}>{tl('Sample data')}</Text>
             </View>
           </View>
 
@@ -212,15 +212,15 @@ export default function ProviderProfileScreen() {
             <View style={styles.leftColumn}>
               {/* 1. ABOUT CARD */}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>About</Text>
+                <Text style={styles.cardTitle}>{tl('About')}</Text>
                 <Text style={styles.aboutBodyText}>{profile.aboutText}</Text>
               </View>
 
               {/* 2. SERVICES CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Services</Text>
-                  <Text style={styles.cardHeaderSub}>Direct commercial catalog</Text>
+                  <Text style={styles.cardTitle}>{tl('Services')}</Text>
+                  <Text style={styles.cardHeaderSub}>{tl('Direct commercial catalog')}</Text>
                 </View>
 
                 <View style={styles.servicesList}>
@@ -257,8 +257,8 @@ export default function ProviderProfileScreen() {
               {/* 3. RECENT REVIEWS CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Recent reviews</Text>
-                  <Text style={styles.cardHeaderSub}>Verified client feedback</Text>
+                  <Text style={styles.cardTitle}>{tl('Recent reviews')}</Text>
+                  <Text style={styles.cardHeaderSub}>{tl('Verified client feedback')}</Text>
                 </View>
 
                 <View style={styles.reviewsList}>
@@ -290,8 +290,8 @@ export default function ProviderProfileScreen() {
               {/* 4. AVAILABILITY SNAPSHOT CARD */}
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Availability</Text>
-                  <Text style={styles.cardHeaderSub}>Calendar check</Text>
+                  <Text style={styles.cardTitle}>{tl('Availability')}</Text>
+                  <Text style={styles.cardHeaderSub}>{tl('Calendar check')}</Text>
                 </View>
 
                 <View style={styles.availabilityStrip}>
@@ -329,25 +329,25 @@ export default function ProviderProfileScreen() {
 
               {/* 5. TRUST AND VERIFICATION CARD */}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>Trust and verification</Text>
+                <Text style={styles.cardTitle}>{tl('Trust and verification')}</Text>
 
                 <View style={styles.trustSignalsList}>
                   <View style={styles.trustRow}>
-                    <Text style={styles.trustLabel}>Business registration</Text>
+                    <Text style={styles.trustLabel}>{tl('Business registration')}</Text>
                     <View style={styles.checkedBadge}>
                       <Text style={styles.checkedBadgeText}>✓ Checked</Text>
                     </View>
                   </View>
 
                   <View style={styles.trustRow}>
-                    <Text style={styles.trustLabel}>GSTIN</Text>
+                    <Text style={styles.trustLabel}>{tl('GSTIN')}</Text>
                     <View style={styles.checkedBadge}>
                       <Text style={styles.checkedBadgeText}>✓ Checked</Text>
                     </View>
                   </View>
 
                   <View style={[styles.trustRow, styles.noBorderBottom]}>
-                    <Text style={styles.trustLabel}>Insurance</Text>
+                    <Text style={styles.trustLabel}>{tl('Insurance')}</Text>
                     <View style={styles.notProvidedBadge}>
                       <Text style={styles.notProvidedBadgeText}>
                         Not provided
@@ -377,13 +377,13 @@ export default function ProviderProfileScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Request Quote</Text>
+            <Text style={styles.modalTitle}>{tl('Request Quote')}</Text>
             <Text style={styles.modalSubtitle}>
               Direct quote request to {profile.name} · {profile.regionsText}
             </Text>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Selected Service</Text>
+              <Text style={styles.modalLabel}>{tl('Selected Service')}</Text>
               <View style={styles.modalServiceSelector}>
                 {profile.services.map((srv) => (
                   <TouchableOpacity
@@ -410,7 +410,7 @@ export default function ProviderProfileScreen() {
             </View>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Event Date</Text>
+              <Text style={styles.modalLabel}>{tl('Event Date')}</Text>
               <TextInput
                 style={styles.modalInput}
                 value={eventDate}
@@ -420,7 +420,7 @@ export default function ProviderProfileScreen() {
             </View>
 
             <View style={styles.modalField}>
-              <Text style={styles.modalLabel}>Scope Requirements & Notes</Text>
+              <Text style={styles.modalLabel}>{tl('Scope Requirements & Notes')}</Text>
               <TextInput
                 style={[styles.modalInput, styles.modalTextArea]}
                 value={quoteNotes}
@@ -436,13 +436,13 @@ export default function ProviderProfileScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setQuoteModalVisible(false)}
               >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmBtn}
                 onPress={handleSendQuote}
               >
-                <Text style={styles.modalConfirmBtnText}>Dispatch Quote Request</Text>
+                <Text style={styles.modalConfirmBtnText}>{tl('Dispatch Quote Request')}</Text>
               </TouchableOpacity>
             </View>
           </View>

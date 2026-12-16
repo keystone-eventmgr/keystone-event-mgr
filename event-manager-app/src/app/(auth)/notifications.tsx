@@ -33,7 +33,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function NotificationsScreen() {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [notifications, setNotifications] = useState<NotificationItem[]>(SEED_NOTIFICATIONS);
   const [activeTab, setActiveTab] = useState<NotificationTab>('all');
   const [preferencesVisible, setPreferencesVisible] = useState(false);
@@ -118,7 +118,7 @@ export default function NotificationsScreen() {
                 </View>
               ) : (
                 <View style={styles.allReadBadge}>
-                  <Text style={styles.allReadBadgeText}>All caught up</Text>
+                  <Text style={styles.allReadBadgeText}>{tl('All caught up')}</Text>
                 </View>
               )}
             </View>
@@ -138,7 +138,7 @@ export default function NotificationsScreen() {
                   onPress={handleMarkAllRead}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.markAllReadText}>Mark all read</Text>
+                  <Text style={styles.markAllReadText}>{tl('Mark all read')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -176,7 +176,7 @@ export default function NotificationsScreen() {
           {groupedList.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyIcon}>🔔</Text>
-              <Text style={styles.emptyTitle}>No notifications in this filter</Text>
+              <Text style={styles.emptyTitle}>{tl('No notifications in this filter')}</Text>
               <Text style={styles.emptySubtitle}>
                 You are all caught up! Switch to &apos;All&apos; to view previous notifications.
               </Text>

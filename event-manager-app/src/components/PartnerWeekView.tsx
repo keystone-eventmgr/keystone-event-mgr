@@ -28,6 +28,7 @@ import {
   confirmCalendarEvent,
   proposeCalendarEventTime,
 } from '@/lib/partner-calendar';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface PartnerWeekViewProps {
   onOpenEventDetails?: (event: CalendarWeekEvent) => void;
@@ -35,6 +36,7 @@ interface PartnerWeekViewProps {
 }
 
 export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWeekViewProps) {
+  const { tl } = useTranslation();
   const { isMobile, isTablet } = useResponsive();
   const [events, setEvents] = useState<CalendarWeekEvent[]>(SEED_WEEK_EVENTS);
   const [filters, setFilters] = useState<CalendarFilterState>(INITIAL_CALENDAR_FILTERS);
@@ -105,14 +107,14 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
       <View style={styles.topControlBar}>
         <View style={styles.dateNavRow}>
           <TouchableOpacity style={styles.todayBtn}>
-            <Text style={styles.todayBtnText}>Today</Text>
+            <Text style={styles.todayBtnText}>{tl('Today')}</Text>
           </TouchableOpacity>
 
           <View style={styles.dateArrowsGroup}>
             <TouchableOpacity style={styles.arrowBtn}>
               <Text style={styles.arrowText}>‹</Text>
             </TouchableOpacity>
-            <Text style={styles.dateRangeText}>Nov 23 – 27, 2026</Text>
+            <Text style={styles.dateRangeText}>{tl('Nov 23 – 27, 2026')}</Text>
             <TouchableOpacity style={styles.arrowBtn}>
               <Text style={styles.arrowText}>›</Text>
             </TouchableOpacity>
@@ -126,19 +128,19 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
               style={styles.viewTab}
               onPress={() => onViewChange?.('day')}
             >
-              <Text style={styles.viewTabText}>Day</Text>
+              <Text style={styles.viewTabText}>{tl('Day')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.viewTab, styles.viewTabActive]}
               onPress={() => onViewChange?.('week')}
             >
-              <Text style={[styles.viewTabText, styles.viewTabTextActive]}>Week</Text>
+              <Text style={[styles.viewTabText, styles.viewTabTextActive]}>{tl('Week')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.viewTab}
               onPress={() => onViewChange?.('month')}
             >
-              <Text style={styles.viewTabText}>Month</Text>
+              <Text style={styles.viewTabText}>{tl('Month')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -157,7 +159,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
             style={styles.secondaryHeaderBtn}
             onPress={() => setAvailabilityModalVisible(true)}
           >
-            <Text style={styles.secondaryHeaderBtnText}>Set availability</Text>
+            <Text style={styles.secondaryHeaderBtnText}>{tl('Set availability')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.primaryHeaderBtn}>
@@ -168,7 +170,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
 
       {/* FILTER & LEGEND STRIP */}
       <View style={styles.legendBar}>
-        <Text style={styles.legendLabel}>Show:</Text>
+        <Text style={styles.legendLabel}>{tl('Show:')}</Text>
         <TouchableOpacity
           style={styles.legendCheckItem}
           onPress={() => toggleFilter('showBooked')}
@@ -289,7 +291,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
         {selectedEvent && (
           <View style={styles.previewDrawer}>
             <View style={styles.previewHeader}>
-              <Text style={styles.previewHeaderTitle}>Event preview</Text>
+              <Text style={styles.previewHeaderTitle}>{tl('Event preview')}</Text>
               <View
                 style={[
                   styles.previewStatusPill,
@@ -354,7 +356,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                 onPress={() => setProposeModalVisible(true)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.proposeBtnText}>Propose time</Text>
+                <Text style={styles.proposeBtnText}>{tl('Propose time')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -362,7 +364,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                 onPress={() => onOpenEventDetails?.(selectedEvent)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.detailsLinkText}>Open details →</Text>
+                <Text style={styles.detailsLinkText}>{tl('Open details →')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -385,14 +387,14 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Propose Alternative Time</Text>
+            <Text style={styles.modalTitle}>{tl('Propose Alternative Time')}</Text>
             <Text style={styles.modalSubtitle}>
               Suggest a new time window for {selectedEvent?.title} ({selectedEvent?.client}).
             </Text>
 
             <View style={styles.timeInputsRow}>
               <View style={styles.timeInputCol}>
-                <Text style={styles.timeInputLabel}>Start Time</Text>
+                <Text style={styles.timeInputLabel}>{tl('Start Time')}</Text>
                 <TextInput
                   style={styles.timeInput}
                   value={proposedStartTime}
@@ -402,7 +404,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
               </View>
               <Text style={styles.timeHyphen}>—</Text>
               <View style={styles.timeInputCol}>
-                <Text style={styles.timeInputLabel}>End Time</Text>
+                <Text style={styles.timeInputLabel}>{tl('End Time')}</Text>
                 <TextInput
                   style={styles.timeInput}
                   value={proposedEndTime}
@@ -417,13 +419,13 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                 style={styles.modalCancelBtn}
                 onPress={() => setProposeModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalSubmitBtn}
                 onPress={handleProposeTime}
               >
-                <Text style={styles.modalSubmitText}>Send Proposal</Text>
+                <Text style={styles.modalSubmitText}>{tl('Send Proposal')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -439,7 +441,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Set Weekly Availability</Text>
+            <Text style={styles.modalTitle}>{tl('Set Weekly Availability')}</Text>
             <Text style={styles.modalSubtitle}>
               Configure open slots and block days. Requesters will only be able to instant book within open slots.
             </Text>
@@ -456,7 +458,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
               style={styles.modalSubmitBtn}
               onPress={() => setAvailabilityModalVisible(false)}
             >
-              <Text style={styles.modalSubmitText}>Save Availability</Text>
+              <Text style={styles.modalSubmitText}>{tl('Save Availability')}</Text>
             </TouchableOpacity>
           </View>
         </View>

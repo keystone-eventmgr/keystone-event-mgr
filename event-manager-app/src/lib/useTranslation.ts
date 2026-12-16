@@ -17,6 +17,7 @@ import {
   setLanguage,
   subscribeLanguage,
   t as translate,
+  translateLiteral,
   type LanguageCode,
   type TranslationKey,
 } from './i18n';
@@ -57,6 +58,7 @@ export function useTranslation() {
     changeLanguage,
     t: (key: TranslationKey, params?: Record<string, string | number>) =>
       translate(key, language, params),
+    tl: (text: string) => translateLiteral(text, language),
     localizeStatus: (status: string) => localizeStatus(status, language),
     localizeCategory: (category: string) => localizeCategory(category, language),
     formatDate: (d: Date | string) => formatLocalizedDate(d, language),

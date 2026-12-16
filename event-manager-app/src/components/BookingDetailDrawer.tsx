@@ -40,7 +40,7 @@ export function BookingDetailDrawer({
   onCancelBooking,
 }: BookingDetailDrawerProps) {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [arrivalFeedback, setArrivalFeedback] = useState<string | null>(null);
   const [muted, setMuted] = useState<boolean>(Boolean(booking?.mutedReminders));
   if (!booking) return null;
@@ -96,7 +96,7 @@ export function BookingDetailDrawer({
             {/* Meta Information Cards */}
             <View style={styles.sectionCard}>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>PROVIDER</Text>
+                <Text style={styles.infoLabel}>{tl('PROVIDER')}</Text>
                 <View style={styles.infoValueRow}>
                   <Text style={styles.infoValueText}>
                     BrightAV Services · ★4.9
@@ -106,21 +106,21 @@ export function BookingDetailDrawer({
                       onPress={() => onMessage(booking)}
                       style={styles.inlineActionBtn}
                     >
-                      <Text style={styles.inlineActionText}>Message →</Text>
+                      <Text style={styles.inlineActionText}>{tl('Message →')}</Text>
                     </TouchableOpacity>
                   )}
                 </View>
               </View>
 
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>CLIENT</Text>
+                <Text style={styles.infoLabel}>{tl('CLIENT')}</Text>
                 <Text style={styles.infoValueText}>
                   {booking.partnerId || 'Northwind Ops'}
                 </Text>
               </View>
 
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>EVENT</Text>
+                <Text style={styles.infoLabel}>{tl('EVENT')}</Text>
                 <Text style={styles.infoValueText}>
                   EVT-118 · Sales Kickoff &apos;27
                 </Text>
@@ -129,7 +129,7 @@ export function BookingDetailDrawer({
 
             {/* Time Windows */}
             <View style={styles.sectionCard}>
-              <Text style={styles.cardHeaderTitle}>WINDOWS</Text>
+              <Text style={styles.cardHeaderTitle}>{tl('WINDOWS')}</Text>
               <View style={styles.windowItem}>
                 <Text style={styles.windowBullet}>•</Text>
                 <Text style={styles.windowText}>
@@ -147,22 +147,22 @@ export function BookingDetailDrawer({
             {/* Location & Commercials */}
             <View style={styles.sectionCard}>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>WHERE</Text>
-                <Text style={styles.infoValueText}>Berlin HQ, Hall B · dock 2</Text>
+                <Text style={styles.infoLabel}>{tl('WHERE')}</Text>
+                <Text style={styles.infoValueText}>{tl('Berlin HQ, Hall B · dock 2')}</Text>
               </View>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>PRICE</Text>
+                <Text style={styles.infoLabel}>{tl('PRICE')}</Text>
                 <Text style={[styles.infoValueText, styles.priceText]}>
                   ${booking.totalAmount.toFixed(2)} fixed · incl. 1 lead tech
                 </Text>
               </View>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>CANCEL</Text>
-                <Text style={styles.infoValueText}>free ≥7d before · 50% &lt;7d</Text>
+                <Text style={styles.infoLabel}>{tl('CANCEL')}</Text>
+                <Text style={styles.infoValueText}>{tl('free ≥7d before · 50% &lt;7d')}</Text>
               </View>
               <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>PAYMENT</Text>
-                <Text style={styles.infoValueText}>Direct net 14 escrow payout</Text>
+                <Text style={styles.infoLabel}>{tl('PAYMENT')}</Text>
+                <Text style={styles.infoValueText}>{tl('Direct net 14 escrow payout')}</Text>
               </View>
             </View>
 
@@ -206,7 +206,7 @@ export function BookingDetailDrawer({
                     disabled={readOnly}
                     onPress={() => setArrivalFeedback("✓ Confirmed: I'm on my way (remaining reminders cancelled)")}
                   >
-                    <Text style={styles.onMyWayBtnText}>I&apos;m on my way</Text>
+                    <Text style={styles.onMyWayBtnText}>{tl('I&apos;m on my way')}</Text>
                   </TouchableOpacity>
 
                   {([5, 10, 15] as const).map((mins) => (
@@ -227,7 +227,7 @@ export function BookingDetailDrawer({
 
             {/* Activity Audit Trail */}
             <View style={styles.auditBox}>
-              <Text style={styles.auditTitle}>ACTIVITY & AUDIT LOG</Text>
+              <Text style={styles.auditTitle}>{tl('ACTIVITY & AUDIT LOG')}</Text>
               <Text style={styles.auditLine}>• Nov 18 accepted at proposed terms</Text>
               <Text style={styles.auditLine}>• Nov 17 quote ${booking.totalAmount.toFixed(2)} sent</Text>
               <Text style={styles.auditLine}>• Nov 16 booking hold requested</Text>
@@ -262,7 +262,7 @@ export function BookingDetailDrawer({
                 disabled={readOnly}
                 onPress={() => !readOnly && onCancelBooking(booking.id)}
               >
-                <Text style={styles.cancelBtnText}>Cancel…</Text>
+                <Text style={styles.cancelBtnText}>{tl('Cancel…')}</Text>
               </TouchableOpacity>
             )}
           </View>

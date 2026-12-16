@@ -30,7 +30,7 @@ import {
 
 export default function CompareQuotesScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [overview, setOverview] = useState<CompareRequestOverview>(SEED_COMPARE_REQUEST);
   const [selectedQuoteId, setSelectedQuoteId] = useState<string>('q-northwind');
   const [activeSubTab, setActiveSubTab] = useState<'quotes' | 'details' | 'messages'>('quotes');
@@ -138,7 +138,7 @@ export default function CompareQuotesScreen() {
                 style={styles.viewEventBtn}
                 onPress={() => router.push('/(auth)/calendar' as any)}
               >
-                <Text style={styles.viewEventBtnText}>View in Calendar →</Text>
+                <Text style={styles.viewEventBtnText}>{tl('View in Calendar →')}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -148,7 +148,7 @@ export default function CompareQuotesScreen() {
             {/* LEFT COLUMN: COMPARE QUOTES */}
             <View style={styles.leftColumn}>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>Compare quotes</Text>
+                <Text style={styles.cardTitle}>{tl('Compare quotes')}</Text>
 
                 <View style={styles.quotesList}>
                   {overview.quotes.map((quote) => {
@@ -220,38 +220,38 @@ export default function CompareQuotesScreen() {
             <View style={styles.rightColumn}>
               <View style={styles.card}>
                 <View style={styles.cardHeaderRow}>
-                  <Text style={styles.cardTitle}>Confirm booking</Text>
+                  <Text style={styles.cardTitle}>{tl('Confirm booking')}</Text>
                   <View style={styles.selectedPill}>
-                    <Text style={styles.selectedPillText}>Selected</Text>
+                    <Text style={styles.selectedPillText}>{tl('Selected')}</Text>
                   </View>
                 </View>
 
                 {/* FINANCIAL BREAKDOWN TABLE */}
                 <View style={styles.tableCard}>
                   <View style={styles.tableRow}>
-                    <Text style={styles.tableKey}>Provider</Text>
+                    <Text style={styles.tableKey}>{tl('Provider')}</Text>
                     <Text style={styles.tableValBold}>{selectedQuote.providerName}</Text>
                   </View>
                   <View style={styles.tableRow}>
-                    <Text style={styles.tableKey}>When</Text>
+                    <Text style={styles.tableKey}>{tl('When')}</Text>
                     <Text style={styles.tableVal}>
                       {selectedQuote.proposedDate}, {selectedQuote.proposedTime}
                     </Text>
                   </View>
                   <View style={styles.tableRow}>
-                    <Text style={styles.tableKey}>Price</Text>
+                    <Text style={styles.tableKey}>{tl('Price')}</Text>
                     <Text style={styles.tableVal}>{formatINR(selectedQuote.price)}</Text>
                   </View>
                   <View style={styles.tableRow}>
-                    <Text style={styles.tableKey}>GST 18%</Text>
+                    <Text style={styles.tableKey}>{tl('GST 18%')}</Text>
                     <Text style={styles.tableVal}>{formatINR(selectedQuote.gstAmount)}</Text>
                   </View>
                   <View style={[styles.tableRow, styles.tableTotalRow]}>
-                    <Text style={styles.tableTotalKey}>Total</Text>
+                    <Text style={styles.tableTotalKey}>{tl('Total')}</Text>
                     <Text style={styles.tableTotalVal}>{formatINR(selectedQuote.totalPrice)}</Text>
                   </View>
                   <View style={styles.tableRow}>
-                    <Text style={styles.tableKey}>Payment</Text>
+                    <Text style={styles.tableKey}>{tl('Payment')}</Text>
                     <Text style={styles.tableValDeposit}>
                       50% deposit now ({formatINR(selectedQuote.depositAmount)})
                     </Text>
@@ -264,13 +264,13 @@ export default function CompareQuotesScreen() {
 
                 {/* CALENDAR CHECK BOX */}
                 <View style={styles.calendarCheckCard}>
-                  <Text style={styles.calendarCheckTitle}>Calendar check</Text>
+                  <Text style={styles.calendarCheckTitle}>{tl('Calendar check')}</Text>
                   <Text style={styles.calendarCheckBody}>
                     ✓ No conflicts on Dec 4 for your team.
                   </Text>
                   <View style={styles.slotPill}>
-                    <Text style={styles.slotPillText}>Dec 4, 13:00</Text>
-                    <Text style={styles.freeBadge}>Free</Text>
+                    <Text style={styles.slotPillText}>{tl('Dec 4, 13:00')}</Text>
+                    <Text style={styles.freeBadge}>{tl('Free')}</Text>
                   </View>
                 </View>
 
@@ -295,7 +295,7 @@ export default function CompareQuotesScreen() {
                     onPress={() => setDeclineModalVisible(true)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.declineBtnText}>Decline</Text>
+                    <Text style={styles.declineBtnText}>{tl('Decline')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -320,7 +320,7 @@ export default function CompareQuotesScreen() {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Decline Quote</Text>
+            <Text style={styles.modalTitle}>{tl('Decline Quote')}</Text>
             <Text style={styles.modalSubtitle}>
               Please select a reason to share with {selectedQuote.providerName}.
             </Text>
@@ -361,13 +361,13 @@ export default function CompareQuotesScreen() {
                 style={styles.modalCancelBtn}
                 onPress={() => setDeclineModalVisible(false)}
               >
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>{tl('Cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.modalConfirmDeclineBtn}
                 onPress={handleConfirmDecline}
               >
-                <Text style={styles.modalConfirmDeclineText}>Confirm Decline</Text>
+                <Text style={styles.modalConfirmDeclineText}>{tl('Confirm Decline')}</Text>
               </TouchableOpacity>
             </View>
           </View>

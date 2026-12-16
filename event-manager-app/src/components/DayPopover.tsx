@@ -41,7 +41,7 @@ export function DayPopover({
   onOpenDayAgenda,
   onSelectConflict,
 }: DayPopoverProps) {
-  const { language } = useTranslation();
+  const { language, tl } = useTranslation();
   if (!visible || !date) return null;
 
   const formattedHeader = formatLocalizedDate(date, language);
@@ -136,7 +136,7 @@ export function DayPopover({
 
             {bookings.length === 0 && requests.length === 0 && !conflict && (
               <View style={styles.emptyWrap}>
-                <Text style={styles.emptyText}>No items scheduled for this day</Text>
+                <Text style={styles.emptyText}>{tl('No items scheduled for this day')}</Text>
               </View>
             )}
           </ScrollView>
@@ -164,7 +164,7 @@ export function DayPopover({
                 onOpenDayAgenda(date);
               }}
             >
-              <Text style={styles.openDayBtnText}>Open day</Text>
+              <Text style={styles.openDayBtnText}>{tl('Open day')}</Text>
             </TouchableOpacity>
           </View>
         </View>

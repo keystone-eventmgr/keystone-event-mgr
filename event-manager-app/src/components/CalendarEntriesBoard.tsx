@@ -54,7 +54,7 @@ export function CalendarEntriesBoard({
   onOpenConflict,
   onCreateWorkOrder,
 }: CalendarEntriesBoardProps) {
-  const { t } = useTranslation();
+  const { t, tl } = useTranslation();
   const [selectedVerticalFilter, setSelectedVerticalFilter] = useState<string>('ALL');
 
   const totalBooked = days.reduce((sum, d) => sum + d.bookings.length, 0);
@@ -103,7 +103,7 @@ export function CalendarEntriesBoard({
               onPress={onSelectFromDate}
               activeOpacity={0.8}
             >
-              <Text style={styles.datePickerLabel}>From Date</Text>
+              <Text style={styles.datePickerLabel}>{tl('From Date')}</Text>
               <Text style={styles.datePickerValue}>📅 {formatDisplayDateDDMMYYYY(rangeStart)}</Text>
             </TouchableOpacity>
 
@@ -114,7 +114,7 @@ export function CalendarEntriesBoard({
               onPress={onSelectToDate}
               activeOpacity={0.8}
             >
-              <Text style={styles.datePickerLabel}>To Date</Text>
+              <Text style={styles.datePickerLabel}>{tl('To Date')}</Text>
               <Text style={styles.datePickerValue}>📅 {formatDisplayDateDDMMYYYY(rangeEnd)}</Text>
             </TouchableOpacity>
           </View>
@@ -155,7 +155,7 @@ export function CalendarEntriesBoard({
       {/* Day-Wise Consistent Cards */}
       {days.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>No calendar entries in this period</Text>
+          <Text style={styles.emptyTitle}>{tl('No calendar entries in this period')}</Text>
           <Text style={styles.emptySubtitle}>
             Try expanding your date range or enabling past history to view historical records.
           </Text>
@@ -219,12 +219,12 @@ export function CalendarEntriesBoard({
                     </Text>
                     {day.isToday && (
                       <View style={styles.todayBadge}>
-                        <Text style={styles.todayBadgeText}>TODAY</Text>
+                        <Text style={styles.todayBadgeText}>{tl('TODAY')}</Text>
                       </View>
                     )}
                     {day.isPast && (
                       <View style={styles.pastBadge}>
-                        <Text style={styles.pastBadgeText}>VIEW ONLY</Text>
+                        <Text style={styles.pastBadgeText}>{tl('VIEW ONLY')}</Text>
                       </View>
                     )}
                   </View>

@@ -14,6 +14,7 @@ import {
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
 import { AddToCalendarMenu } from '@/components/AddToCalendarMenu';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface AcceptConfirmationModalProps {
   visible: boolean;
@@ -36,6 +37,7 @@ export function AcceptConfirmationModal({
   onOpenConflictResolve,
   onConfirmAccept,
 }: AcceptConfirmationModalProps) {
+  const { tl } = useTranslation();
   const [notifyOtherProviders, setNotifyOtherProviders] = useState(true);
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -80,12 +82,12 @@ export function AcceptConfirmationModal({
             {/* Service & Terms Grid */}
             <View style={styles.detailGrid}>
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>SERVICE</Text>
+                <Text style={styles.detailLabel}>{tl('SERVICE')}</Text>
                 <Text style={styles.detailValue}>{request.serviceName}</Text>
               </View>
 
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>WINDOWS</Text>
+                <Text style={styles.detailLabel}>{tl('WINDOWS')}</Text>
                 <Text style={styles.detailValue}>
                   {request.date ? new Date(request.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Scheduled date'}
                   {' · '}
@@ -94,15 +96,15 @@ export function AcceptConfirmationModal({
               </View>
 
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>PRICE</Text>
+                <Text style={styles.detailLabel}>{tl('PRICE')}</Text>
                 <Text style={[styles.detailValue, styles.priceHighlight]}>
                   ${request.estimatedAmount.toFixed(2)} total (within budget)
                 </Text>
               </View>
 
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>CANCELLATION</Text>
-                <Text style={styles.detailValue}>free ≥5d before · 30% &lt;5d</Text>
+                <Text style={styles.detailLabel}>{tl('CANCELLATION')}</Text>
+                <Text style={styles.detailValue}>{tl('free ≥5d before · 30% &lt;5d')}</Text>
               </View>
             </View>
 
@@ -124,7 +126,7 @@ export function AcceptConfirmationModal({
                     style={styles.clashResolveBtn}
                     onPress={() => onOpenConflictResolve(conflict)}
                   >
-                    <Text style={styles.clashResolveBtnText}>Resolve → X1</Text>
+                    <Text style={styles.clashResolveBtnText}>{tl('Resolve → X1')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -191,7 +193,7 @@ export function AcceptConfirmationModal({
           {/* Footer */}
           <View style={styles.footer}>
             <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-              <Text style={styles.backBtnText}>Back</Text>
+              <Text style={styles.backBtnText}>{tl('Back')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.confirmBtn, isConfirming && styles.disabledBtn]}

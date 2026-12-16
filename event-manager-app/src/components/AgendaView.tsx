@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import type { Booking, ServiceRequest } from '@/types';
 import type { ConflictRecord } from '@/lib/conflicts';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface AgendaViewProps {
   bookings: Booking[];
@@ -32,6 +33,7 @@ export function AgendaView({
   onOpenRequest,
   onSwitchViewMode,
 }: AgendaViewProps) {
+  const { tl } = useTranslation();
   // Range: 7, 30, 90 days
   const [rangeDays, setRangeDays] = useState<number>(30);
 
@@ -180,7 +182,7 @@ export function AgendaView({
       {/* Top Controls Toolbar */}
       <View style={styles.toolbar}>
         <View style={styles.toolbarLeft}>
-          <Text style={styles.toolbarTitle}>Agenda</Text>
+          <Text style={styles.toolbarTitle}>{tl('Agenda')}</Text>
           <View style={styles.rangePillRow}>
             <TouchableOpacity
               style={[
@@ -241,7 +243,7 @@ export function AgendaView({
             onPress={() => setShowEvents(prev => !prev)}
           >
             <Text style={styles.checkboxCheck}>{showEvents ? '■' : '□'}</Text>
-            <Text style={styles.checkboxLabel}>events</Text>
+            <Text style={styles.checkboxLabel}>{tl('events')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -252,7 +254,7 @@ export function AgendaView({
             onPress={() => setShowServices(prev => !prev)}
           >
             <Text style={styles.checkboxCheck}>{showServices ? '■' : '□'}</Text>
-            <Text style={styles.checkboxLabel}>services</Text>
+            <Text style={styles.checkboxLabel}>{tl('services')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -263,7 +265,7 @@ export function AgendaView({
             onPress={() => setShowCompleted(prev => !prev)}
           >
             <Text style={styles.checkboxCheck}>{showCompleted ? '■' : '□'}</Text>
-            <Text style={styles.checkboxLabel}>completed</Text>
+            <Text style={styles.checkboxLabel}>{tl('completed')}</Text>
           </TouchableOpacity>
 
           {onSwitchViewMode && (
@@ -271,7 +273,7 @@ export function AgendaView({
               style={styles.switchModeButton}
               onPress={() => onSwitchViewMode('month')}
             >
-              <Text style={styles.switchModeText}>Month View ↗</Text>
+              <Text style={styles.switchModeText}>{tl('Month View ↗')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -282,7 +284,7 @@ export function AgendaView({
         {agendaDays.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyIcon}>📅</Text>
-            <Text style={styles.emptyTitle}>No scheduled items in this window</Text>
+            <Text style={styles.emptyTitle}>{tl('No scheduled items in this window')}</Text>
             <Text style={styles.emptySubtitle}>
               Try extending your range or enabling event and service filters above.
             </Text>
@@ -311,7 +313,7 @@ export function AgendaView({
                     onPress={() => onOpenConflict(dayGroup.conflict!)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.resolveButtonText}>Resolve →</Text>
+                    <Text style={styles.resolveButtonText}>{tl('Resolve →')}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -378,7 +380,7 @@ export function AgendaView({
                         onPress={() => onOpenBooking(item.rawBooking!)}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.rowDetailsText}>View</Text>
+                        <Text style={styles.rowDetailsText}>{tl('View')}</Text>
                       </TouchableOpacity>
                     )}
                   </View>

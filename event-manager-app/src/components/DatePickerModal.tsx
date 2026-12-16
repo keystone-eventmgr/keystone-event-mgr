@@ -11,6 +11,7 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import { useTranslation } from '@/lib/useTranslation';
 
 interface DatePickerModalProps {
   visible: boolean;
@@ -35,6 +36,7 @@ export default function DatePickerModal({
   onClose,
   title = 'Select Event Date',
 }: DatePickerModalProps) {
+  const { tl } = useTranslation();
   // Calendar month state initialized from selectedDate
   const [viewMonth, setViewMonth] = useState<Date>(
     () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
@@ -146,7 +148,7 @@ export default function DatePickerModal({
           </View>
 
           {/* Quick Preset Chips */}
-          <Text style={styles.sectionLabel}>Quick Shortcuts</Text>
+          <Text style={styles.sectionLabel}>{tl('Quick Shortcuts')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.presetsScroll}>
             {presets.map(p => {
               const isSelected = isSameDay(p.date, tempDate);
@@ -176,7 +178,7 @@ export default function DatePickerModal({
                 style={styles.todayPill}
                 accessibilityLabel="Jump to today"
               >
-                <Text style={styles.todayPillText}>Today</Text>
+                <Text style={styles.todayPillText}>{tl('Today')}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handlePrevMonth} style={styles.arrowBtn} accessibilityLabel="Previous month">
                 <Text style={styles.arrowText}>‹</Text>
@@ -230,7 +232,7 @@ export default function DatePickerModal({
           {/* Action Row */}
           <View style={styles.actionRow}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.8}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
+              <Text style={styles.cancelBtnText}>{tl('Cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm} activeOpacity={0.8}>

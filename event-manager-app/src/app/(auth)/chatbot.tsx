@@ -27,6 +27,7 @@ import {
   type AgentSession,
 } from '@/lib/chatbot-agent';
 import { useTranslation } from '@/lib/useTranslation';
+import type { TranslationKey } from '@/lib/i18n';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { dbCrud } from '@/lib/supabase-crud';
 import { getAuth, mockUsers } from '@/lib/auth';
@@ -41,24 +42,24 @@ interface ChatBubbleMessage {
   suggestedReplies?: string[];
 }
 
-const QUICK_ACTION_CHIPS = [
-  { label: '📅 Schedule', command: 'Show schedule' },
-  { label: '➕ Guided Book', command: 'Book an event' },
-  { label: '👤 Profile', command: 'Show profile' },
-  { label: '🚗 On my way', command: "I'm on my way" },
-  { label: '📅 .ics Sync', command: 'Export calendar .ics' },
-  { label: '📋 Requests', command: 'Show requests' },
-  { label: '🛠️ New Request', command: 'Create request' },
-  { label: '💰 Invoices', command: 'Show invoices' },
-  { label: '⚠️ Clashes', command: 'Show conflicts' },
-  { label: '💬 Messages', command: 'Show messages' },
-  { label: '🗺️ Map', command: 'Show map locations' },
-  { label: '⭐ Providers', command: 'Find providers' },
-  { label: '📈 Analytics', command: 'Show analytics' },
-  { label: '👥 Team', command: 'Show team' },
-  { label: '🎁 Referrals', command: 'Show referrals' },
-  { label: '🗄️ DB Status', command: 'Check DB status' },
-  { label: '❓ Help', command: 'help' },
+const QUICK_ACTION_CHIPS: Array<{ icon: string; labelKey: TranslationKey; command: string }> = [
+  { icon: '📅', labelKey: 'chatbot.chip.schedule', command: 'Show schedule' },
+  { icon: '➕', labelKey: 'chatbot.chip.guidedBook', command: 'Book an event' },
+  { icon: '👤', labelKey: 'chatbot.chip.profile', command: 'Show profile' },
+  { icon: '🚗', labelKey: 'chatbot.chip.onMyWay', command: "I'm on my way" },
+  { icon: '📅', labelKey: 'chatbot.chip.icsSync', command: 'Export calendar .ics' },
+  { icon: '📋', labelKey: 'chatbot.chip.requests', command: 'Show requests' },
+  { icon: '🛠️', labelKey: 'chatbot.chip.newRequest', command: 'Create request' },
+  { icon: '💰', labelKey: 'chatbot.chip.invoices', command: 'Show invoices' },
+  { icon: '⚠️', labelKey: 'chatbot.chip.clashes', command: 'Show conflicts' },
+  { icon: '💬', labelKey: 'chatbot.chip.messages', command: 'Show messages' },
+  { icon: '🗺️', labelKey: 'chatbot.chip.map', command: 'Show map locations' },
+  { icon: '⭐', labelKey: 'chatbot.chip.providers', command: 'Find providers' },
+  { icon: '📈', labelKey: 'chatbot.chip.analytics', command: 'Show analytics' },
+  { icon: '👥', labelKey: 'chatbot.chip.team', command: 'Show team' },
+  { icon: '🎁', labelKey: 'chatbot.chip.referrals', command: 'Show referrals' },
+  { icon: '🗄️', labelKey: 'chatbot.chip.dbStatus', command: 'Check DB status' },
+  { icon: '❓', labelKey: 'chatbot.chip.help', command: 'help' },
 ];
 
 const WELCOME_MESSAGE: ChatBubbleMessage = {
@@ -266,7 +267,7 @@ export default function ChatbotScreen() {
         >
           {QUICK_ACTION_CHIPS.map((chip) => (
             <TouchableOpacity
-              key={chip.label}
+              key={chip.labelKey}
               style={styles.quickChip}
               onPress={() => {
                 if (chip.command) {
@@ -275,7 +276,7 @@ export default function ChatbotScreen() {
               }}
               activeOpacity={0.75}
             >
-              <Text style={styles.quickChipText}>{chip.label}</Text>
+              <Text style={styles.quickChipText}>{chip.icon} {t(chip.labelKey)}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -309,7 +310,7 @@ export default function ChatbotScreen() {
                   ]}
                 >
                   <Text style={isUser ? styles.bubbleTextUser : styles.bubbleTextBot}>
-                    {msg.text}
+                    {msg.id === 'welcome-1' ? `👋 ${t('chatbot.welcome')}` : msg.text}
                   </Text>
 
                   {/* INTERACTIVE STRUCTURED RESULT CARDS */}

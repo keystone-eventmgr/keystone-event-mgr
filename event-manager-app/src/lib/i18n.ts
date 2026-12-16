@@ -141,3 +141,35 @@ export function formatLocalizedDate(
     return d.toDateString();
   }
 }
+
+export function formatLocalizedMonthYear(
+  dateInput: Date,
+  lang: LanguageCode = currentLanguage
+): string {
+  const locale = lang === 'en' ? 'en-IN' : `${lang}-IN`;
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      month: 'long',
+      year: 'numeric',
+    }).format(dateInput);
+  } catch {
+    return dateInput.toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+}
+
+export function getLocalizedWeekdays(
+  lang: LanguageCode = currentLanguage
+): string[] {
+  return [
+    t('day.sun', lang),
+    t('day.mon', lang),
+    t('day.tue', lang),
+    t('day.wed', lang),
+    t('day.thu', lang),
+    t('day.fri', lang),
+    t('day.sat', lang),
+  ];
+}

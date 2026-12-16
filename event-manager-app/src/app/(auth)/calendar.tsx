@@ -89,7 +89,7 @@ const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
 
 export default function CalendarScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t, localizeStatus } = useTranslation();
+  const { t, localizeStatus, formatDate, formatMonthYear, weekdays } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser() || mockUsers[0]);
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -953,10 +953,10 @@ export default function CalendarScreen() {
             <View style={styles.monthCard}>
         {/* Navigation Bar */}
         <View style={styles.monthHeader}>
-          <Text style={styles.monthTitle}>{formatMonthTitle(currentMonth)}</Text>
+          <Text style={styles.monthTitle}>{formatMonthYear(currentMonth)}</Text>
           <View style={styles.monthControls}>
             <TouchableOpacity style={styles.todayButton} onPress={handleJumpToday}>
-              <Text style={styles.todayButtonText}>Today</Text>
+              <Text style={styles.todayButtonText}>{t('calendar.today')}</Text>
             </TouchableOpacity>
             <Text style={styles.yearTitle}>{currentMonth.getFullYear()}</Text>
             <TouchableOpacity style={styles.navArrow} onPress={handlePrevMonth} accessibilityLabel="Previous month">
@@ -970,8 +970,8 @@ export default function CalendarScreen() {
 
         {/* Weekday Row */}
         <View style={styles.weekdaysRow}>
-          {WEEKDAYS.map(day => (
-            <Text key={day} style={styles.weekdayLabel}>{day}</Text>
+          {weekdays.map((day, idx) => (
+            <Text key={`wd-${idx}`} style={styles.weekdayLabel}>{day}</Text>
           ))}
         </View>
 
@@ -1141,7 +1141,7 @@ export default function CalendarScreen() {
         <View style={{ flex: 1 }}>
           <View style={styles.dateBannerTitleRow}>
             <Text style={[styles.dateBannerTitle, isPastSelected && styles.pastMutedText]}>
-              {formatSelectedDateFull(selectedDate)}
+              {formatDate(selectedDate)}
             </Text>
             {isPastSelected && (
               <View style={styles.pastReadOnlyBadge}>
@@ -1162,7 +1162,7 @@ export default function CalendarScreen() {
           activeOpacity={0.8}
         >
           <Text style={[styles.createWorkOrderBtnText, isPastSelected && styles.disabledActionBtnText]}>
-            + New Work Order
+            {t('calendar.newWorkOrder')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -1214,7 +1214,7 @@ export default function CalendarScreen() {
           onPress={() => setDayFocusTab('timeline')}
         >
           <Text style={[styles.segmentBtnText, dayFocusTab === 'timeline' && styles.segmentBtnTextActive]}>
-            Schedule Timeline ({selectedDayBookings.length})
+            {t('calendar.scheduleTimeline')} ({selectedDayBookings.length})
           </Text>
         </TouchableOpacity>
 
@@ -1223,7 +1223,7 @@ export default function CalendarScreen() {
           onPress={() => setDayFocusTab('requests')}
         >
           <Text style={[styles.segmentBtnText, dayFocusTab === 'requests' && styles.segmentBtnTextActive]}>
-            Service Requests ({selectedDayIncomingRequests.length})
+            {t('nav.noticeboard')} ({selectedDayIncomingRequests.length})
           </Text>
         </TouchableOpacity>
 
@@ -1232,7 +1232,7 @@ export default function CalendarScreen() {
           onPress={() => setDayFocusTab('work_orders')}
         >
           <Text style={[styles.segmentBtnText, dayFocusTab === 'work_orders' && styles.segmentBtnTextActive]}>
-            Work Orders ({selectedDayWorkOrders.length})
+            {t('calendar.workOrders')} ({selectedDayWorkOrders.length})
           </Text>
         </TouchableOpacity>
       </View>
@@ -1551,21 +1551,21 @@ export default function CalendarScreen() {
                         })
                       }
                     >
-                      <Text style={[styles.freeHourText, isPastSelected && styles.pastMutedSubtext]}>No events scheduled</Text>
+                      <Text style={[styles.freeHourText, isPastSelected && styles.pastMutedSubtext]}>{t('calendar.noBookings')}</Text>
                       <View style={styles.freeHourActions}>
                         <TouchableOpacity
                           style={[styles.freeAddAvailBtn, isPastSelected && styles.disabledTimelineBtn]}
                           onPress={() => handleToggleAvailability(h.startTime)}
                           disabled={isPastSelected}
                         >
-                          <Text style={[styles.freeAddAvailText, isPastSelected && styles.disabledTimelineBtnText]}>+ Availability</Text>
+                          <Text style={[styles.freeAddAvailText, isPastSelected && styles.disabledTimelineBtnText]}>{t('calendar.addAvailability')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={[styles.freeBookBtn, isPastSelected && styles.disabledTimelineBtn]}
                           onPress={() => handleOpenBookingModal(h.startTime)}
                           disabled={isPastSelected}
                         >
-                          <Text style={[styles.freeBookText, isPastSelected && styles.disabledTimelineBtnText]}>+ Book</Text>
+                          <Text style={[styles.freeBookText, isPastSelected && styles.disabledTimelineBtnText]}>{t('calendar.bookBtn')}</Text>
                         </TouchableOpacity>
                       </View>
                     </TouchableOpacity>

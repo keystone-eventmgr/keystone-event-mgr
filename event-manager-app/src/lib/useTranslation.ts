@@ -6,8 +6,10 @@ import {
   LANGUAGE_STORAGE_KEY,
   SUPPORTED_LANGUAGES,
   formatLocalizedDate,
+  formatLocalizedMonthYear,
   getLanguage,
   getLanguageMeta,
+  getLocalizedWeekdays,
   isRtlLanguage,
   isSupportedLanguage,
   localizeCategory,
@@ -58,5 +60,7 @@ export function useTranslation() {
     localizeStatus: (status: string) => localizeStatus(status, language),
     localizeCategory: (category: string) => localizeCategory(category, language),
     formatDate: (d: Date | string) => formatLocalizedDate(d, language),
+    formatMonthYear: (d: Date) => formatLocalizedMonthYear(d, language),
+    weekdays: getLocalizedWeekdays(language),
   };
 }

@@ -259,18 +259,33 @@ export default function PartnerDashboardScreen() {
             <View style={styles.opsSectionHeader}>
               <Text style={styles.opsSectionTitle}>{t('dashboard.actionInbox')}</Text>
               <Text style={styles.opsSectionSub}>
-                {opsData.actionInbox.length} prioritized items
+                {t('dashboard.prioritizedItems', { count: opsData.actionInbox.length })}
               </Text>
             </View>
             <View style={styles.opsInboxList}>
-              {opsData.actionInbox.map((item) => (
+              {opsData.actionInbox.map((item) => {
+                const localizedCta =
+                  item.category === 'quote_due'
+                    ? t('dashboard.ctaSendQuote')
+                    : item.category === 'reschedule_review'
+                    ? t('dashboard.ctaReviewReschedule')
+                    : item.category === 'overdue_invoice'
+                    ? t('dashboard.ctaCollect', { amount: formatINR(opsData.revenueSnapshot.overduePayments) })
+                    : item.category === 'pending_approval'
+                    ? t('dashboard.ctaAssignCrew')
+                    : item.category === 'unread_message'
+                    ? t('dashboard.ctaReply')
+                    : opsData.scheduleHealth.conflicts > 0
+                    ? t('dashboard.ctaResolveClash')
+                    : t('dashboard.ctaInspectSchedule');
+                return (
                 <View key={item.id} style={[styles.opsActionCard, isMobile && styles.opsActionCardMobile]}>
                   <View style={{ flex: 1, gap: 3 }}>
                     <Text style={styles.opsActionTitle}>{item.title}</Text>
                     <Text style={styles.opsActionMeta}>
-                      Owner: {item.owner} · Deadline: {item.deadline}
+                      {t('dashboard.owner')}: {item.owner} · {t('dashboard.deadline')}: {item.deadline}
                     </Text>
-                    <Text style={styles.opsActionImpact}>Impact: {item.impact}</Text>
+                    <Text style={styles.opsActionImpact}>{t('dashboard.impact')}: {item.impact}</Text>
                   </View>
                   <TouchableOpacity
                     style={[
@@ -282,10 +297,11 @@ export default function PartnerDashboardScreen() {
                     onPress={() => router.push(item.targetRoute as any)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.opsCtaText}>{item.actionLabel}</Text>
+                    <Text style={styles.opsCtaText}>{localizedCta}</Text>
                   </TouchableOpacity>
                 </View>
-              ))}
+                );
+              })}
             </View>
           </View>
 
@@ -297,8 +313,8 @@ export default function PartnerDashboardScreen() {
                 <Text style={styles.opsMetricLine}>✓ {t('status.confirmed')}: {opsData.scheduleHealth.confirmedWork}</Text>
                 <Text style={styles.opsMetricLine}>⚠️ {t('status.unassigned')}: {opsData.scheduleHealth.unassignedWork}</Text>
                 <Text style={styles.opsMetricLine}>🟢 {t('status.open')}: {opsData.scheduleHealth.gaps}</Text>
-                <Text style={styles.opsMetricLine}>⛔ Conflicts: {opsData.scheduleHealth.conflicts}</Text>
-                <Text style={styles.opsMetricLine}>🚗 Travel risk: {opsData.scheduleHealth.travelRisk}</Text>
+                <Text style={styles.opsMetricLine}>⛔ {t('dashboard.conflicts')}: {opsData.scheduleHealth.conflicts}</Text>
+                <Text style={styles.opsMetricLine}>🚗 {t('dashboard.travelRisk')}: {opsData.scheduleHealth.travelRisk}</Text>
               </View>
             </View>
             <View style={[styles.opsSectionCard, { flex: 1 }]}>

@@ -29,6 +29,7 @@ import {
 } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   DiscoveryMode,
   DiscoveryProvider,
@@ -44,6 +45,7 @@ import {
 
 export default function DiscoveryScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const [mode, setMode] = useState<DiscoveryMode>('providers');
   const [providers, setProviders] = useState<DiscoveryProvider[]>(
     SEED_DISCOVERY_PROVIDERS
@@ -128,7 +130,7 @@ export default function DiscoveryScreen() {
           {/* HEADER ROW WITH DISCOVER TITLE & MODE SWITCHER */}
           <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
             <View>
-              <Text style={styles.pageTitle}>Discover</Text>
+              <Text style={styles.pageTitle}>{t('nav.discover')}</Text>
               <Text style={styles.pageSubtitle}>
                 Verified B2B Event Services, Open Requests & Saved Partners
               </Text>

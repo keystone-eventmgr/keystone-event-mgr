@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
+import type { TranslationKey } from '@/lib/i18n';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export type AdminTierMode = 'master' | 'partner';
 
 interface AdminNavItem {
   id: string;
   label: string;
+  labelKey?: TranslationKey;
   route: string;
   icon: string;
   badge?: string;
@@ -15,7 +19,7 @@ interface AdminNavItem {
 }
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { id: 'overview', label: 'Overview', route: '/(admin)/overview', icon: '📊' },
+  { id: 'overview', label: 'Overview', labelKey: 'screen.adminOverview', route: '/(admin)/overview', icon: '📊' },
   {
     id: 'master-categories',
     label: 'Master Categories',
@@ -32,16 +36,17 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     badge: 'PARTNER',
     tier: 'partner',
   },
-  { id: 'team', label: 'Team and roles', route: '/(admin)/team', icon: '👥' },
-  { id: 'billing', label: 'Billing', route: '/(admin)/billing', icon: '💳' },
-  { id: 'activity', label: 'Activity log', route: '/(admin)/activity', icon: '📜' },
-  { id: 'integrations', label: 'Integrations', route: '/(admin)/integrations', icon: '🔌' },
-  { id: 'settings', label: 'Account settings', route: '/(admin)/settings', icon: '⚙️' },
+  { id: 'team', label: 'Team and roles', labelKey: 'screen.adminTeam', route: '/(admin)/team', icon: '👥' },
+  { id: 'billing', label: 'Billing', labelKey: 'screen.adminBilling', route: '/(admin)/billing', icon: '💳' },
+  { id: 'activity', label: 'Activity log', labelKey: 'screen.adminActivity', route: '/(admin)/activity', icon: '📜' },
+  { id: 'integrations', label: 'Integrations', labelKey: 'screen.adminIntegrations', route: '/(admin)/integrations', icon: '🔌' },
+  { id: 'settings', label: 'Account settings', labelKey: 'screen.adminSettings', route: '/(admin)/settings', icon: '⚙️' },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
   const { isMobile, isTablet } = useResponsive();
+  const { t } = useTranslation();
   const inferredTier: AdminTierMode = pathname.includes('master-categories')
     ? 'master'
     : 'partner';
@@ -76,13 +81,16 @@ export default function AdminSidebar() {
             <Text style={styles.brandTitle}>Brightbook</Text>
             <Text style={styles.brandSubtitle}>ADMIN CONSOLE</Text>
           </View>
-          <TouchableOpacity
-            style={styles.mobileSwitchBtn}
-            onPress={handleReturnToPartner}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.mobileSwitchBtnText}>⇄ Partner App</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+            <LanguageSwitcher compact />
+            <TouchableOpacity
+              style={styles.mobileSwitchBtn}
+              onPress={handleReturnToPartner}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.mobileSwitchBtnText}>⇄ Partner App</Text>
+            </TouchableOpacity>
+          </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.mobileScroll}>
           {ADMIN_NAV_ITEMS.map((item) => {
@@ -95,7 +103,7 @@ export default function AdminSidebar() {
                 activeOpacity={0.8}
               >
                 <Text style={[styles.mobilePillText, isActive && styles.mobilePillTextActive]}>
-                  {item.icon} {item.label}
+                  {item.icon} {item.labelKey ? t(item.labelKey) : item.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -110,8 +118,11 @@ export default function AdminSidebar() {
       {/* Brand Header */}
       <View style={styles.brandBox}>
         <Text style={styles.brandTitle}>Brightbook</Text>
-        <View style={styles.adminConsoleBadge}>
-          <Text style={styles.brandSubtitle}>ADMIN CONSOLE</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+          <View style={styles.adminConsoleBadge}>
+            <Text style={styles.brandSubtitle}>ADMIN CONSOLE</Text>
+          </View>
+          <LanguageSwitcher compact />
         </View>
       </View>
 

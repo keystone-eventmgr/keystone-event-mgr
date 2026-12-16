@@ -7,6 +7,10 @@ import {
   setLanguage,
   subscribeLanguage,
   isSupportedLanguage,
+  isRtlLanguage,
+  localizeStatus,
+  localizeCategory,
+  formatLocalizedDate,
   t,
 } from '../src/lib/i18n.ts';
 
@@ -57,5 +61,20 @@ describe('18 Indian Languages + English i18n Engine', () => {
     setLanguage('en');
     assert.equal(getLanguage(), 'en');
     unsub();
+  });
+
+  it('supports RTL detection, parameter interpolation, status/category localization, and date formatting', () => {
+    assert.equal(isRtlLanguage('ur'), true);
+    assert.equal(isRtlLanguage('ks'), true);
+    assert.equal(isRtlLanguage('hi'), false);
+    assert.equal(isRtlLanguage('en'), false);
+
+    const lateHi = t('chatbot.runningLate', 'hi', { mins: 15 });
+    assert.ok(lateHi.includes('15'));
+    assert.ok(lateHi.includes('मिनट'));
+
+    assert.equal(localizeStatus('confirmed', 'hi'), 'पुष्ट');
+    assert.equal(localizeCategory('Audio & Visual', 'hi'), 'ऑडियो और विज़ुअल');
+    assert.ok(formatLocalizedDate('2026-12-16', 'hi').length > 0);
   });
 });

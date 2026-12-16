@@ -8,11 +8,13 @@ import { AUTH_BYPASS_FOR_PREVIEW, getAuth } from '@/lib/auth';
 import TopNavBar from '@/components/TopNavBar';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 
 export default function ProtectedLayout() {
   const [user, setUser] = useState(getAuth.getCurrentUser());
   const [loading, setLoading] = useState(!AUTH_BYPASS_FOR_PREVIEW && !user);
   const { mode } = useResponsive();
+  const { isRtl } = useTranslation();
   const pathname = usePathname();
   const rootNavigationState = useRootNavigationState();
   const isNavReady = Boolean(rootNavigationState?.key);
@@ -56,6 +58,7 @@ export default function ProtectedLayout() {
       <View
         style={[
           styles.container,
+          { direction: isRtl ? 'rtl' : 'ltr' },
           isSimulatedMobile && styles.mobileFrame,
           isSimulatedTablet && styles.tabletFrame,
         ]}

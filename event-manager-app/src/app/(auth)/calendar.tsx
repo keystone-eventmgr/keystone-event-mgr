@@ -32,6 +32,8 @@ import {
   normalizeDateStart,
 } from '@/lib/calendar-views';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
+import type { TranslationKey } from '@/lib/i18n';
 import {
   getCalendarQueryState,
   getSelectedDate as getSharedSelectedDate,
@@ -87,6 +89,7 @@ const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
 
 export default function CalendarScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t, localizeStatus } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser() || mockUsers[0]);
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -751,22 +754,30 @@ export default function CalendarScreen() {
             <View style={styles.viewModeSwitcher}>
               {CALENDAR_VIEW_OPTIONS.map((opt) => {
                 const isActive = viewMode === opt.key;
+                const viewKeyMap: Record<CalendarViewMode, TranslationKey> = {
+                  today: 'calendar.today',
+                  week: 'calendar.week',
+                  month: 'calendar.month',
+                  full_list: 'calendar.fullList',
+                  date_range: 'calendar.dateRange',
+                };
+                const viewLabel = t(viewKeyMap[opt.key]);
                 return (
                   <TouchableOpacity
                     key={opt.key}
                     style={[styles.viewModePill, isActive && styles.viewModePillActive]}
                     onPress={() => {
-                      const t = getSystemToday();
-                      setSelectedDate(t);
-                      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
+                      const sysToday = getSystemToday();
+                      setSelectedDate(sysToday);
+                      setCurrentMonth(new Date(sysToday.getFullYear(), sysToday.getMonth(), 1));
                       setViewMode(opt.key);
                     }}
-                    accessibilityLabel={opt.label}
+                    accessibilityLabel={viewLabel}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}
                   >
                     <Text style={[styles.viewModePillText, isActive && styles.viewModePillTextActive]}>
-                      {opt.label}
+                      {viewLabel}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -774,7 +785,7 @@ export default function CalendarScreen() {
             </View>
           ) : (
             <View style={styles.mapActivePill}>
-              <Text style={styles.mapActivePillText}>📍 Live Venue Navigation Active</Text>
+              <Text style={styles.mapActivePillText}>📍 {t('calendar.liveMap')}</Text>
             </View>
           )}
         </View>
@@ -784,9 +795,9 @@ export default function CalendarScreen() {
           <View style={styles.opsBar}>
             <View style={styles.opsTabGroup}>
               {[
-                { key: 'schedule' as const, label: '📅 Schedule' },
-                { key: 'resources' as const, label: '👥 Resources' },
-                { key: 'best_fit' as const, label: '✨ Open Slots & Fit' },
+                { key: 'schedule' as const, label: `📅 ${t('calendar.schedule')}` },
+                { key: 'resources' as const, label: `👥 ${t('calendar.resources')}` },
+                { key: 'best_fit' as const, label: `✨ ${t('calendar.openSlotsFit')}` },
               ].map((tab) => (
                 <TouchableOpacity
                   key={tab.key}
@@ -806,8 +817,8 @@ export default function CalendarScreen() {
               </View>
               <Text style={styles.lastUpdatedText}>
                 {canonicalQuery.lastUpdatedAt
-                  ? `Updated ${new Date(canonicalQuery.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                  : 'Hydrating...'}
+                  ? `${t('common.updated')} ${new Date(canonicalQuery.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                  : t('common.loading')}
               </Text>
               <TouchableOpacity
                 style={styles.refreshBtn}
@@ -823,7 +834,7 @@ export default function CalendarScreen() {
       {/* SKELETON / RETRY STATES (Never render 0 bookings before first complete response) */}
       {loading && !canonicalQuery.snapshot && (
         <View style={styles.skeletonBanner}>
-          <Text style={styles.skeletonTitle}>Loading calendar schedule, requests, work orders & clashes...</Text>
+          <Text style={styles.skeletonTitle}>{t('calendar.hydrating')}</Text>
           <View style={styles.skeletonBar} />
           <View style={[styles.skeletonBar, { width: '68%' }]} />
         </View>
@@ -836,7 +847,7 @@ export default function CalendarScreen() {
             style={styles.retryBtn}
             onPress={() => void invalidateAndRefetchDate(getSharedSelectedDate())}
           >
-            <Text style={styles.retryBtnText}>Retry</Text>
+            <Text style={styles.retryBtnText}>{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -865,7 +876,7 @@ export default function CalendarScreen() {
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={styles.opsCardTitle}>{ev.title}</Text>
                     <View style={[styles.opsStatusPill, { backgroundColor: badge.bg, borderColor: badge.border }]}>
-                      <Text style={[styles.opsStatusText, { color: badge.text }]}>{badge.label}</Text>
+                      <Text style={[styles.opsStatusText, { color: badge.text }]}>{localizeStatus(ev.status)}</Text>
                     </View>
                   </View>
                   <Text style={styles.opsCardMeta}>
@@ -883,7 +894,7 @@ export default function CalendarScreen() {
 
       {primaryTab === 'calendar' && opsSurface === 'best_fit' && canonicalQuery.snapshot && (
         <ScrollView style={styles.container} contentContainerStyle={styles.opsPanel}>
-          <Text style={styles.opsCardTitle}>✨ Open Slots & Best Fit Suggestions</Text>
+          <Text style={styles.opsCardTitle}>✨ {t('calendar.bestFitTitle')}</Text>
           <View style={styles.opsCardsGrid}>
             {bestFitSuggestions.map((sug) => (
               <View key={sug.requestId} style={styles.opsResourceCard}>

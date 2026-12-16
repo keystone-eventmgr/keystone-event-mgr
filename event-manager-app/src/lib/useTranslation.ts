@@ -1,13 +1,17 @@
 /**
- * React hook for reactive i18n translations + AsyncStorage persistence.
+ * React hook for reactive i18n translations + RTL support + AsyncStorage persistence.
  */
 import { useEffect, useState } from 'react';
 import {
   LANGUAGE_STORAGE_KEY,
   SUPPORTED_LANGUAGES,
+  formatLocalizedDate,
   getLanguage,
   getLanguageMeta,
+  isRtlLanguage,
   isSupportedLanguage,
+  localizeCategory,
+  localizeStatus,
   setLanguage,
   subscribeLanguage,
   t as translate,
@@ -46,8 +50,13 @@ export function useTranslation() {
   return {
     language,
     meta: getLanguageMeta(language),
+    isRtl: isRtlLanguage(language),
     languages: SUPPORTED_LANGUAGES,
     changeLanguage,
-    t: (key: TranslationKey) => translate(key, language),
+    t: (key: TranslationKey, params?: Record<string, string | number>) =>
+      translate(key, language, params),
+    localizeStatus: (status: string) => localizeStatus(status, language),
+    localizeCategory: (category: string) => localizeCategory(category, language),
+    formatDate: (d: Date | string) => formatLocalizedDate(d, language),
   };
 }

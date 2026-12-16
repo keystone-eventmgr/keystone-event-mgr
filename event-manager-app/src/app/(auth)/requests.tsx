@@ -30,6 +30,7 @@ import { ProviderProfileDrawer } from '@/components/ProviderProfileDrawer';
 import { MessageThreadPane } from '@/components/MessageThreadPane';
 import { conflictsApi, type ConflictRecord } from '@/lib/conflicts';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { DataTable, type ColumnDef } from '@/components/DataTable';
 
 import {
@@ -64,6 +65,7 @@ const NETWORK_PROVIDERS = [
 
 export default function NoticeboardScreen() {
   const { isMobile, isTablet, isDesktop } = useResponsive();
+  const { t } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -414,7 +416,7 @@ export default function NoticeboardScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}>
-      <Stack.Screen options={{ title: 'Noticeboard' }} />
+      <Stack.Screen options={{ title: t('nav.noticeboard') }} />
 
       {/* NOTICEBOARD HERO HEADER */}
       <View style={styles.heroCard}>

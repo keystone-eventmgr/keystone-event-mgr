@@ -22,6 +22,7 @@ import REFERRAL_LIB from '@/lib/referral';
 import { analytics } from '@/lib/analytics';
 import Toast, { type ToastRef } from '@/components/Toast';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { DataTable, type ColumnDef } from '@/components/DataTable';
 
 const mockReferrals = [
@@ -34,6 +35,7 @@ const mockReferrals = [
 
 export default function ReferralDashboard() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [user] = useState(() => getAuth.getCurrentUser());
 
@@ -221,7 +223,7 @@ export default function ReferralDashboard() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}>
-      <Stack.Screen options={{ title: 'Jobs & Referrals' }} />
+      <Stack.Screen options={{ title: t('screen.referrals') }} />
 
       {/* HERO SECTION */}
       <View style={styles.heroCard}>

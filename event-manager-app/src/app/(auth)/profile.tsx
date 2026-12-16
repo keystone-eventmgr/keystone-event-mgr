@@ -51,7 +51,7 @@ type SectionKey =
 
 export default function ProfileScreen() {
   const { isMobile } = useResponsive();
-  const { t } = useTranslation();
+  const { t, localizeCategory } = useTranslation();
   const currentUser = getAuth.getCurrentUser();
 
   const [profile, setProfile] = useState<UserProfileData>(() => {
@@ -308,18 +308,18 @@ export default function ProfileScreen() {
               <View style={styles.sectionBody}>
                 {/* Account (Read-only) */}
                 <View style={styles.readOnlyBox}>
-                  <Text style={styles.readOnlyHeading}>Account (Read-only)</Text>
+                  <Text style={styles.readOnlyHeading}>{t('profile.accountReadOnly')}</Text>
                   <View style={[styles.row2Col, isMobile && styles.colStack]}>
                     <View style={styles.colHalf}>
-                      <Text style={styles.fieldLabelSmall}>Email</Text>
+                      <Text style={styles.fieldLabelSmall}>{t('profile.email')}</Text>
                       <Text style={styles.readOnlyValue}>
-                        {profile.accountEmail || 'Not provided'}
+                        {profile.accountEmail || t('common.notProvided')}
                       </Text>
                     </View>
                     <View style={styles.colHalf}>
-                      <Text style={styles.fieldLabelSmall}>Mobile Number</Text>
+                      <Text style={styles.fieldLabelSmall}>{t('profile.mobileNumber')}</Text>
                       <Text style={styles.readOnlyValue}>
-                        {profile.accountMobile || 'Not provided'}
+                        {profile.accountMobile || t('common.notProvided')}
                       </Text>
                     </View>
                   </View>
@@ -327,7 +327,7 @@ export default function ProfileScreen() {
 
                 <View style={[styles.row2Col, isMobile && styles.colStack]}>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Username *</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.username')}</Text>
                     <TextInput
                       style={[
                         styles.input,
@@ -346,7 +346,7 @@ export default function ProfileScreen() {
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Full Name</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.fullName')}</Text>
                     <TextInput
                       style={styles.input}
                       value={profile.fullName}
@@ -361,12 +361,12 @@ export default function ProfileScreen() {
                 {/* Phone Numbers (+ Add) */}
                 <View style={styles.subBlock}>
                   <View style={styles.subBlockHeader}>
-                    <Text style={styles.fieldLabel}>Phone Numbers</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.phoneNumbers')}</Text>
                     <TouchableOpacity
                       style={styles.smallAddBtn}
                       onPress={() => setProfile((prev) => addPhoneNumber(prev))}
                     >
-                      <Text style={styles.smallAddBtnText}>+ Add</Text>
+                      <Text style={styles.smallAddBtnText}>+ {t('common.add')}</Text>
                     </TouchableOpacity>
                   </View>
                   {profile.phoneNumbers.map((phone, idx) => (
@@ -402,7 +402,7 @@ export default function ProfileScreen() {
 
                 <View style={[styles.row2Col, isMobile && styles.colStack]}>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Contact Email</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.contactEmail')}</Text>
                     <TextInput
                       style={[
                         styles.input,
@@ -424,7 +424,7 @@ export default function ProfileScreen() {
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Website</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.website')}</Text>
                     <TextInput
                       style={[
                         styles.input,
@@ -461,11 +461,12 @@ export default function ProfileScreen() {
 
             {expanded.profession && (
               <View style={styles.sectionBody}>
-                <Text style={styles.fieldLabel}>Vendor Categories</Text>
+                <Text style={styles.fieldLabel}>{t('profile.vendorCategories')}</Text>
                 <View style={styles.chipsWrap}>
                   {AVAILABLE_VENDOR_CATEGORIES.map((category) => {
                     const selected =
                       profile.vendorCategories.includes(category);
+                    const localizedCat = localizeCategory(category);
                     return (
                       <TouchableOpacity
                         key={category}
@@ -486,7 +487,7 @@ export default function ProfileScreen() {
                             selected && styles.categoryChipTextSelected,
                           ]}
                         >
-                          {selected ? `✓ ${category}` : category}
+                          {selected ? `✓ ${localizedCat}` : localizedCat}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -494,7 +495,7 @@ export default function ProfileScreen() {
                 </View>
 
                 <View style={styles.subBlock}>
-                  <Text style={styles.fieldLabel}>Profession Title</Text>
+                  <Text style={styles.fieldLabel}>{t('profile.professionTitle')}</Text>
                   <TextInput
                     style={styles.input}
                     value={profile.professionTitle}
@@ -506,7 +507,7 @@ export default function ProfileScreen() {
                 </View>
 
                 <View style={styles.subBlock}>
-                  <Text style={styles.fieldLabel}>About / Bio</Text>
+                  <Text style={styles.fieldLabel}>{t('profile.bio')}</Text>
                   <TextInput
                     style={[styles.input, styles.textArea]}
                     value={profile.bio}
@@ -536,7 +537,7 @@ export default function ProfileScreen() {
             {expanded.location && (
               <View style={styles.sectionBody}>
                 <View style={styles.subBlock}>
-                  <Text style={styles.fieldLabel}>Address</Text>
+                  <Text style={styles.fieldLabel}>{t('profile.address')}</Text>
                   <TextInput
                     style={styles.input}
                     value={profile.address}
@@ -549,7 +550,7 @@ export default function ProfileScreen() {
 
                 <View style={[styles.row2Col, isMobile && styles.colStack]}>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Area / Locality</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.area')}</Text>
                     <TextInput
                       style={styles.input}
                       value={profile.areaLocality}
@@ -561,7 +562,7 @@ export default function ProfileScreen() {
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>City</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.city')}</Text>
                     <TextInput
                       style={styles.input}
                       value={profile.city}
@@ -575,7 +576,7 @@ export default function ProfileScreen() {
 
                 <View style={[styles.row2Col, isMobile && styles.colStack]}>
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>State</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.state')}</Text>
                     <TextInput
                       style={styles.input}
                       value={profile.state}
@@ -587,7 +588,7 @@ export default function ProfileScreen() {
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={styles.fieldLabel}>Pincode</Text>
+                    <Text style={styles.fieldLabel}>{t('profile.pincode')}</Text>
                     <TextInput
                       style={[
                         styles.input,
@@ -835,7 +836,7 @@ export default function ProfileScreen() {
                     onPress={() => setShowPortfolioForm(true)}
                   >
                     <Text style={styles.dashedAddBtnText}>
-                      + Add Portfolio Item
+                      {t('profile.addPortfolio')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -934,7 +935,7 @@ export default function ProfileScreen() {
                     onPress={() => setShowCertForm(true)}
                   >
                     <Text style={styles.dashedAddBtnText}>
-                      + Add Certification
+                      {t('profile.addCertification')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -987,13 +988,13 @@ export default function ProfileScreen() {
                     style={styles.addServiceBtn}
                     onPress={handleAddService}
                   >
-                    <Text style={styles.addServiceBtnText}>+ Add Service</Text>
+                    <Text style={styles.addServiceBtnText}>{t('profile.addService')}</Text>
                   </TouchableOpacity>
                 </View>
 
                 {profile.services.length === 0 ? (
                   <Text style={styles.emptyStateText}>
-                    No services added yet
+                    {t('profile.noServices')}
                   </Text>
                 ) : (
                   profile.services.map((srv) => (

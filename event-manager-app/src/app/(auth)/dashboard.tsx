@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   DashboardMode,
   getLiveDashboardData,
@@ -39,6 +40,7 @@ import {
 
 export default function PartnerDashboardScreen() {
   const { isMobile, isTablet } = useResponsive();
+  const { t, formatDate, localizeStatus } = useTranslation();
   const [mode, setMode] = useState<DashboardMode>('provide');
   const [queryState, setQueryState] = useState(getCalendarQueryState());
 
@@ -212,18 +214,18 @@ export default function PartnerDashboardScreen() {
           <View style={styles.opsTodayBar}>
             <View style={{ flex: 1 }}>
               <Text style={styles.opsTodayTitle}>
-                Today · {opsData.todayDate} · {opsData.workingHours}
+                {t('dashboard.today')} · {formatDate(opsData.todayDate)} · {opsData.workingHours}
               </Text>
               <Text style={styles.opsTodaySub}>
-                📍 {opsData.location} · Next: {opsData.nextEventTitle} ({opsData.nextEventStatus})
+                📍 {opsData.location} · {opsData.nextEventTitle} ({localizeStatus(opsData.nextEventStatus)})
               </Text>
               <Text style={styles.opsTodayMeta}>{opsData.nextEventMeta}</Text>
             </View>
             <View style={styles.opsUpdatedPill}>
               <Text style={styles.opsUpdatedText}>
                 {opsData.lastUpdatedAt
-                  ? `Last updated ${new Date(opsData.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                  : 'Syncing...'}
+                  ? `${t('common.lastUpdated')} ${new Date(opsData.lastUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                  : t('common.loading')}
               </Text>
             </View>
           </View>
@@ -235,11 +237,11 @@ export default function PartnerDashboardScreen() {
             contentContainerStyle={styles.quickActionsRow}
           >
             {[
-              { label: '➕ Create booking', route: '/calendar' },
-              { label: '📋 Post request', route: '/requests' },
-              { label: '🗓️ Add availability', route: '/calendar' },
-              { label: '💬 Send quote', route: '/quote-form' },
-              { label: '🧾 Create invoice', route: '/payments' },
+              { label: `➕ ${t('dashboard.createBooking')}`, route: '/calendar' },
+              { label: `📋 ${t('dashboard.postRequest')}`, route: '/requests' },
+              { label: `🗓️ ${t('dashboard.addAvailability')}`, route: '/calendar' },
+              { label: `💬 ${t('dashboard.sendQuote')}`, route: '/quote-form' },
+              { label: `🧾 ${t('dashboard.createInvoice')}`, route: '/payments' },
             ].map((qa) => (
               <TouchableOpacity
                 key={qa.label}
@@ -255,7 +257,7 @@ export default function PartnerDashboardScreen() {
           {/* PRIMARY SURFACE: ACTION INBOX */}
           <View style={styles.opsSectionCard}>
             <View style={styles.opsSectionHeader}>
-              <Text style={styles.opsSectionTitle}>Action Inbox</Text>
+              <Text style={styles.opsSectionTitle}>{t('dashboard.actionInbox')}</Text>
               <Text style={styles.opsSectionSub}>
                 {opsData.actionInbox.length} prioritized items
               </Text>
@@ -290,22 +292,22 @@ export default function PartnerDashboardScreen() {
           {/* SCHEDULE HEALTH & REVENUE SNAPSHOT */}
           <View style={[styles.opsDualRow, isMobile && styles.opsDualStack]}>
             <View style={[styles.opsSectionCard, { flex: 1 }]}>
-              <Text style={styles.opsSectionTitle}>Schedule Health</Text>
+              <Text style={styles.opsSectionTitle}>{t('dashboard.scheduleHealth')}</Text>
               <View style={styles.opsMetricGrid}>
-                <Text style={styles.opsMetricLine}>✓ Confirmed: {opsData.scheduleHealth.confirmedWork}</Text>
-                <Text style={styles.opsMetricLine}>⚠️ Unassigned: {opsData.scheduleHealth.unassignedWork}</Text>
-                <Text style={styles.opsMetricLine}>🟢 Open gaps: {opsData.scheduleHealth.gaps}</Text>
+                <Text style={styles.opsMetricLine}>✓ {t('status.confirmed')}: {opsData.scheduleHealth.confirmedWork}</Text>
+                <Text style={styles.opsMetricLine}>⚠️ {t('status.unassigned')}: {opsData.scheduleHealth.unassignedWork}</Text>
+                <Text style={styles.opsMetricLine}>🟢 {t('status.open')}: {opsData.scheduleHealth.gaps}</Text>
                 <Text style={styles.opsMetricLine}>⛔ Conflicts: {opsData.scheduleHealth.conflicts}</Text>
                 <Text style={styles.opsMetricLine}>🚗 Travel risk: {opsData.scheduleHealth.travelRisk}</Text>
               </View>
             </View>
             <View style={[styles.opsSectionCard, { flex: 1 }]}>
-              <Text style={styles.opsSectionTitle}>Revenue Snapshot</Text>
+              <Text style={styles.opsSectionTitle}>{t('dashboard.revenueSnapshot')}</Text>
               <View style={styles.opsMetricGrid}>
-                <Text style={styles.opsMetricLine}>Confirmed: {formatINR(opsData.revenueSnapshot.confirmedRevenue)}</Text>
-                <Text style={styles.opsMetricLine}>Pending quotes: {formatINR(opsData.revenueSnapshot.pendingQuotes)}</Text>
-                <Text style={styles.opsMetricLine}>Overdue: {formatINR(opsData.revenueSnapshot.overduePayments)}</Text>
-                <Text style={styles.opsMetricLine}>Forecast: {formatINR(opsData.revenueSnapshot.forecast)}</Text>
+                <Text style={styles.opsMetricLine}>{t('dashboard.confirmedRevenue')}: {formatINR(opsData.revenueSnapshot.confirmedRevenue)}</Text>
+                <Text style={styles.opsMetricLine}>{t('dashboard.pendingQuotes')}: {formatINR(opsData.revenueSnapshot.pendingQuotes)}</Text>
+                <Text style={styles.opsMetricLine}>{t('dashboard.overdue')}: {formatINR(opsData.revenueSnapshot.overduePayments)}</Text>
+                <Text style={styles.opsMetricLine}>{t('dashboard.forecast')}: {formatINR(opsData.revenueSnapshot.forecast)}</Text>
               </View>
             </View>
           </View>

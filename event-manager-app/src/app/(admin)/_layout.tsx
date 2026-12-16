@@ -7,10 +7,12 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { Stack, router, usePathname, useRootNavigationState } from 'expo-router';
 import AdminSidebar from '@/components/AdminSidebar';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import { getAuth } from '@/lib/auth';
 
 export default function AdminLayout() {
   const { isMobile, mode } = useResponsive();
+  const { isRtl } = useTranslation();
   const pathname = usePathname();
   const rootNavigationState = useRootNavigationState();
   const isNavReady = Boolean(rootNavigationState?.key);
@@ -51,6 +53,7 @@ export default function AdminLayout() {
       <View
         style={[
           styles.container,
+          { direction: isRtl ? 'rtl' : 'ltr' },
           isSimulatedMobile && styles.mobileFrame,
           isSimulatedTablet && styles.tabletFrame,
         ]}

@@ -40,6 +40,10 @@ export function getLanguageMeta(code: LanguageCode = currentLanguage): LanguageM
   );
 }
 
+export function isRtlLanguage(code: LanguageCode = currentLanguage): boolean {
+  return Boolean(getLanguageMeta(code).rtl);
+}
+
 export function setLanguage(code: LanguageCode): void {
   if (!isSupportedLanguage(code) || code === currentLanguage) return;
   currentLanguage = code;
@@ -59,11 +63,81 @@ export function subscribeLanguage(
 
 export function t(
   key: TranslationKey,
+  lang: LanguageCode = currentLanguage,
+  params?: Record<string, string | number>
+): string {
+  const dict = lang === 'en' ? null : INDIAN_LANGUAGE_TRANSLATIONS[lang];
+  let value: string = (dict && dict[key]) || EN_TRANSLATIONS[key];
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      value = value.replace(new RegExp(`\\{\\{${k}\\}\\}`, 'g'), String(v));
+    }
+  }
+  return value;
+}
+
+const STATUS_KEY_MAP: Record<string, TranslationKey> = {
+  confirmed: 'status.confirmed',
+  pending: 'status.pending',
+  unassigned: 'status.unassigned',
+  cancelled: 'status.cancelled',
+  completed: 'status.completed',
+  overdue: 'status.overdue',
+  paid: 'status.paid',
+  unpaid: 'status.unpaid',
+  deposit_paid: 'status.deposit_paid',
+  open: 'status.open',
+  blocked: 'status.blocked',
+};
+
+export function localizeStatus(
+  status: string,
   lang: LanguageCode = currentLanguage
 ): string {
-  if (lang === 'en') {
-    return EN_TRANSLATIONS[key];
+  const key = STATUS_KEY_MAP[status.toLowerCase()];
+  return key ? t(key, lang) : status.toUpperCase();
+}
+
+const CATEGORY_KEY_MAP: Record<string, TranslationKey> = {
+  'audio & visual': 'cat.av',
+  'audio and visual': 'cat.av',
+  'event production': 'cat.production',
+  'stage & lighting': 'cat.lighting',
+  'photography & video': 'cat.photo',
+  'catering & hospitality': 'cat.catering',
+  'decor & floral': 'cat.decor',
+  'live entertainment': 'cat.entertainment',
+  'venue & logistics': 'cat.venue',
+};
+
+export function localizeCategory(
+  category: string,
+  lang: LanguageCode = currentLanguage
+): string {
+  const key = CATEGORY_KEY_MAP[category.trim().toLowerCase()];
+  return key ? t(key, lang) : category;
+}
+
+export function formatLocalizedDate(
+  dateInput: Date | string,
+  lang: LanguageCode = currentLanguage
+): string {
+  const d =
+    dateInput instanceof Date
+      ? dateInput
+      : new Date(
+          dateInput.includes('T') ? dateInput : `${dateInput}T00:00:00`
+        );
+  if (Number.isNaN(d.getTime())) return String(dateInput);
+  const locale = lang === 'en' ? 'en-IN' : `${lang}-IN`;
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(d);
+  } catch {
+    return d.toDateString();
   }
-  const dict = INDIAN_LANGUAGE_TRANSLATIONS[lang];
-  return (dict && dict[key]) || EN_TRANSLATIONS[key];
 }

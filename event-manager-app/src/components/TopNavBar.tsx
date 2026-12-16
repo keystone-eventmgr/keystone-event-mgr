@@ -141,7 +141,7 @@ export default function TopNavBar() {
             accessibilityLabel="Search events, requests, providers"
           >
             <Text style={styles.searchTriggerIcon}>🔍</Text>
-            <Text style={styles.searchTriggerPlaceholder}>Search…</Text>
+            <Text style={styles.searchTriggerPlaceholder}>{t('nav.search')}</Text>
             <View style={styles.slashKeyBadge}>
               <Text style={styles.slashKeyText}>/</Text>
             </View>
@@ -155,7 +155,7 @@ export default function TopNavBar() {
             testID="top-nav-messages-btn"
           >
             <Text style={styles.alertsIcon}>💬</Text>
-            <Text style={styles.alertsBadgeText}>Messages (2)</Text>
+            <Text style={styles.alertsBadgeText}>{t('nav.messages')} (2)</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -166,7 +166,7 @@ export default function TopNavBar() {
             testID="top-nav-notifications-btn"
           >
             <Text style={styles.alertsIcon}>🔔</Text>
-            <Text style={styles.alertsBadgeText}>Alerts (5)</Text>
+            <Text style={styles.alertsBadgeText}>{t('nav.alerts')} (5)</Text>
           </TouchableOpacity>
 
           <TouchableOpacity

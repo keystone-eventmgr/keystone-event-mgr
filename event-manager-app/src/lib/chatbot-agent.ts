@@ -168,7 +168,7 @@ export async function runAgentTurn(
     if (lower === 'cancel' || lower === 'no') {
       session.pendingConfirmation = null;
       return {
-        replyText: `${t('common.cancel', lang)} — action aborted. Nothing was changed.`,
+        replyText: `${t('common.cancel', lang)} — ${t('chatbot.cancelledAction', lang)}`,
         intent: 'agent.confirmation_cancelled',
         status: 'info',
         syncSource: 'local',
@@ -337,7 +337,7 @@ export async function runAgentTurn(
     const p = getOrInitProfile();
     session.lastIntent = 'profile.read';
     return {
-      replyText: `👤 **${p.fullName || p.username}** (@${p.username})\n• Status: ${p.isAvailable ? 'Available' : 'Unavailable'}\n• Title: ${p.professionTitle || 'Not set'}\n• Location: ${[p.city, p.state].filter(Boolean).join(', ') || 'Not set'}\n• Portfolio: ${p.portfolioItems.length} | Certifications: ${p.certifications.length} | Services: ${p.services.length}`,
+      replyText: `👤 **${p.fullName || p.username}** (@${p.username})\n• ${t('common.available', lang)}: ${p.isAvailable ? t('common.available', lang) : t('common.unavailable', lang)}\n• ${t('profile.professionTitle', lang)}: ${p.professionTitle || t('common.notProvided', lang)}\n• ${t('profile.location', lang)}: ${[p.city, p.state].filter(Boolean).join(', ') || t('common.notProvided', lang)}\n• ${t('profile.portfolio', lang)}: ${p.portfolioItems.length} | ${t('profile.certifications', lang)}: ${p.certifications.length} | ${t('profile.services', lang)}: ${p.services.length}`,
       intent: 'profile.read',
       status: 'info',
       syncSource: 'local',
@@ -347,10 +347,10 @@ export async function runAgentTurn(
           icon: '👤',
           title: `${p.fullName || p.username} (@${p.username})`,
           subtitle: `${p.professionTitle} · ${p.city || 'Bengaluru'}`,
-          badge: p.isAvailable ? 'Available' : 'Unavailable',
+          badge: p.isAvailable ? t('common.available', lang) : t('common.unavailable', lang),
           badgeTone: p.isAvailable ? 'green' : 'amber',
           meta: getPublicProfileUrl(p.username),
-          actionLabel: 'Edit Profile',
+          actionLabel: t('nav.profile', lang),
           route: '/profile',
         },
       ],
@@ -451,7 +451,7 @@ export async function runAgentTurn(
   if (/^(?:i'?m\s+on\s+my\s+way|on\s+my\s+way)\b/i.test(lower)) {
     session.lastIntent = 'reminder.on_my_way';
     return {
-      replyText: '🚗 Marked **"I\'m on my way"** — remaining follow-up reminders for your next appointment have been cancelled.',
+      replyText: `🚗 ${t('chatbot.onMyWay', lang)}`,
       intent: 'reminder.on_my_way',
       status: 'success',
       syncSource: 'local',
@@ -465,7 +465,7 @@ export async function runAgentTurn(
     const mins = lateMatch[1] || '10';
     session.lastIntent = 'reminder.running_late';
     return {
-      replyText: `⏱️ Sent a **Running late (+${mins} min)** update to the organizer.`,
+      replyText: `⏱️ ${t('chatbot.runningLate', lang, { mins })}`,
       intent: 'reminder.running_late',
       status: 'warning',
       syncSource: 'local',
@@ -477,7 +477,7 @@ export async function runAgentTurn(
   if (/(export|download|get)\s+(calendar\s+)?(\.ics|ics|feed)/i.test(lower)) {
     session.lastIntent = 'calendar.ics_export';
     return {
-      replyText: '📅 Calendar `.ics` export & private `webcal://` subscription feed are ready on your Calendar & Notification Preferences.',
+      replyText: `📅 ${t('chatbot.icsReady', lang)}`,
       intent: 'calendar.ics_export',
       status: 'info',
       syncSource: 'local',
@@ -502,7 +502,7 @@ export async function runAgentTurn(
   if (/^(show\s+)?analytics\b/i.test(lower)) {
     session.lastIntent = 'analytics.read';
     return {
-      replyText: '📈 **Analytics Summary**: View booking conversion, revenue trends, and regional demand on the Analytics screen.',
+      replyText: `📈 ${t('chatbot.analyticsSummary', lang)}`,
       intent: 'analytics.read',
       status: 'info',
       syncSource: 'local',

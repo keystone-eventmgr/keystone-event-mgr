@@ -36,6 +36,7 @@ import {
 } from 'react-native';
 import { Stack } from 'expo-router';
 import { useResponsive } from '@/lib/useResponsive';
+import { useTranslation } from '@/lib/useTranslation';
 import {
   B2BInvoice,
   PaymentLedgerMode,
@@ -51,6 +52,7 @@ import { dbCrud } from '@/lib/supabase-crud';
 
 export default function PaymentsScreen() {
   const { isMobile } = useResponsive();
+  const { t } = useTranslation();
   const [mode, setMode] = useState<PaymentLedgerMode>('receivable');
   const [receivableInvoices, setReceivableInvoices] = useState<B2BInvoice[]>(
     SEED_RECEIVABLE_INVOICES
@@ -176,7 +178,7 @@ export default function PaymentsScreen() {
           {/* HEADER ROW WITH TITLE, MODE SWITCHER & CTA */}
           <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
             <View>
-              <Text style={styles.pageTitle}>Payments</Text>
+              <Text style={styles.pageTitle}>{t('screen.payments')}</Text>
               <Text style={styles.pageSubtitle}>
                 B2B Invoices, Accounts Receivable & Commercial Settlement
               </Text>

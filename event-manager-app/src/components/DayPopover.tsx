@@ -113,7 +113,7 @@ export function DayPopover({
                   </Text>
                 </View>
                 <Text style={styles.itemTitle} numberOfLines={1}>
-                  {r.serviceName} ({r.type === 'work_order' ? 'Dispatched' : 'Proposed'})
+                  {r.serviceName} ({r.type === 'work_order' ? tl('Dispatched') : tl('Proposed')})
                 </Text>
               </View>
             ))}
@@ -129,7 +129,7 @@ export function DayPopover({
               >
                 <Text style={styles.conflictIcon}>(!)</Text>
                 <Text style={styles.conflictText}>
-                  {conflict.overlapMinutes}m clash · Tap to resolve
+                  {conflict.overlapMinutes}{tl('m')} {tl('clash')} · {tl('Tap to resolve')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -153,7 +153,7 @@ export function DayPopover({
               }}
             >
               <Text style={[styles.addEventBtnText, readOnly && { color: '#94A3B8' }]}>
-                {readOnly ? 'View Only (Past)' : '+ Add event'}
+                {readOnly ? tl('View Only (Past)') : tl('+ Add event')}
               </Text>
             </TouchableOpacity>
 

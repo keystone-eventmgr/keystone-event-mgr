@@ -90,7 +90,7 @@ export function CalendarEntriesBoard({
               activeOpacity={0.8}
             >
               <Text style={[styles.historyToggleText, includePastHistory && styles.historyToggleTextActive]}>
-                {includePastHistory ? '✓ Showing Past History (View-Only)' : 'Show Past History (View-Only)'}
+                {includePastHistory ? `✓ ${tl('Showing Past History (View-Only)')}` : tl('Show Past History (View-Only)')}
               </Text>
             </TouchableOpacity>
           )}

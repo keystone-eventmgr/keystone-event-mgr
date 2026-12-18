@@ -17,22 +17,23 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { router, usePathname, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from '@/lib/useTranslation';
 
 export type MobileTabKey = 'today' | 'calendar' | 'map' | 'requests' | 'jobs';
 
 interface MobileNavItem {
   key: MobileTabKey;
-  label: string;
+  labelKey: 'screen.mobileHome' | 'nav.calendar' | 'nav.map' | 'nav.noticeboard' | 'nav.jobs';
   route?: string;
   icon: string;
 }
 
 const MOBILE_TABS: MobileNavItem[] = [
-  { key: 'today', label: 'Today', route: '/(mobile)/home', icon: '☀' },
-  { key: 'calendar', label: 'Calendar', route: '/(mobile)/calendar', icon: '▣' },
-  { key: 'map', label: 'Map', route: '/(mobile)/calendar?mode=map', icon: '▥' },
-  { key: 'requests', label: 'Requests', route: '/(mobile)/requests', icon: '▤' },
-  { key: 'jobs', label: 'Jobs', route: '/(auth)/referrals', icon: '▣' },
+  { key: 'today', labelKey: 'screen.mobileHome', route: '/(mobile)/home', icon: '☀' },
+  { key: 'calendar', labelKey: 'nav.calendar', route: '/(mobile)/calendar', icon: '▣' },
+  { key: 'map', labelKey: 'nav.map', route: '/(mobile)/calendar?mode=map', icon: '▥' },
+  { key: 'requests', labelKey: 'nav.noticeboard', route: '/(mobile)/requests', icon: '▤' },
+  { key: 'jobs', labelKey: 'nav.jobs', route: '/(auth)/referrals', icon: '▣' },
 ];
 
 function MapTabIcon({ active }: { active: boolean }) {
@@ -50,6 +51,7 @@ function MapTabIcon({ active }: { active: boolean }) {
 export function MobileCompanionNav() {
   const pathname = usePathname();
   const params = useLocalSearchParams();
+  const { t } = useTranslation();
   const getActiveTab = (): MobileTabKey => {
     if (pathname.includes('/(mobile)/home')) return 'today';
     if (pathname.includes('/calendar') && params.mode === 'map') return 'map';
@@ -98,7 +100,7 @@ export function MobileCompanionNav() {
                   style={[styles.tabLabel, isActive && styles.tabLabelActive]}
                   numberOfLines={1}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </Text>
               </TouchableOpacity>
             );

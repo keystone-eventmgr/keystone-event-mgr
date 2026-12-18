@@ -23,7 +23,7 @@ import { analytics } from '@/lib/analytics';
 import Toast, { type ToastRef } from '@/components/Toast';
 import { useResponsive } from '@/lib/useResponsive';
 import { useTranslation } from '@/lib/useTranslation';
-import { formatLocalizedDate, localizeStatus } from '@/lib/i18n';
+import { formatLocalizedDate } from '@/lib/i18n';
 import { DataTable, type ColumnDef } from '@/components/DataTable';
 
 const mockReferrals = [
@@ -36,7 +36,7 @@ const mockReferrals = [
 
 export default function ReferralDashboard() {
   const { isMobile } = useResponsive();
-  const { t, tl, language } = useTranslation();
+  const { t, tl, language, weekdays, localizeStatus } = useTranslation();
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [user] = useState(() => getAuth.getCurrentUser());
 
@@ -52,20 +52,20 @@ export default function ReferralDashboard() {
   const referralColumns: ColumnDef<ReferralActivityItem>[] = useMemo(() => [
     {
       key: 'referredEmail',
-      header: 'Partner / Client',
+      header: tl('Partner / Client'),
       width: 220,
       sortable: true,
       render: (r) => (
         <View>
           <Text style={{ fontWeight: '700', color: '#1A202C', fontSize: 13 }}>{r.referredEmail}</Text>
-          <Text style={{ color: '#64748B', fontSize: 11 }}>Invite ID: {r.id}</Text>
+          <Text style={{ color: '#64748B', fontSize: 11 }}>{tl('Invite ID:')} {r.id}</Text>
         </View>
       ),
       sortValue: (r) => r.referredEmail,
     },
     {
       key: 'createdAt',
-      header: 'Date Joined',
+      header: tl('Date Joined'),
       width: 140,
       sortable: true,
       render: (r) => (
@@ -77,7 +77,7 @@ export default function ReferralDashboard() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: tl('Status'),
       width: 130,
       sortable: true,
       render: (r) => {
@@ -95,7 +95,7 @@ export default function ReferralDashboard() {
               fontWeight: '700',
               color: isConverted ? '#166534' : '#92400E',
             }}>
-              {r.status.toUpperCase()}
+              {localizeStatus(r.status)}
             </Text>
           </View>
         );
@@ -104,7 +104,7 @@ export default function ReferralDashboard() {
     },
     {
       key: 'creditsAwarded',
-      header: 'Commission',
+      header: tl('Commission'),
       width: 140,
       sortable: true,
       align: 'right',
@@ -114,12 +114,12 @@ export default function ReferralDashboard() {
           fontWeight: '700',
           color: r.creditsAwarded > 0 ? '#10B981' : '#64748B',
         }}>
-          {r.creditsAwarded > 0 ? `+$${r.creditsAwarded}.00` : 'Pending Gig'}
+          {r.creditsAwarded > 0 ? `+$${r.creditsAwarded}.00` : tl('Pending Gig')}
         </Text>
       ),
       sortValue: (r) => r.creditsAwarded,
     },
-  ], []);
+  ], [language, localizeStatus, tl]);
 
   const totalCredits = useMemo(
     () => mockReferrals.filter(r => r.status === 'converted').reduce((sum, r) => sum + (r.creditsAwarded || 0), 0),
@@ -145,13 +145,13 @@ export default function ReferralDashboard() {
   const handlePayout = () => {
     if (isPayoutEligible) {
       toastRef.current?.show({
-        message: `$${eligiblePayoutAmount.toFixed(2)} payout queued for direct transfer!`,
+        message: `$${eligiblePayoutAmount.toFixed(2)} ${tl('payout queued for direct transfer!')}`,
         type: 'success',
       });
     } else {
       const needed = payoutThreshold - totalCredits;
       toastRef.current?.show({
-        message: `Need $${needed.toFixed(2)} more in rewards for $100 payout`,
+        message: `${tl('Need')} $${needed.toFixed(2)} ${tl('more in rewards for $100 payout')}`,
         type: 'info',
       });
     }
@@ -209,13 +209,13 @@ export default function ReferralDashboard() {
   const conversionRate = totalShares > 0 ? (totalConversions / totalShares) * 100 : 33.3;
 
   const weeklyChart = [
-    { day: 'Mon', shares: 3, conversions: 1 },
-    { day: 'Tue', shares: 2, conversions: 0 },
-    { day: 'Wed', shares: 5, conversions: 2 },
-    { day: 'Thu', shares: 4, conversions: 2 },
-    { day: 'Fri', shares: 6, conversions: 2 },
-    { day: 'Sat', shares: 2, conversions: 1 },
-    { day: 'Sun', shares: 2, conversions: 0 },
+    { day: weekdays[1], shares: 3, conversions: 1 },
+    { day: weekdays[2], shares: 2, conversions: 0 },
+    { day: weekdays[3], shares: 5, conversions: 2 },
+    { day: weekdays[4], shares: 4, conversions: 2 },
+    { day: weekdays[5], shares: 6, conversions: 2 },
+    { day: weekdays[6], shares: 2, conversions: 1 },
+    { day: weekdays[0], shares: 2, conversions: 0 },
   ];
 
   if (!user) {
@@ -230,7 +230,7 @@ export default function ReferralDashboard() {
       <View style={styles.heroCard}>
         <View style={styles.heroBadgeRow}>
           <View style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>💼 JOBS & REFERRALS</Text>
+            <Text style={styles.heroBadgeText}>💼 {tl('JOBS & REFERRALS')}</Text>
           </View>
           <View style={styles.tierTag}>
             <Text style={styles.tierTagText}>
@@ -252,7 +252,7 @@ export default function ReferralDashboard() {
           </View>
           <Text style={styles.linkUrl}>{referralLink}</Text>
           <TouchableOpacity style={styles.copyButton} onPress={handleCopyLink} activeOpacity={0.8}>
-            <Text style={styles.copyButtonText}>📤 Share Invite Link</Text>
+            <Text style={styles.copyButtonText}>📤 {tl('Share Invite Link')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -267,7 +267,7 @@ export default function ReferralDashboard() {
           <View style={[styles.tierCol, tier === 'bronze' && styles.tierColActive]}>
             <Text style={styles.tierName}>{tl('Bronze')}</Text>
             <Text style={styles.tierRate}>5%</Text>
-            <Text style={styles.tierThreshold}>0 - 9 referrals</Text>
+            <Text style={styles.tierThreshold}>{tl('0 - 9 referrals')}</Text>
             {tier === 'bronze' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
 
@@ -275,7 +275,7 @@ export default function ReferralDashboard() {
           <View style={[styles.tierCol, tier === 'silver' && styles.tierColActive]}>
             <Text style={styles.tierName}>{tl('Silver')}</Text>
             <Text style={styles.tierRate}>10%</Text>
-            <Text style={styles.tierThreshold}>10 - 49 referrals</Text>
+            <Text style={styles.tierThreshold}>{tl('10 - 49 referrals')}</Text>
             {tier === 'silver' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
 
@@ -283,7 +283,7 @@ export default function ReferralDashboard() {
           <View style={[styles.tierCol, tier === 'gold' && styles.tierColActive]}>
             <Text style={styles.tierName}>{tl('Gold')}</Text>
             <Text style={styles.tierRate}>15%</Text>
-            <Text style={styles.tierThreshold}>50+ referrals</Text>
+            <Text style={styles.tierThreshold}>{tl('50+ referrals')}</Text>
             {tier === 'gold' && <View style={styles.currentTierDot}><Text style={styles.currentTierText}>{tl('CURRENT')}</Text></View>}
           </View>
         </View>
@@ -297,7 +297,7 @@ export default function ReferralDashboard() {
             <Text style={styles.earningsValue}>${totalCredits.toFixed(2)}</Text>
           </View>
           <View style={styles.pendingBadge}>
-            <Text style={styles.pendingBadgeText}>+${pendingCredits.toFixed(2)} Pending</Text>
+            <Text style={styles.pendingBadgeText}>+${pendingCredits.toFixed(2)} {tl('Pending')}</Text>
           </View>
         </View>
 
@@ -305,7 +305,7 @@ export default function ReferralDashboard() {
         <View style={styles.progressContainer}>
           <View style={styles.progressLabelRow}>
             <Text style={styles.progressLabelText}>
-              Threshold Progress: ${totalCredits.toFixed(2)} / ${payoutThreshold.toFixed(2)}
+              {tl('Threshold Progress:')} ${totalCredits.toFixed(2)} / ${payoutThreshold.toFixed(2)}
             </Text>
             <Text style={styles.progressPercentText}>{payoutProgressPercent}%</Text>
           </View>
@@ -321,8 +321,8 @@ export default function ReferralDashboard() {
         >
           <Text style={[styles.payoutActionText, !isPayoutEligible && styles.payoutTextDisabled]}>
             {isPayoutEligible
-              ? `Request Payout ($${eligiblePayoutAmount.toFixed(2)})`
-              : `Minimum $${payoutThreshold} Required for Payout`}
+              ? `${tl('Request Payout')} ($${eligiblePayoutAmount.toFixed(2)})`
+              : `${tl('Minimum')} $${payoutThreshold} ${tl('Required for Payout')}`}
           </Text>
         </TouchableOpacity>
       </View>
@@ -349,7 +349,7 @@ export default function ReferralDashboard() {
         </View>
 
         {/* 7-Day Performance Chart */}
-        <Text style={styles.chartTitle}>7-Day Activity Trend</Text>
+        <Text style={styles.chartTitle}>{tl('7-Day Activity Trend')}</Text>
         <View style={styles.chartContainer}>
           {weeklyChart.map((bar, idx) => {
             const shareHeight = Math.max(16, bar.shares * 14);

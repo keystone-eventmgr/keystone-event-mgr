@@ -66,7 +66,7 @@ const NETWORK_PROVIDERS = [
 
 export default function NoticeboardScreen() {
   const { isMobile, isTablet, isDesktop } = useResponsive();
-  const { t, tl, language } = useTranslation();
+  const { t, tl, language, localizeCategory, localizeStatus } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser());
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -97,14 +97,14 @@ export default function NoticeboardScreen() {
   const noticeboardColumns: ColumnDef<ServiceRequest>[] = useMemo(() => [
     {
       key: 'serviceName',
-      header: 'Service / Work Order',
+      header: tl('Service / Work Order'),
       width: 220,
       sortable: true,
       render: (r) => (
         <View>
           <Text style={{ fontWeight: '700', color: '#1A202C', fontSize: 13 }}>{r.serviceName}</Text>
           <Text style={{ color: '#64748B', fontSize: 11 }} numberOfLines={1}>
-            {r.type === 'work_order' ? `To: ${r.providerId || 'Network Vendor'}` : `Requester: ${r.requesterId}`}
+            {r.type === 'work_order' ? `${tl('To:')} ${r.providerId || tl('Network Vendor')}` : `${tl('Requester:')} ${r.requesterId}`}
           </Text>
         </View>
       ),
@@ -112,19 +112,19 @@ export default function NoticeboardScreen() {
     },
     {
       key: 'category',
-      header: 'Category',
+      header: tl('Category'),
       width: 170,
       sortable: true,
       render: (r) => (
         <View style={{ backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, alignSelf: 'flex-start' }}>
-          <Text style={{ fontSize: 11, color: '#334155', fontWeight: '600' }}>{r.category || 'Event Service'}</Text>
+          <Text style={{ fontSize: 11, color: '#334155', fontWeight: '600' }}>{r.category ? localizeCategory(r.category) : tl('Event Service')}</Text>
         </View>
       ),
       sortValue: (r) => r.category || 'Event Service',
     },
     {
       key: 'date',
-      header: 'Schedule',
+      header: tl('Schedule'),
       width: 140,
       sortable: true,
       render: (r) => (
@@ -139,7 +139,7 @@ export default function NoticeboardScreen() {
     },
     {
       key: 'estimatedAmount',
-      header: 'Budget',
+      header: tl('Budget'),
       width: 110,
       sortable: true,
       render: (r) => (
@@ -151,7 +151,7 @@ export default function NoticeboardScreen() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: tl('Status'),
       width: 120,
       sortable: true,
       render: (r) => {
@@ -159,7 +159,7 @@ export default function NoticeboardScreen() {
         const fg = r.status === 'accepted' ? '#166534' : r.status === 'rejected' ? '#991B1B' : '#92400E';
         return (
           <View style={{ backgroundColor: bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, alignSelf: 'flex-start' }}>
-            <Text style={{ fontSize: 11, color: fg, fontWeight: '700' }}>{r.status.toUpperCase()}</Text>
+            <Text style={{ fontSize: 11, color: fg, fontWeight: '700' }}>{localizeStatus(r.status)}</Text>
           </View>
         );
       },
@@ -167,7 +167,7 @@ export default function NoticeboardScreen() {
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: tl('Actions'),
       width: 180,
       align: 'right',
       render: (r) => (
@@ -194,7 +194,7 @@ export default function NoticeboardScreen() {
         </View>
       ),
     },
-  ], []);
+  ], [language, localizeCategory, localizeStatus, tl]);
 
   useEffect(() => {
     conflictsApi.getConflicts().then(setConflicts).catch(console.error);
@@ -424,15 +424,15 @@ export default function NoticeboardScreen() {
         <View style={styles.heroTextCol}>
           <View style={styles.heroBadgeRow}>
             <View style={styles.activePillBadge}>
-              <Text style={styles.activePillBadgeText}>📋 B2B NOTICEBOARD</Text>
+              <Text style={styles.activePillBadgeText}>📋 {tl('B2B NOTICEBOARD')}</Text>
             </View>
             <Text style={styles.rewardTierNote}>
-              Active Tier Rate: {rewardRate * 100}%
+              {tl('Active Tier Rate:')} {rewardRate * 100}%
             </Text>
           </View>
           <Text style={styles.heroTitle}>{tl('Event Services Bulletin')}</Text>
           <Text style={styles.heroSubtitle}>
-            Accept verified incoming gig requests into your calendar or dispatch required vendor work orders.
+            {tl('Accept verified incoming gig requests into your calendar or dispatch required vendor work orders.')}
           </Text>
         </View>
 
@@ -442,14 +442,14 @@ export default function NoticeboardScreen() {
             onPress={() => router.push('/(auth)/compare-quotes' as any)}
             activeOpacity={0.8}
           >
-            <Text style={[styles.heroCreateButtonText, { color: '#93C5FD' }]}>📊 Compare Quotes (P4)</Text>
+            <Text style={[styles.heroCreateButtonText, { color: '#93C5FD' }]}>📊 {tl('Compare Quotes (P4)')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.heroCreateButton}
             onPress={() => setCreateModalVisible(true)}
             activeOpacity={0.8}
           >
-            <Text style={styles.heroCreateButtonText}>+ Post a request</Text>
+            <Text style={styles.heroCreateButtonText}>+ {tl('Post a request')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -464,7 +464,7 @@ export default function NoticeboardScreen() {
           }}
         >
           <Text style={[styles.tabButtonText, activeTab === 'incoming' && styles.tabButtonTextActive]}>
-            Incoming Gigs ({incomingRequests.length})
+            {tl('Incoming Gigs')} ({incomingRequests.length})
           </Text>
         </TouchableOpacity>
 
@@ -476,7 +476,7 @@ export default function NoticeboardScreen() {
           }}
         >
           <Text style={[styles.tabButtonText, activeTab === 'dispatched' && styles.tabButtonTextActive]}>
-            Dispatched Work Orders ({dispatchedWorkOrders.length})
+            {tl('Dispatched Work Orders')} ({dispatchedWorkOrders.length})
           </Text>
         </TouchableOpacity>
       </View>
@@ -488,7 +488,7 @@ export default function NoticeboardScreen() {
           onPress={() => setStatusFilter('all')}
         >
           <Text style={[styles.filterPillText, statusFilter === 'all' && styles.filterPillTextActive]}>
-            All ({activeTab === 'incoming' ? incomingRequests.length : dispatchedWorkOrders.length})
+            {tl('All')} ({activeTab === 'incoming' ? incomingRequests.length : dispatchedWorkOrders.length})
           </Text>
         </TouchableOpacity>
 
@@ -497,7 +497,7 @@ export default function NoticeboardScreen() {
           onPress={() => setStatusFilter('open')}
         >
           <Text style={[styles.filterPillText, statusFilter === 'open' && styles.filterPillTextActive]}>
-            Open / Pending ({activeTab === 'incoming' ? incomingRequests.filter(r => r.status === 'open').length : dispatchedWorkOrders.filter(r => r.status === 'open').length})
+            {tl('Open / Pending')} ({activeTab === 'incoming' ? incomingRequests.filter(r => r.status === 'open').length : dispatchedWorkOrders.filter(r => r.status === 'open').length})
           </Text>
         </TouchableOpacity>
 
@@ -506,7 +506,7 @@ export default function NoticeboardScreen() {
           onPress={() => setStatusFilter('accepted')}
         >
           <Text style={[styles.filterPillText, statusFilter === 'accepted' && styles.filterPillTextActive]}>
-            Accepted ({activeTab === 'incoming' ? incomingRequests.filter(r => r.status === 'accepted').length : dispatchedWorkOrders.filter(r => r.status === 'accepted').length})
+            {tl('Accepted')} ({activeTab === 'incoming' ? incomingRequests.filter(r => r.status === 'accepted').length : dispatchedWorkOrders.filter(r => r.status === 'accepted').length})
           </Text>
         </TouchableOpacity>
       </View>
@@ -536,7 +536,7 @@ export default function NoticeboardScreen() {
           onPress={() => setCategoryFilter('All')}
         >
           <Text style={[styles.catFilterPillText, categoryFilter === 'All' && styles.catFilterPillTextActive]}>
-            All Categories
+            {tl('All Categories')}
           </Text>
         </TouchableOpacity>
         {EVENT_SERVICE_CATEGORIES.map(cat => {
@@ -561,7 +561,7 @@ export default function NoticeboardScreen() {
       {/* RESULTS HEADER WITH VIEW MODE TOGGLE */}
       <View style={styles.resultsHeaderRow}>
         <Text style={styles.resultsCount}>
-          {filteredItems.length} {activeTab === 'incoming' ? 'Incoming Gigs' : 'Dispatched Work Orders'} ({statusFilter.toUpperCase()})
+          {filteredItems.length} {tl(activeTab === 'incoming' ? 'Incoming Gigs' : 'Dispatched Work Orders')} ({localizeStatus(statusFilter)})
         </Text>
         <View style={styles.viewModeToggleRow}>
           <TouchableOpacity
@@ -571,7 +571,7 @@ export default function NoticeboardScreen() {
             accessibilityLabel={tl('Cards view')}
           >
             <Text style={[styles.viewModeBtnText, viewMode === 'cards' && styles.viewModeBtnTextActive]}>
-              ▦ Cards
+              ▦ {tl('Cards')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -581,7 +581,7 @@ export default function NoticeboardScreen() {
             accessibilityLabel={tl('Table view')}
           >
             <Text style={[styles.viewModeBtnText, viewMode === 'table' && styles.viewModeBtnTextActive]}>
-              ▤ Table
+              ▤ {tl('Table')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -595,19 +595,19 @@ export default function NoticeboardScreen() {
       ) : filteredItems.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>
-            {activeTab === 'incoming' ? 'No incoming gig requests in this view' : 'No dispatched work orders in this view'}
+            {tl(activeTab === 'incoming' ? 'No incoming gig requests in this view' : 'No dispatched work orders in this view')}
           </Text>
           <Text style={styles.emptySubtitle}>
             {activeTab === 'incoming'
-              ? 'New client bookings and venue requests will appear here with one-click calendar scheduling.'
-              : 'Need sound systems, stage lighting, or security? Create a work order to broadcast to the network.'}
+              ? tl('New client bookings and venue requests will appear here with one-click calendar scheduling.')
+              : tl('Need sound systems, stage lighting, or security? Create a work order to broadcast to the network.')}
           </Text>
           {activeTab === 'dispatched' && (
             <TouchableOpacity
               style={styles.emptyActionButton}
               onPress={() => setCreateModalVisible(true)}
             >
-              <Text style={styles.emptyActionButtonText}>+ Create Work Order Now</Text>
+              <Text style={styles.emptyActionButtonText}>+ {tl('Create Work Order Now')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -617,7 +617,7 @@ export default function NoticeboardScreen() {
           columns={noticeboardColumns}
           keyExtractor={item => item.id}
           initialSortKey="date"
-          emptyMessage="No matching requests."
+          emptyMessage={tl('No matching requests.')}
         />
       ) : (
         <View style={[styles.cardsList, (isTablet || isDesktop) && styles.cardsListMultiColumn]}>
@@ -634,7 +634,7 @@ export default function NoticeboardScreen() {
                 {/* Header Row */}
                 <View style={styles.noticeCardHeader}>
                   <View style={styles.categoryPill}>
-                    <Text style={styles.categoryPillText}>{item.category || (isIncoming ? 'Event Service' : 'Vendor Work Order')}</Text>
+                    <Text style={styles.categoryPillText}>{item.category ? localizeCategory(item.category) : tl(isIncoming ? 'Event Service' : 'Vendor Work Order')}</Text>
                   </View>
 
                   <View style={[
@@ -649,7 +649,7 @@ export default function NoticeboardScreen() {
                       item.status === 'rejected' && styles.statusTextRejected,
                       item.status === 'open' && styles.statusTextOpen,
                     ]}>
-                      {item.status.toUpperCase()}
+                      {localizeStatus(item.status)}
                     </Text>
                   </View>
                 </View>
@@ -669,7 +669,7 @@ export default function NoticeboardScreen() {
                   }}
                 >
                   <Text style={styles.noticeSubinfo}>
-                    {isIncoming ? `Requested by: ${item.requesterId} ↗` : `Dispatched to: ${item.providerId} ↗`}
+                    {isIncoming ? `${tl('Requested by:')} ${item.requesterId} ↗` : `${tl('Dispatched to:')} ${item.providerId} ↗`}
                   </Text>
                 </TouchableOpacity>
 
@@ -714,7 +714,7 @@ export default function NoticeboardScreen() {
                           styles.statusPipelineStepText,
                           isFinal && !isRejected ? { color: '#F5A623' } : isRejected ? { color: '#EF4444' } : { color: '#94A3B8' },
                         ]}>
-                          {isRejected ? 'Rejected' : 'Accepted'}
+                          {tl(isRejected ? 'Rejected' : 'Accepted')}
                         </Text>
                       </View>
                     </View>
@@ -730,7 +730,7 @@ export default function NoticeboardScreen() {
                   {isIncoming && (
                     <View style={styles.rewardBox}>
                       <Text style={styles.rewardBoxText}>
-                        ✨ +${commission.toFixed(2)} ({rewardRate * 100}%) Reward
+                        ✨ +${commission.toFixed(2)} ({rewardRate * 100}%) {tl('Reward')}
                       </Text>
                     </View>
                   )}
@@ -744,7 +744,7 @@ export default function NoticeboardScreen() {
                       onPress={() => setAcceptModalRequest(item)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.acceptButtonText}>✓ Accept</Text>
+                      <Text style={styles.acceptButtonText}>✓ {tl('Accept')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -791,7 +791,7 @@ export default function NoticeboardScreen() {
                     }}
                   >
                     <Text style={styles.bookedNoticeText}>
-                      ✓ Confirmed on My Schedule (Booking #{item.bookingId}) · Tap for BK-####
+                      ✓ {tl('Confirmed on My Schedule')} (Booking #{item.bookingId}) · {tl('Tap for BK-####')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -851,7 +851,7 @@ export default function NoticeboardScreen() {
 
               <Text style={styles.modalTitle}>{tl('Create Service Request / Work Order')}</Text>
               <Text style={styles.modalSubtitle}>
-                Dispatch an event service requirement to verified network partners or broadcast to the entire pool.
+                {tl('Dispatch an event service requirement to verified network partners or broadcast to the entire pool.')}
               </Text>
 
               {/* Quick Template Chips */}
@@ -872,7 +872,7 @@ export default function NoticeboardScreen() {
 
               {/* Category (8 Industry Categories) */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>1. Select Event Category (8 Industry Domains) *</Text>
+                <Text style={styles.inputLabel}>{tl('1. Select Event Category (8 Industry Domains) *')}</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
                   {EVENT_SERVICE_CATEGORIES.map(cat => (
                     <TouchableOpacity
@@ -899,7 +899,7 @@ export default function NoticeboardScreen() {
               {/* Specific Services in Selected Category */}
               <View style={styles.inputGroup}>
                 <Text style={styles.inputLabel}>
-                  2. Choose Specific Service in {category} *
+                  {tl('2. Choose Specific Service in')} {localizeCategory(category)} *
                 </Text>
                 <View style={styles.servicesGrid}>
                   {currentCategoryServices.map(srv => {
@@ -920,7 +920,7 @@ export default function NoticeboardScreen() {
                             {srv.name}
                           </Text>
                           <Text style={[styles.serviceSelectBudget, isSelected && styles.serviceSelectBudgetActive]}>
-                            ${srv.defaultBudget} est.
+                            ${srv.defaultBudget} {tl('est.')}
                           </Text>
                         </View>
                         <Text style={styles.serviceSelectDesc} numberOfLines={2}>
@@ -934,7 +934,7 @@ export default function NoticeboardScreen() {
 
               {/* Service Title */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>3. Service Work Order Title *</Text>
+                <Text style={styles.inputLabel}>{tl('3. Service Work Order Title *')}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={serviceName}

@@ -134,10 +134,10 @@ export default function ProfileScreen() {
     const validation = validateUserProfile(profile);
     setErrors(validation.errors);
     if (!validation.valid) {
-      showToast('Please fix the highlighted profile fields.');
+      showToast(tl('Please fix the highlighted profile fields.'));
       return;
     }
-    await persistProfile(profile, 'Profile saved successfully.');
+    await persistProfile(profile, tl('Profile saved successfully.'));
   };
 
   const handleCopyLink = async () => {
@@ -149,13 +149,13 @@ export default function ProfileScreen() {
         navigator.clipboard.writeText
       ) {
         await navigator.clipboard.writeText(url);
-        showToast('Public profile link copied to clipboard.');
+        showToast(tl('Public profile link copied to clipboard.'));
         return;
       }
     } catch {
       // Fallback below
     }
-    showToast(`Profile link: ${url}`);
+    showToast(`${tl('Profile link:')} ${url}`);
   };
 
   const handlePreviewProfile = async () => {
@@ -166,7 +166,7 @@ export default function ProfileScreen() {
 
   const handleAddPortfolio = () => {
     if (!portTitle.trim()) {
-      showToast('Enter a portfolio item title.');
+      showToast(tl('Enter a portfolio item title.'));
       return;
     }
     const next = addPortfolioItem(profile, {
@@ -178,12 +178,12 @@ export default function ProfileScreen() {
     setPortImageUrl('');
     setPortDesc('');
     setShowPortfolioForm(false);
-    persistProfile(next, 'Portfolio item added.');
+    persistProfile(next, tl('Portfolio item added.'));
   };
 
   const handleAddCertification = () => {
     if (!certName.trim()) {
-      showToast('Enter a certification name.');
+      showToast(tl('Enter a certification name.'));
       return;
     }
     const next = addCertification(profile, {
@@ -195,12 +195,12 @@ export default function ProfileScreen() {
     setCertIssuer('');
     setCertYear('');
     setShowCertForm(false);
-    persistProfile(next, 'Certification added.');
+    persistProfile(next, tl('Certification added.'));
   };
 
   const handleAddService = () => {
     if (!srvTitle.trim()) {
-      showToast('Enter a service title.');
+      showToast(tl('Enter a service title.'));
       return;
     }
     const next = addProfileService(profile, {
@@ -211,7 +211,7 @@ export default function ProfileScreen() {
     setSrvTitle('');
     setSrvPrice('');
     setSrvDesc('');
-    persistProfile(next, 'Service added.');
+    persistProfile(next, tl('Service added.'));
   };
 
   const displayName =
@@ -283,7 +283,7 @@ export default function ProfileScreen() {
                   onValueChange={(val) =>
                     persistProfile(
                       { ...profile, isAvailable: val },
-                      val ? 'Marked as Available' : 'Marked as Unavailable'
+                      val ? tl('Marked as Available') : tl('Marked as Unavailable')
                     )
                   }
                   trackColor={{ false: '#CBD5E1', true: '#F5A623' }}
@@ -341,7 +341,7 @@ export default function ProfileScreen() {
                       autoCapitalize="none"
                     />
                     {errors.username && (
-                      <Text style={styles.errorText}>{errors.username}</Text>
+                      <Text style={styles.errorText}>{tl(errors.username)}</Text>
                     )}
                   </View>
 
@@ -381,8 +381,8 @@ export default function ProfileScreen() {
                         }
                         placeholder={
                           idx === 0
-                            ? 'Primary phone number'
-                            : `Additional phone #${idx + 1}`
+                            ? tl('Primary phone number')
+                            : `${tl('Additional phone')} #${idx + 1}`
                         }
                         keyboardType="phone-pad"
                       />
@@ -418,7 +418,7 @@ export default function ProfileScreen() {
                     />
                     {errors.contactEmail && (
                       <Text style={styles.errorText}>
-                        {errors.contactEmail}
+                        {tl(errors.contactEmail)}
                       </Text>
                     )}
                   </View>
@@ -438,7 +438,7 @@ export default function ProfileScreen() {
                       autoCapitalize="none"
                     />
                     {errors.website && (
-                      <Text style={styles.errorText}>{errors.website}</Text>
+                      <Text style={styles.errorText}>{tl(errors.website)}</Text>
                     )}
                   </View>
                 </View>
@@ -602,7 +602,7 @@ export default function ProfileScreen() {
                       keyboardType="number-pad"
                     />
                     {errors.pincode && (
-                      <Text style={styles.errorText}>{errors.pincode}</Text>
+                      <Text style={styles.errorText}>{tl(errors.pincode)}</Text>
                     )}
                   </View>
                 </View>
@@ -754,7 +754,7 @@ export default function ProfileScreen() {
                 <Text style={styles.sectionTitle}>{t('profile.portfolio')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
-                    {profile.portfolioItems.length} items
+                    {profile.portfolioItems.length} {tl('items')}
                   </Text>
                 </View>
               </View>
@@ -783,7 +783,7 @@ export default function ProfileScreen() {
                       onPress={() =>
                         persistProfile(
                           removePortfolioItem(profile, item.id),
-                          'Portfolio item removed.'
+                          tl('Portfolio item removed.')
                         )
                       }
                     >
@@ -819,7 +819,7 @@ export default function ProfileScreen() {
                         onPress={handleAddPortfolio}
                       >
                         <Text style={styles.primarySmallBtnText}>
-                          Save Item
+                          {tl('Save Item')}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
@@ -855,7 +855,7 @@ export default function ProfileScreen() {
                 <Text style={styles.sectionTitle}>{t('profile.certifications')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
-                    {profile.certifications.length} items
+                    {profile.certifications.length} {tl('items')}
                   </Text>
                 </View>
               </View>
@@ -872,7 +872,7 @@ export default function ProfileScreen() {
                       <Text style={styles.listItemTitle}>{cert.name}</Text>
                       <Text style={styles.listItemMeta}>
                         {[cert.issuer, cert.year].filter(Boolean).join(' · ') ||
-                          'Verified credential'}
+                          tl('Verified credential')}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -880,7 +880,7 @@ export default function ProfileScreen() {
                       onPress={() =>
                         persistProfile(
                           removeCertification(profile, cert.id),
-                          'Certification removed.'
+                          tl('Certification removed.')
                         )
                       }
                     >
@@ -918,7 +918,7 @@ export default function ProfileScreen() {
                         onPress={handleAddCertification}
                       >
                         <Text style={styles.primarySmallBtnText}>
-                          Save Certification
+                          {tl('Save Certification')}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
@@ -954,7 +954,7 @@ export default function ProfileScreen() {
                 <Text style={styles.sectionTitle}>{t('profile.services')}</Text>
                 <View style={styles.countBadge}>
                   <Text style={styles.countBadgeText}>
-                    {profile.services.length} items
+                    {profile.services.length} {tl('items')}
                   </Text>
                 </View>
               </View>
@@ -1015,7 +1015,7 @@ export default function ProfileScreen() {
                         onPress={() =>
                           persistProfile(
                             removeProfileService(profile, srv.id),
-                            'Service removed.'
+                            tl('Service removed.')
                           )
                         }
                       >

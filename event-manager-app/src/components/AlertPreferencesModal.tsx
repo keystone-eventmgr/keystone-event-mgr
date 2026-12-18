@@ -148,7 +148,7 @@ export function AlertPreferencesModal({
             <View>
               <Text style={styles.headerTitle}>{tl('Alert Preferences')}</Text>
               <Text style={styles.headerSubtitle}>
-                Configure delivery channels and quiet hours
+                {tl('Configure delivery channels and quiet hours')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -171,15 +171,15 @@ export function AlertPreferencesModal({
               <View key={row.id} style={styles.tableRow}>
                 <View style={styles.rowLabelBox}>
                   <View style={styles.rowTitleRow}>
-                    <Text style={styles.rowLabelText}>{row.label}</Text>
+                    <Text style={styles.rowLabelText}>{tl(row.label)}</Text>
                     {row.locked && (
                       <View style={styles.lockedBadge}>
-                        <Text style={styles.lockedBadgeText}>🔒 LOCKED</Text>
+                        <Text style={styles.lockedBadgeText}>🔒 {tl('LOCKED')}</Text>
                       </View>
                     )}
                   </View>
                   {row.note && (
-                    <Text style={styles.rowNoteText}>{row.note}</Text>
+                    <Text style={styles.rowNoteText}>{tl(row.note)}</Text>
                   )}
                 </View>
 
@@ -233,7 +233,7 @@ export function AlertPreferencesModal({
                 <View style={{ flex: 1 }}>
                   <Text style={styles.quietTitle}>{tl('Quiet Hours (20:00 – 08:00)')}</Text>
                   <Text style={styles.quietSubtitle}>
-                    Pause non-critical alerts during night hours. Safety-critical
+                    {tl('Pause non-critical alerts during night hours. Safety-critical conflicts always deliver immediately.')}
                     conflicts always deliver immediately.
                   </Text>
                 </View>

@@ -21,7 +21,7 @@ interface CalendarMapGuideProps {
 }
 
 export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps) {
-  const { t, tl } = useTranslation();
+  const { t, tl, localizeCategory, localizeStatus } = useTranslation();
   const [selectedLoc, setSelectedLoc] = useState<MapEventLocation>(SEED_MAP_LOCATIONS[0]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'pending'>('all');
   const [readAloudMessage, setReadAloudMessage] = useState<string | null>(null);
@@ -41,8 +41,8 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
       }
     } catch {
       Alert.alert(
-        'Location Details',
-        `${location.venueName}\n${location.address}, ${location.city}\n\nCoordinates: ${location.lat}, ${location.lng}`
+        tl('Location Details'),
+        `${location.venueName}\n${location.address}, ${location.city}\n\n${tl('Coordinates:')} ${location.lat}, ${location.lng}`
       );
     }
   };
@@ -59,8 +59,8 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
   const handleReadAloud = (loc: MapEventLocation) => {
     const speechText = `${tl('Next destination')}: ${loc.title} (${loc.client}). ${tl('Location:')} ${loc.venueName}, ${loc.address}. ${loc.startTime} – ${loc.endTime} (${loc.estimatedDriveTime}).`;
     setReadAloudMessage(speechText);
-    Alert.alert('🔊 Voice Summary', speechText, [
-      { text: 'OK', onPress: () => setReadAloudMessage(null) },
+    Alert.alert(`🔊 ${tl('Voice Summary')}`, speechText, [
+      { text: tl('OK'), onPress: () => setReadAloudMessage(null) },
     ]);
   };
 
@@ -74,7 +74,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
         <View style={styles.bannerTextContainer}>
           <Text style={styles.bannerTitle}>{t('nav.map')} & {t('cal.directions')}</Text>
           <Text style={styles.bannerSubtitle}>
-            Tap any pin on the map or tap the green button below to get direct driving directions.
+            {tl('Tap any pin on the map or tap the green button below to get direct driving directions.')}
           </Text>
         </View>
         <TouchableOpacity
@@ -141,9 +141,9 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
           <View style={[styles.mapExpressway, { top: '50%', transform: [{ rotate: '-25deg' }] }]} />
 
           {/* District Labels for Spatial Orientation */}
-          <Text style={[styles.districtLabel, { top: 12, left: 16 }]}>CBD / Central</Text>
-          <Text style={[styles.districtLabel, { top: 12, right: 16 }]}>East Zone / Indiranagar</Text>
-          <Text style={[styles.districtLabel, { bottom: 12, left: 16 }]}>South Zone / Koramangala</Text>
+          <Text style={[styles.districtLabel, { top: 12, left: 16 }]}>{tl('CBD / Central')}</Text>
+          <Text style={[styles.districtLabel, { top: 12, right: 16 }]}>{tl('East Zone / Indiranagar')}</Text>
+          <Text style={[styles.districtLabel, { bottom: 12, left: 16 }]}>{tl('South Zone / Koramangala')}</Text>
           <Text style={[styles.districtLabel, { bottom: 12, right: 16 }]}>{tl('Tech Corridor / Whitefield')}</Text>
 
           {/* Interactive Event Location Pins */}
@@ -191,13 +191,13 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
                 ]}
               >
                 <Text style={styles.statusBadgeText}>
-                  {selectedLoc.status === 'confirmed' ? '🟢 CONFIRMED' : '🟡 PENDING CONFIRMATION'}
+                  {selectedLoc.status === 'confirmed' ? `🟢 ${localizeStatus('confirmed')}` : `🟡 ${localizeStatus('pending')}`}
                 </Text>
               </View>
-              <Text style={styles.distanceTag}>📍 {selectedLoc.distanceKm} km away</Text>
+              <Text style={styles.distanceTag}>📍 {t('dashboard.kmAway', { km: selectedLoc.distanceKm })}</Text>
             </View>
             <Text style={styles.spotlightTitle}>{selectedLoc.title}</Text>
-            <Text style={styles.spotlightClient}>Client: {selectedLoc.client} · {selectedLoc.category}</Text>
+            <Text style={styles.spotlightClient}>{tl('Client:')} {selectedLoc.client} · {localizeCategory(selectedLoc.category)}</Text>
           </View>
         </View>
 
@@ -218,7 +218,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               <Text style={styles.detailText}>
                 {selectedLoc.dayLabel} · {selectedLoc.startTime} – {selectedLoc.endTime}
               </Text>
-              <Text style={styles.detailSubtext}>Estimated driving time: {selectedLoc.estimatedDriveTime}</Text>
+              <Text style={styles.detailSubtext}>{tl('Estimated driving time:')} {selectedLoc.estimatedDriveTime}</Text>
             </View>
           </View>
 
@@ -279,7 +279,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
 
       {/* ALL DESTINATIONS TIMELINE LIST */}
       <View style={styles.listSection}>
-        <Text style={styles.listSectionTitle}>All Event Stops ({displayedLocations.length})</Text>
+        <Text style={styles.listSectionTitle}>{tl('All Event Stops')} ({displayedLocations.length})</Text>
         <Text style={styles.listSectionSubtitle}>{tl('Tap any stop to preview location details and start navigation.')}</Text>
 
         {displayedLocations.map((loc, idx) => {
@@ -297,7 +297,7 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               <View style={styles.stopInfo}>
                 <View style={styles.stopHeaderRow}>
                   <Text style={styles.stopDayTag}>{loc.dayLabel} · {loc.startTime}</Text>
-                  <Text style={styles.stopDistance}>{loc.distanceKm} km</Text>
+                  <Text style={styles.stopDistance}>{t('dashboard.kmAway', { km: loc.distanceKm })}</Text>
                 </View>
                 <Text style={styles.stopTitle}>{loc.title}</Text>
                 <Text style={styles.stopVenue}>{loc.venueName}</Text>
@@ -307,10 +307,10 @@ export function CalendarMapGuide({ onSelectEventDetails }: CalendarMapGuideProps
               <TouchableOpacity
                 style={styles.stopNavBtn}
                 onPress={() => handleOpenMaps(loc)}
-                accessibilityLabel={`Navigate to ${loc.venueName}`}
+                accessibilityLabel={`${tl('Navigate to')} ${loc.venueName}`}
               >
                 <Text style={styles.stopNavBtnIcon}>🚗</Text>
-                <Text style={styles.stopNavBtnText}>Go</Text>
+                <Text style={styles.stopNavBtnText}>{tl('Go')}</Text>
               </TouchableOpacity>
             </TouchableOpacity>
           );

@@ -23,8 +23,6 @@ interface DatePickerModalProps {
   minDate?: Date;
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 const isSameDay = (d1: Date, d2: Date) =>
   d1.getFullYear() === d2.getFullYear() &&
   d1.getMonth() === d2.getMonth() &&
@@ -37,7 +35,7 @@ export default function DatePickerModal({
   onClose,
   title = 'Select Event Date',
 }: DatePickerModalProps) {
-  const { tl, language } = useTranslation();
+  const { tl, language, weekdays } = useTranslation();
   // Calendar month state initialized from selectedDate
   const [viewMonth, setViewMonth] = useState<Date>(
     () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
@@ -60,12 +58,12 @@ export default function DatePickerModal({
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
     return [
-      { label: 'Today', date: today },
-      { label: 'Tomorrow', date: addDays(today, 1) },
-      { label: '+3 Days', date: addDays(today, 3) },
-      { label: '+5 Days', date: addDays(today, 5) },
-      { label: 'Next Week', date: addDays(today, 7) },
-      { label: 'Next Month', date: new Date(today.getFullYear(), today.getMonth() + 1, 1) },
+      { key: 'Today', date: today },
+      { key: 'Tomorrow', date: addDays(today, 1) },
+      { key: '+3 Days', date: addDays(today, 3) },
+      { key: '+5 Days', date: addDays(today, 5) },
+      { key: 'Next Week', date: addDays(today, 7) },
+      { key: 'Next Month', date: new Date(today.getFullYear(), today.getMonth() + 1, 1) },
     ];
   }, []);
 
@@ -127,6 +125,7 @@ export default function DatePickerModal({
   };
 
   const formattedSelected = formatLocalizedDate(tempDate, language);
+  const localizedTitle = tl(title);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -135,7 +134,7 @@ export default function DatePickerModal({
           {/* Header */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.headerTitle}>{title}</Text>
+              <Text style={styles.headerTitle}>{localizedTitle}</Text>
               <Text style={styles.headerSubtitle}>{formattedSelected}</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityLabel={tl('Close')}>
@@ -150,13 +149,13 @@ export default function DatePickerModal({
               const isSelected = isSameDay(p.date, tempDate);
               return (
                 <TouchableOpacity
-                  key={p.label}
+                  key={p.key}
                   style={[styles.presetChip, isSelected && styles.presetChipActive]}
                   onPress={() => handleApplyPreset(p.date)}
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.presetChipText, isSelected && styles.presetChipTextActive]}>
-                    {p.label} ({p.date.getDate()})
+                    {tl(p.key)} ({p.date.getDate()})
                   </Text>
                 </TouchableOpacity>
               );
@@ -187,7 +186,7 @@ export default function DatePickerModal({
 
           {/* Weekday Row */}
           <View style={styles.weekdaysRow}>
-            {WEEKDAYS.map(day => (
+            {weekdays.map(day => (
               <Text key={day} style={styles.weekdayText}>
                 {day}
               </Text>

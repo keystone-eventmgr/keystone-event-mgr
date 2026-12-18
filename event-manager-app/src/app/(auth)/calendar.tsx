@@ -49,8 +49,6 @@ import {
   groupEventsByResource,
 } from '@/lib/operational-calendar';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 const POPULAR_WORK_ORDERS = [
   'Event Planning',
   'Venue Management',
@@ -89,7 +87,7 @@ const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
 
 export default function CalendarScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t, localizeStatus, formatDate, formatMonthYear, weekdays, tl } = useTranslation();
+  const { t, localizeStatus, localizeCategory, formatDate, formatMonthYear, weekdays, tl } = useTranslation();
   const [user] = useState<User | null>(() => getAuth.getCurrentUser() || mockUsers[0]);
   const { calculateCommission, rewardRate } = useReferralSystem(user?.id || 'user-001');
 
@@ -104,6 +102,7 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState<Date>(() => getSystemToday());
 
   const params = useLocalSearchParams<{ mode?: string; bookingId?: string }>();
+  const bookingId = params?.bookingId;
 
   // Primary View Mode: 'calendar' (schedule & views) | 'map' (interactive venue navigator)
   const primaryTab: 'calendar' | 'map' = params?.mode === 'map' ? 'map' : 'calendar';
@@ -139,7 +138,9 @@ export default function CalendarScreen() {
   const [slots, setSlots] = useState<AvailabilitySlot[]>(() => initialSnapshot.availability);
   const [bookings, setBookings] = useState<Booking[]>(() => initialSnapshot.bookings);
   const bookingsRef = useRef<Booking[]>(bookings);
-  bookingsRef.current = bookings;
+  useEffect(() => {
+    bookingsRef.current = bookings;
+  }, [bookings]);
   const [requests, setRequests] = useState<ServiceRequest[]>(() => initialSnapshot.requests);
   const [conflicts, setConflicts] = useState<ConflictRecord[]>(() => initialSnapshot.conflicts);
   const [loading, setLoading] = useState(true);
@@ -161,29 +162,6 @@ export default function CalendarScreen() {
         ? findBestFitSlots(canonicalQuery.snapshot.requests, canonicalQuery.snapshot.availability)
         : [],
     [canonicalQuery.snapshot]
-  );
-
-  // Always default to Month View & current global system date whenever users open or return to Calendar
-  // If opened via notification/ICS deep link (?bookingId=...), jump to that booking's date and open its drawer
-  useFocusEffect(
-    useCallback(() => {
-      if (params?.bookingId) {
-        const target = bookingsRef.current.find((b) => b.id === params.bookingId);
-        if (target) {
-          const bDate = target.date instanceof Date ? target.date : new Date(target.date);
-          setViewMode('month');
-          setSelectedDate(bDate);
-          setCurrentMonth(new Date(bDate.getFullYear(), bDate.getMonth(), 1));
-          setSelectedBooking(target);
-          setDrawerBooking(target);
-          return;
-        }
-      }
-      const t = getSystemToday();
-      setViewMode('month');
-      setSelectedDate(t);
-      setCurrentMonth(new Date(t.getFullYear(), t.getMonth(), 1));
-    }, [params?.bookingId])
   );
 
   // Wireframe X1 Conflict Drawer State
@@ -220,6 +198,29 @@ export default function CalendarScreen() {
     booking?: Booking;
     slot?: AvailabilitySlot;
   } | null>(null);
+
+  // Always default to Month View & current global system date whenever users open or return to Calendar.
+  // If opened via notification/ICS deep link (?bookingId=...), jump to that booking's date and open its drawer.
+  useFocusEffect(
+    useCallback(() => {
+      if (bookingId) {
+        const target = bookingsRef.current.find((b) => b.id === bookingId);
+        if (target) {
+          const bDate = target.date instanceof Date ? target.date : new Date(target.date);
+          setViewMode('month');
+          setSelectedDate(bDate);
+          setCurrentMonth(new Date(bDate.getFullYear(), bDate.getMonth(), 1));
+          setSelectedBooking(target);
+          setDrawerBooking(target);
+          return;
+        }
+      }
+      const today = getSystemToday();
+      setViewMode('month');
+      setSelectedDate(today);
+      setCurrentMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    }, [bookingId])
+  );
 
   const handleSelectCalendarDate = useCallback(
     (date: Date) => {
@@ -533,14 +534,14 @@ export default function CalendarScreen() {
 
       const commission = calculateCommission(amountNum);
       Alert.alert(
-        'Booking Confirmed',
-        `Successfully booked for ${targetHour} - ${endHourStr}.\nEarned +$${commission.toFixed(2)} referral bonus!`
+        tl('Booking Confirmed'),
+        `${tl('Successfully booked for')} ${targetHour} - ${endHourStr}.\n${tl('Earned')} +$${commission.toFixed(2)} ${tl('referral bonus!')}`
       );
       setActiveModal(null);
       await refreshData(user.id);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Could not create booking';
-      Alert.alert('Booking Notice', message);
+      const message = e instanceof Error ? e.message : tl('Could not create booking');
+      Alert.alert(tl('Booking Notice'), tl(message));
     }
   };
 
@@ -548,11 +549,11 @@ export default function CalendarScreen() {
     if (!user) return;
     try {
       await calendarApi.cancelBooking(bookingId);
-      Alert.alert('Booking Cancelled', 'The slot is now available.');
+      Alert.alert(tl('Booking Cancelled'), tl('The slot is now available.'));
       setActiveModal(null);
       await refreshData(user.id);
     } catch {
-      Alert.alert('Error', 'Failed to cancel booking.');
+      Alert.alert(tl('Error'), tl('Failed to cancel booking.'));
     }
   };
 
@@ -602,13 +603,13 @@ export default function CalendarScreen() {
 
       const bonus = calculateCommission(request.estimatedAmount);
       Alert.alert(
-        'Request Accepted',
-        `Scheduled "${request.serviceName}" for ${request.startTime} - ${request.endTime}.\nEarned +$${bonus.toFixed(2)} referral reward credit!`
+        tl('Request Accepted'),
+        `${tl('Scheduled')} "${request.serviceName}" for ${request.startTime} - ${request.endTime}.\n${tl('Earned')} +$${bonus.toFixed(2)} ${tl('referral reward credit!')}`
       );
       await refreshData(user.id);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Could not accept request';
-      Alert.alert('Scheduling Notice', message);
+      const message = e instanceof Error ? e.message : tl('Could not accept request');
+      Alert.alert(tl('Scheduling Notice'), tl(message));
     }
   };
 
@@ -616,10 +617,10 @@ export default function CalendarScreen() {
     if (!user || isPastSelected) return;
     try {
       await requestsApi.respondToRequest(request.id, 'reject');
-      Alert.alert('Request Declined', `Declined request from ${request.requesterId}`);
+      Alert.alert(tl('Request Declined'), `${tl('Declined request from')} ${request.requesterId}`);
       await refreshData(user.id);
     } catch {
-      Alert.alert('Error', 'Failed to decline request');
+      Alert.alert(tl('Error'), tl('Failed to decline request'));
     }
   };
 
@@ -627,7 +628,7 @@ export default function CalendarScreen() {
   const handleDispatchWorkOrder = async () => {
     if (!user || isPastSelected) return;
     if (!woServiceName.trim()) {
-      Alert.alert('Missing Field', 'Please provide a service title for your work order.');
+      Alert.alert(tl('Missing Field'), tl('Please provide a service title for your work order.'));
       return;
     }
 
@@ -646,15 +647,15 @@ export default function CalendarScreen() {
       });
 
       Alert.alert(
-        'Work Order Dispatched',
-        `Successfully placed work order for "${woServiceName}" on ${selectedDate.toLocaleDateString()}.`
+        tl('Work Order Dispatched'),
+        `${tl('Successfully placed work order for')} "${woServiceName}" on ${formatDate(selectedDate)}.`
       );
       setActiveModal(null);
       setDayFocusTab('work_orders');
       await refreshData(user.id);
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Could not dispatch work order';
-      Alert.alert('Error', message);
+      const message = e instanceof Error ? e.message : tl('Could not dispatch work order');
+      Alert.alert(tl('Error'), tl(message));
     }
   };
 
@@ -679,17 +680,17 @@ export default function CalendarScreen() {
     try {
       await conflictsApi.resolveConflict(conflictId, choice);
       Alert.alert(
-        'Conflict Resolved',
+        tl('Conflict Resolved'),
         choice === 'move_internal'
-          ? 'Internal rehearsal moved to 13:00–14:00.'
+          ? tl('Internal rehearsal moved to 13:00–14:00.')
           : choice === 'ask_proposal'
-          ? 'Delivery proposal request sent to provider.'
-          : 'Flagged (!) on calendar as acknowledged overlap.'
+          ? tl('Delivery proposal request sent to provider.')
+          : tl('Flagged (!) on calendar as acknowledged overlap.')
       );
       if (user) await refreshData(user.id);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Failed to resolve conflict';
-      Alert.alert('Resolution Error', msg);
+      const msg = e instanceof Error ? e.message : tl('Failed to resolve conflict');
+      Alert.alert(tl('Resolution Error'), tl(msg));
     }
   };
 
@@ -745,7 +746,7 @@ export default function CalendarScreen() {
 
   return (
     <View style={styles.outerContainer}>
-      <Stack.Screen options={{ title: 'My Calendar & Locations' }} />
+      <Stack.Screen options={{ title: tl('My Calendar & Locations') }} />
 
       {/* FROZEN / PINNED ACCESSIBLE NAVIGATION HEADER (CENTRE-ALIGNED 5 VIEW OPTIONS) */}
       <View style={styles.frozenHeaderBar}>
@@ -813,7 +814,7 @@ export default function CalendarScreen() {
 
             <View style={styles.opsMetaGroup}>
               <View style={styles.tzPill}>
-                <Text style={styles.tzPillText}>🕒 Asia/Kolkata (IST)</Text>
+                <Text style={styles.tzPillText}>🕒 {tl('Asia/Kolkata (IST)')}</Text>
               </View>
               <Text style={styles.lastUpdatedText}>
                 {canonicalQuery.lastUpdatedAt
@@ -842,7 +843,7 @@ export default function CalendarScreen() {
 
       {canonicalQuery.status === 'error' && (
         <View style={styles.retryBanner}>
-          <Text style={styles.retryText}>⚠️ {canonicalQuery.error || 'Calendar query failed.'}</Text>
+          <Text style={styles.retryText}>⚠️ {canonicalQuery.error ? tl(canonicalQuery.error) : tl('Calendar query failed.')}</Text>
           <TouchableOpacity
             style={styles.retryBtn}
             onPress={() => void invalidateAndRefetchDate(getSharedSelectedDate())}
@@ -1243,12 +1244,12 @@ export default function CalendarScreen() {
           <Text style={styles.emptyDayIcon}>🗓️</Text>
           <View style={{ flex: 1 }}>
             <Text style={[styles.emptyDayTitle, isPastSelected && styles.pastMutedText]}>
-              {isPastSelected ? 'Past Calendar Day (View Only)' : 'Open Calendar Day'}
+              {isPastSelected ? tl('Past Calendar Day (View Only)') : tl('Open Calendar Day')}
             </Text>
             <Text style={[styles.emptyDaySubtitle, isPastSelected && styles.pastMutedSubtext]}>
               {isPastSelected
-                ? 'No historical bookings or requests recorded for this past date. Editing is disabled.'
-                : 'No confirmed bookings or requests for this date. You can add open availability or dispatch a work order.'}
+                ? tl('No historical bookings or requests recorded for this past date. Editing is disabled.')
+                : tl('No confirmed bookings or requests for this date. You can add open availability or dispatch a work order.')}
             </Text>
           </View>
           <TouchableOpacity
@@ -1258,7 +1259,7 @@ export default function CalendarScreen() {
             activeOpacity={0.8}
           >
             <Text style={[styles.emptyDayActionBtnText, isPastSelected && styles.disabledActionBtnText]}>
-              + Work Order
+              {tl('+ Work Order')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1270,7 +1271,7 @@ export default function CalendarScreen() {
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionHeading}>{tl('Incoming Service Requests')}</Text>
             <Text style={styles.sectionCountBadge}>
-              {selectedDayIncomingRequests.filter(r => r.status === 'open').length} Available for Acceptance
+              {selectedDayIncomingRequests.filter(r => r.status === 'open').length} {tl('Available for Acceptance')}
             </Text>
           </View>
 
@@ -1278,7 +1279,7 @@ export default function CalendarScreen() {
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>{tl('No incoming requests for this date')}</Text>
               <Text style={styles.emptySubtitle}>
-                Clients and event managers requesting your services will appear here for one-click acceptance.
+                {tl('Clients and event managers requesting your services will appear here for one-click acceptance.')}
               </Text>
             </View>
           ) : (
@@ -1301,11 +1302,11 @@ export default function CalendarScreen() {
                   </View>
 
                   <Text style={styles.requestServiceName}>{req.serviceName}</Text>
-                  <Text style={styles.requestClientInfo}>From: {req.requesterId} • Category: {req.category || 'Event Service'}</Text>
+                  <Text style={styles.requestClientInfo}>{tl('From:')} {req.requesterId} • {tl('Category:')} {req.category ? localizeCategory(req.category) : tl('Event Service')}</Text>
                   
                   {req.startTime && req.endTime && (
                     <Text style={styles.requestTimeText}>
-                      ⏱ Time: {req.startTime} - {req.endTime}
+                      ⏱ {tl('Time:')} {req.startTime} - {req.endTime}
                     </Text>
                   )}
 
@@ -1318,7 +1319,7 @@ export default function CalendarScreen() {
                     </View>
                     <View style={styles.requestBonusBox}>
                       <Text style={styles.requestBonusText}>
-                        ✨ +${reqCommission.toFixed(2)} ({rewardRate * 100}%) Referral Reward
+                        ✨ +${reqCommission.toFixed(2)} ({rewardRate * 100}%) {tl('Referral Reward')}
                       </Text>
                     </View>
                   </View>
@@ -1332,7 +1333,7 @@ export default function CalendarScreen() {
                         activeOpacity={0.8}
                       >
                         <Text style={[styles.requestAcceptBtnText, isPastSelected && styles.disabledActionBtnText]}>
-                          {isPastSelected ? 'View Only (Past)' : '✓ Accept & Schedule on Calendar'}
+                          {isPastSelected ? tl('View Only (Past)') : `✓ ${tl('Accept & Schedule on Calendar')}`}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
@@ -1363,7 +1364,7 @@ export default function CalendarScreen() {
               disabled={isPastSelected}
             >
               <Text style={[styles.sectionAddWorkOrderText, isPastSelected && styles.disabledActionBtnText]}>
-                + Create Work Order
+                {tl('+ Create Work Order')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1372,7 +1373,7 @@ export default function CalendarScreen() {
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>{tl('No work orders dispatched for this date')}</Text>
               <Text style={styles.emptySubtitle}>
-                Need AV gear, catering, security, or lighting? Create a work order to source verified providers.
+                {tl('Need AV gear, catering, security, or lighting? Create a work order to source verified providers.')}
               </Text>
               <TouchableOpacity
                 style={[styles.emptyActionBtn, isPastSelected && styles.disabledActionBtn]}
@@ -1380,7 +1381,7 @@ export default function CalendarScreen() {
                 disabled={isPastSelected}
               >
                 <Text style={[styles.emptyActionBtnText, isPastSelected && styles.disabledActionBtnText]}>
-                  {isPastSelected ? 'View Only (Past Date)' : 'Create Work Order Now'}
+                  {isPastSelected ? tl('View Only (Past Date)') : tl('Create Work Order Now')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1397,11 +1398,11 @@ export default function CalendarScreen() {
                 </View>
 
                 <Text style={styles.requestServiceName}>{wo.serviceName}</Text>
-                <Text style={styles.requestClientInfo}>Dispatched to: {wo.providerId} • {wo.category}</Text>
+                <Text style={styles.requestClientInfo}>{tl('Dispatched to:')} {wo.providerId} • {wo.category ? localizeCategory(wo.category) : tl('Event Service')}</Text>
                 
                 {wo.startTime && wo.endTime && (
                   <Text style={styles.requestTimeText}>
-                    ⏱ Scheduled: {wo.startTime} - {wo.endTime}
+                    ⏱ {tl('Scheduled:')} {wo.startTime} - {wo.endTime}
                   </Text>
                 )}
 
@@ -1413,7 +1414,7 @@ export default function CalendarScreen() {
                     <Text style={styles.requestAmountValue}>${wo.estimatedAmount.toFixed(2)}</Text>
                   </View>
                   <View style={styles.workOrderVendorBadge}>
-                    <Text style={styles.workOrderVendorText}>✓ Partner Verified Vendor</Text>
+                    <Text style={styles.workOrderVendorText}>✓ {tl('Partner Verified Vendor')}</Text>
                   </View>
                 </View>
               </View>
@@ -1496,7 +1497,7 @@ export default function CalendarScreen() {
                           {bookingForHour.startTime} - {bookingForHour.endTime} • ${bookingForHour.totalAmount}
                         </Text>
                         <Text style={styles.bookedReferralBonus}>
-                          ✨ +${(bookingForHour.totalAmount * rewardRate).toFixed(2)} ({rewardRate * 100}%) Referral Reward
+                          ✨ +${(bookingForHour.totalAmount * rewardRate).toFixed(2)} ({rewardRate * 100}%) {tl('Referral Reward')}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -1625,7 +1626,7 @@ export default function CalendarScreen() {
               </ScrollView>
 
               {/* 1. Category Selection */}
-              <Text style={styles.formSectionLabel}>1. SELECT EVENT CATEGORY (8 DOMAINS)</Text>
+              <Text style={styles.formSectionLabel}>{tl('1. SELECT EVENT CATEGORY (8 DOMAINS)')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                 {EVENT_SERVICE_CATEGORIES.map(cat => (
                   <TouchableOpacity
@@ -1649,7 +1650,7 @@ export default function CalendarScreen() {
               </ScrollView>
 
               {/* 2. Specific Service in Category */}
-              <Text style={styles.formSectionLabel}>2. SELECT SERVICE IN {woCategory.toUpperCase()}</Text>
+              <Text style={styles.formSectionLabel}>{tl('2. SELECT SERVICE IN')} {localizeCategory(woCategory).toUpperCase()}</Text>
               <View style={styles.chipRow}>
                 {EVENT_SERVICE_CATEGORIES.find(c => c.title === woCategory)?.services.map(srv => {
                   const isSelected = woServiceName === srv.name;
@@ -1814,7 +1815,7 @@ export default function CalendarScreen() {
                 <Text style={styles.rewardValueGreen}>+${commissionPreview.toFixed(2)}</Text>
               </View>
               <Text style={styles.rewardFootnote}>
-                Eligible credits are credited towards your $100 payout balance.
+                {tl('Eligible credits are credited towards your $100 payout balance.')}
               </Text>
             </View>
 
@@ -1989,7 +1990,7 @@ export default function CalendarScreen() {
                     setDayFocusTab('timeline');
                   }}
                 >
-                  <Text style={styles.contextMenuItemText}>📅 View Day Schedule</Text>
+                  <Text style={styles.contextMenuItemText}>📅 {tl('View Day Schedule')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -2002,7 +2003,7 @@ export default function CalendarScreen() {
                     setDayFocusTab('requests');
                   }}
                 >
-                  <Text style={styles.contextMenuItemText}>📋 View Service Requests</Text>
+                  <Text style={styles.contextMenuItemText}>📋 {tl('View Service Requests')}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -2014,7 +2015,7 @@ export default function CalendarScreen() {
                     setPopoverVisible(true);
                   }}
                 >
-                  <Text style={styles.contextMenuItemText}>🔍 Open Day Summary</Text>
+                  <Text style={styles.contextMenuItemText}>🔍 {tl('Open Day Summary')}</Text>
                 </TouchableOpacity>
 
                 <View style={styles.contextMenuDivider} />
@@ -2066,7 +2067,7 @@ export default function CalendarScreen() {
                       isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemTextDisabled,
                     ]}
                   >
-                    🛠️ Create Work Order / Service
+                    🛠️ {tl('Create Work Order / Service')}
                   </Text>
                 </TouchableOpacity>
 
@@ -2095,7 +2096,7 @@ export default function CalendarScreen() {
                       isPastCalendarDate(contextMenuDate, systemToday) && styles.contextMenuItemTextDisabled,
                     ]}
                   >
-                    🟢 Add Availability (10:00–11:00)
+                    🟢 {tl('Add Availability (10:00–11:00)')}
                   </Text>
                 </TouchableOpacity>
               </>
@@ -2121,7 +2122,7 @@ export default function CalendarScreen() {
                 </Text>
                 <Text style={styles.modalSubheading}>
                   {formatSelectedDateFull(selectedDate)}
-                  {isPastSelected ? ' · View Only (Past Date)' : ''}
+                  {isPastSelected ? ` · ${tl('View Only (Past Date)')}` : ''}
                 </Text>
 
                 <View style={styles.hourPopupActions}>
@@ -2135,7 +2136,7 @@ export default function CalendarScreen() {
                     }}
                   >
                     <Text style={[styles.hourPopupBtnPrimaryText, isPastSelected && styles.disabledActionBtnText]}>
-                      ➕ Book Service ({hourActionTarget.startTime} – {hourActionTarget.endTime})
+                      ➕ {tl('Book Service')} ({hourActionTarget.startTime} – {hourActionTarget.endTime})
                     </Text>
                   </TouchableOpacity>
 
@@ -2153,7 +2154,7 @@ export default function CalendarScreen() {
                     }}
                   >
                     <Text style={[styles.hourPopupBtnSecondaryText, isPastSelected && styles.disabledActionBtnText]}>
-                      🛠️ Create Service / Work Order
+                      🛠️ {tl('Create Service / Work Order')}
                     </Text>
                   </TouchableOpacity>
 
@@ -2167,7 +2168,7 @@ export default function CalendarScreen() {
                     }}
                   >
                     <Text style={[styles.hourPopupBtnSecondaryText, isPastSelected && styles.disabledActionBtnText]}>
-                      {hourActionTarget.slot ? '✕ Remove Availability Slot' : '🟢 Mark Hour as Available'}
+                      {hourActionTarget.slot ? `✕ ${tl('Remove Availability Slot')}` : `🟢 ${tl('Mark Hour as Available')}`}
                     </Text>
                   </TouchableOpacity>
 
@@ -2188,7 +2189,7 @@ export default function CalendarScreen() {
       <DatePickerModal
         visible={datePickerTarget !== null}
         selectedDate={datePickerTarget === 'to' ? toDate : fromDate}
-        title={datePickerTarget === 'to' ? 'Select To Date' : 'Select From Date'}
+        title={datePickerTarget === 'to' ? tl('Select To Date') : tl('Select From Date')}
         onSelectDate={(picked) => {
           if (datePickerTarget === 'from') {
             setFromDate(picked);
@@ -2208,7 +2209,7 @@ export default function CalendarScreen() {
         partyB={threadPartyB}
         onClose={() => setThreadVisible(false)}
         onSendStructuredProposal={text => {
-          Alert.alert('Structured Proposal Sent', text);
+          Alert.alert(tl('Structured Proposal Sent'), text);
         }}
       />
     </ScrollView>

@@ -70,7 +70,7 @@ export default function AdminLoginScreen() {
           <Text style={styles.label}>{tl('Admin Email')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="admin@event.local"
+            placeholder={tl('admin@event.local')}
             placeholderTextColor="#64748B"
             value={email}
             onChangeText={setEmail}

@@ -45,7 +45,7 @@ import {
 
 export default function DiscoveryScreen() {
   const { isMobile, isTablet } = useResponsive();
-  const { t, tl } = useTranslation();
+  const { t, tl, localizeCategory } = useTranslation();
   const [mode, setMode] = useState<DiscoveryMode>('providers');
   const [providers, setProviders] = useState<DiscoveryProvider[]>(
     SEED_DISCOVERY_PROVIDERS
@@ -94,15 +94,15 @@ export default function DiscoveryScreen() {
     setProviders(updatedProviders);
     showToast(
       isNowSaved
-        ? `Saved "${targetProvider.name}" to trusted partners.`
-        : `Removed "${targetProvider.name}" from saved partners.`
+        ? `${tl('Saved')} "${targetProvider.name}" ${tl('to trusted partners.')}`
+        : `${tl('Removed')} "${targetProvider.name}" ${tl('from saved partners.')}`
     );
   };
 
   const handleSendQuoteRequest = () => {
     if (!quoteModalProvider) return;
     showToast(
-      `Quote request dispatched to ${quoteModalProvider.name} for Dec 4!`
+      `${tl('Quote request dispatched to')} ${quoteModalProvider.name} ${tl('for Dec 4!')}`
     );
     setQuoteModalProvider(null);
     setQuoteNotes('');
@@ -132,7 +132,7 @@ export default function DiscoveryScreen() {
             <View>
               <Text style={styles.pageTitle}>{t('nav.discover')}</Text>
               <Text style={styles.pageSubtitle}>
-                Verified B2B Event Services, Open Requests & Saved Partners
+                {tl('Verified B2B Event Services, Open Requests & Saved Partners')}
               </Text>
             </View>
 
@@ -152,7 +152,7 @@ export default function DiscoveryScreen() {
                     mode === 'providers' && styles.modeToggleTextActive,
                   ]}
                 >
-                  Providers
+                  {tl('Providers')}
                 </Text>
               </TouchableOpacity>
 
@@ -170,7 +170,7 @@ export default function DiscoveryScreen() {
                     mode === 'open_requests' && styles.modeToggleTextActive,
                   ]}
                 >
-                  Open requests
+                  {tl('Open requests')}
                 </Text>
               </TouchableOpacity>
 
@@ -188,7 +188,7 @@ export default function DiscoveryScreen() {
                     mode === 'saved_partners' && styles.modeToggleTextActive,
                   ]}
                 >
-                  Saved partners
+                  {tl('Saved partners')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -201,7 +201,7 @@ export default function DiscoveryScreen() {
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder={tl('Search services, for example &quot;AV setup&quot;')}
+              placeholder={tl('Search services, for example "AV setup"')}
               placeholderTextColor="#64748B"
             />
             {searchQuery.length > 0 && (
@@ -221,7 +221,7 @@ export default function DiscoveryScreen() {
               const isActive = selectedCategory === cat;
               return (
                 <TouchableOpacity
-                  key={cat}
+                  key={localizeCategory(cat)}
                   style={[
                     styles.categoryChip,
                     isActive && styles.categoryChipActive,
@@ -235,7 +235,7 @@ export default function DiscoveryScreen() {
                       isActive && styles.categoryChipTextActive,
                     ]}
                   >
-                    {cat}
+                    {localizeCategory(cat)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -281,7 +281,7 @@ export default function DiscoveryScreen() {
                   availableDec4Only && styles.dateFilterBtnTextActive,
                 ]}
               >
-                📅 Available Dec 4 {availableDec4Only ? '✓' : ''}
+                📅 {tl('Available Dec 4')} {availableDec4Only ? '✓' : ''}
               </Text>
             </TouchableOpacity>
 
@@ -300,7 +300,7 @@ export default function DiscoveryScreen() {
                   verifiedOnly && styles.verifiedToggleBtnTextActive,
                 ]}
               >
-                🛡️ Verified only {verifiedOnly ? '✓' : ''}
+                🛡️ {tl('Verified only')} {verifiedOnly ? '✓' : ''}
               </Text>
             </TouchableOpacity>
           </View>
@@ -311,10 +311,10 @@ export default function DiscoveryScreen() {
             <View style={styles.openRequestsContainer}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>
-                  Open Requests Posted by Network Partners
+                  {tl('Open Requests Posted by Network Partners')}
                 </Text>
                 <Text style={styles.sectionSub}>
-                  Broadcasted gigs accepting quotes from verified vendors.
+                  {tl('Broadcasted gigs accepting quotes from verified vendors.')}
                 </Text>
               </View>
 
@@ -328,7 +328,7 @@ export default function DiscoveryScreen() {
                         </Text>
                       </View>
                       <Text style={styles.openRequestCloses}>
-                        Closes {req.closesDate}
+                        {tl('Closes')} {req.closesDate}
                       </Text>
                     </View>
 
@@ -361,12 +361,12 @@ export default function DiscoveryScreen() {
               <View style={styles.resultsInfoRow}>
                 <Text style={styles.resultsCountText}>
                   {filteredProviders.length}{' '}
-                  {mode === 'saved_partners' ? 'Saved Partners' : 'Providers Found'}
+                  {mode === 'saved_partners' ? tl('Saved Partners') : tl('Providers Found')}
                 </Text>
                 {availableDec4Only && (
                   <View style={styles.calendarFilterTag}>
                     <Text style={styles.calendarFilterTagText}>
-                      ✓ Calendars checked for Dec 4 availability
+                      ✓ {tl('Calendars checked for Dec 4 availability')}
                     </Text>
                   </View>
                 )}
@@ -376,11 +376,11 @@ export default function DiscoveryScreen() {
                 <View style={styles.emptyBox}>
                   <Text style={styles.emptyTitle}>
                     {mode === 'saved_partners'
-                      ? 'No saved partners match your filters.'
-                      : 'No providers match your filter criteria.'}
+                      ? tl('No saved partners match your filters.')
+                      : tl('No providers match your filter criteria.')}
                   </Text>
                   <Text style={styles.emptySubtitle}>
-                    Try clearing date or budget filters to expand search results.
+                    {tl('Try clearing date or budget filters to expand search results.')}
                   </Text>
                 </View>
               ) : (
@@ -412,7 +412,7 @@ export default function DiscoveryScreen() {
                               {prov.verified && (
                                 <View style={styles.verifiedBadge}>
                                   <Text style={styles.verifiedBadgeText}>
-                                    Verified
+                                    {tl('Verified')}
                                   </Text>
                                 </View>
                               )}
@@ -427,7 +427,7 @@ export default function DiscoveryScreen() {
                               ★ {prov.rating}
                             </Text>
                             <Text style={styles.bookingsCount}>
-                              · {prov.bookingsCount} bookings
+                              · {prov.bookingsCount} {tl('bookings')}
                             </Text>
                           </View>
                         </View>
@@ -435,10 +435,10 @@ export default function DiscoveryScreen() {
                         {/* Starting Price */}
                         <View style={styles.pricingRow}>
                           <Text style={styles.startingPriceText}>
-                            From {formatINR(prov.startingPrice)} per event
+                            {tl('From')} {formatINR(prov.startingPrice)} {tl('per event')}
                           </Text>
                           <Text style={styles.replyTimeText}>
-                            Replies in ~{prov.typicalReply}
+                            {tl('Replies in')} ~{prov.typicalReply}
                           </Text>
                         </View>
 
@@ -457,7 +457,7 @@ export default function DiscoveryScreen() {
                             activeOpacity={0.8}
                           >
                             <Text style={styles.requestQuoteBtnText}>
-                              Request quote
+                              {tl('Request quote')}
                             </Text>
                           </TouchableOpacity>
 
@@ -475,7 +475,7 @@ export default function DiscoveryScreen() {
                                 prov.isSaved && styles.savePartnerBtnTextActive,
                               ]}
                             >
-                              {prov.isSaved ? '★ Saved' : '☆ Save'}
+                              {prov.isSaved ? `★ ${tl('Saved')}` : `☆ ${tl('Save')}`}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -490,7 +490,7 @@ export default function DiscoveryScreen() {
           {/* FOOTNOTE BOX (PDF PAGE 10) */}
           <View style={styles.footnoteBox}>
             <Text style={styles.footnoteText}>
-              Filtering by availability on a date uses providers&apos; calendars, which links discovery directly to the calendar. Saved partners get a shortcut when posting a request, supporting the hybrid public and trusted-partner model.
+              {tl('Filtering by availability on a date uses providers\' calendars, which links discovery directly to the calendar. Saved partners get a shortcut when posting a request, supporting the hybrid public and trusted-partner model.')}
             </Text>
           </View>
         </View>
@@ -507,10 +507,10 @@ export default function DiscoveryScreen() {
           {quoteModalProvider && (
             <View style={styles.modalCard}>
               <Text style={styles.modalTitle}>
-                Request Quote from {quoteModalProvider.name}
+                {tl('Request Quote from')} {quoteModalProvider.name}
               </Text>
               <Text style={styles.modalSubtitle}>
-                Pre-filled for Dec 4, 2026 · {quoteModalProvider.city}. Provider will respond with scope and price.
+                {tl('Pre-filled for Dec 4, 2026')} · {quoteModalProvider.city}. {tl('Provider will respond with scope and price.')}
               </Text>
 
               <View style={styles.modalField}>

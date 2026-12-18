@@ -23,6 +23,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
     id: 'master-categories',
     label: 'Master Categories',
+    labelKey: 'adm.masterCategories',
     route: '/(admin)/master-categories',
     icon: '🗂️',
     badge: 'MASTER',
@@ -31,6 +32,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
     id: 'partner-categories',
     label: 'Partner Categories',
+    labelKey: 'adm.partnerCategories',
     route: '/(admin)/partner-categories',
     icon: '🏷️',
     badge: 'PARTNER',
@@ -88,7 +90,7 @@ export default function AdminSidebar() {
               onPress={handleReturnToPartner}
               activeOpacity={0.8}
             >
-              <Text style={styles.mobileSwitchBtnText}>⇄ Partner App</Text>
+              <Text style={styles.mobileSwitchBtnText}>⇄ {t('adm.switchToPartner')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -145,7 +147,7 @@ export default function AdminSidebar() {
           testID="admin-tier-master-btn"
         >
           <Text style={[styles.tierTabText, activeTier === 'master' && styles.tierTabTextActive]}>
-            🛡️ Master
+            🛡️ {tl('Master')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -154,7 +156,7 @@ export default function AdminSidebar() {
           testID="admin-tier-partner-btn"
         >
           <Text style={[styles.tierTabText, activeTier === 'partner' && styles.tierTabTextActive]}>
-            🏢 Partner
+            🏢 {tl('Partner')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -175,7 +177,7 @@ export default function AdminSidebar() {
             >
               <Text style={styles.navIcon}>{item.icon}</Text>
               <Text style={[styles.navLabel, isActive && styles.navLabelActive]}>
-                {item.label}
+                {item.labelKey ? t(item.labelKey) : tl(item.label)}
               </Text>
               {item.badge && (
                 <View
@@ -184,7 +186,7 @@ export default function AdminSidebar() {
                     item.tier === 'master' ? styles.navBadgeMaster : styles.navBadgePartner,
                   ]}
                 >
-                  <Text style={styles.navBadgeText}>{item.badge}</Text>
+                  <Text style={styles.navBadgeText}>{tl(item.badge)}</Text>
                 </View>
               )}
             </TouchableOpacity>

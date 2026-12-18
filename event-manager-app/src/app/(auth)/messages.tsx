@@ -159,13 +159,13 @@ export default function MessagesScreen() {
             {totalUnread > 0 && (
               <View style={styles.unreadHeaderBadge}>
                 <Text style={styles.unreadHeaderBadgeText}>
-                  {totalUnread} unread
+                  {totalUnread} {tl('unread')}
                 </Text>
               </View>
             )}
           </View>
           <Text style={styles.pageSubtitle}>
-            Every thread is tied to a request or event, so context travels with the conversation.
+            {tl('Every thread is tied to a request or event, so context travels with the conversation.')}
           </Text>
         </View>
 
@@ -192,7 +192,7 @@ export default function MessagesScreen() {
                         activeCategoryTab === tab && styles.filterTabTextActive,
                       ]}
                     >
-                      {tab}
+                      {tl(tab)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -301,7 +301,7 @@ export default function MessagesScreen() {
                     style={styles.mobileBackBtn}
                     onPress={() => setMobileViewActive('list')}
                   >
-                    <Text style={styles.mobileBackBtnText}>← Threads</Text>
+                    <Text style={styles.mobileBackBtnText}>← {tl('Threads')}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -385,13 +385,13 @@ export default function MessagesScreen() {
                               style={styles.downloadAttachBtn}
                               onPress={() =>
                                 showNotification(
-                                  `Downloading ${msg.attachment?.name}...`
+                                  `${tl('Downloading')} ${msg.attachment?.name}...`
                                 )
                               }
                               activeOpacity={0.8}
                             >
                               <Text style={styles.downloadAttachBtnText}>
-                                Download
+                                {tl('Download')}
                               </Text>
                             </TouchableOpacity>
                           </View>
@@ -441,7 +441,7 @@ export default function MessagesScreen() {
         {/* PDF FOOTNOTE */}
         <View style={styles.footnoteBox}>
           <Text style={styles.footnoteText}>
-            Every thread is tied to a request or event, so context travels with the conversation. Unread counts also feed the notification center.
+            {tl('Every thread is tied to a request or event, so context travels with the conversation.')} {tl('Unread counts also feed the notification center.')}
           </Text>
         </View>
       </View>
@@ -457,7 +457,7 @@ export default function MessagesScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{tl('Attach Document')}</Text>
             <Text style={styles.modalSubtitle}>
-              Share a floor plan, technical specification, or revised brief with {activeThread?.contactName}.
+              {tl('Share a floor plan, technical specification, or revised brief with')} {activeThread?.contactName}.
             </Text>
 
             <View style={styles.modalField}>

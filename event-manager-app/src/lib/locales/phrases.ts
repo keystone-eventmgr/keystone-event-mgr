@@ -18,6 +18,7 @@ import { EXTRA_AS_MAI } from './extra-as-mai.ts';
 import { EXTRA_KOK_NE } from './extra-kok-ne.ts';
 import { EXTRA_MNI_SA } from './extra-mni-sa.ts';
 import { EXTRA_KS } from './extra-ks.ts';
+import { EXTRA_STEP3 } from './extra-step3.ts';
 
 function mergeLanguagePacks(
   ...packs: Partial<Record<LanguageCode, Record<string, string>>>[]
@@ -35,25 +36,39 @@ function mergeLanguagePacks(
   return result;
 }
 
+const MERGED_UI_PHRASES = mergeLanguagePacks(
+  PHRASES_NORTH,
+  PHRASES_BN_MR,
+  PHRASES_PA_GU,
+  PHRASES_OR_KN,
+  PHRASES_TE_TA,
+  PHRASES_ML_UR,
+  PHRASES_AS_MAI,
+  PHRASES_KOK_NE,
+  PHRASES_MNI_SA,
+  PHRASES_KS,
+  EXTRA_HI_KN_TE,
+  EXTRA_BN_MR,
+  EXTRA_PA_GU,
+  EXTRA_OR_TA,
+  EXTRA_ML_UR,
+  EXTRA_AS_MAI,
+  EXTRA_KOK_NE,
+  EXTRA_MNI_SA,
+  EXTRA_KS,
+  EXTRA_STEP3
+);
+
+// Route-owned phrase packs can be ahead of secondary language coverage. Keep those
+// locales readable in English until their translated phrase is supplied.
+const phraseKeys = Object.keys(MERGED_UI_PHRASES.hi || {});
+for (const lang of Object.keys(MERGED_UI_PHRASES) as LanguageCode[]) {
+  const entries = MERGED_UI_PHRASES[lang] || {};
+  for (const key of phraseKeys) {
+    if (!entries[key]) entries[key] = key;
+  }
+  MERGED_UI_PHRASES[lang] = entries;
+}
+
 export const UI_PHRASES: Partial<Record<LanguageCode, Record<string, string>>> =
-  mergeLanguagePacks(
-    PHRASES_NORTH,
-    PHRASES_BN_MR,
-    PHRASES_PA_GU,
-    PHRASES_OR_KN,
-    PHRASES_TE_TA,
-    PHRASES_ML_UR,
-    PHRASES_AS_MAI,
-    PHRASES_KOK_NE,
-    PHRASES_MNI_SA,
-    PHRASES_KS,
-    EXTRA_HI_KN_TE,
-    EXTRA_BN_MR,
-    EXTRA_PA_GU,
-    EXTRA_OR_TA,
-    EXTRA_ML_UR,
-    EXTRA_AS_MAI,
-    EXTRA_KOK_NE,
-    EXTRA_MNI_SA,
-    EXTRA_KS
-  );
+  MERGED_UI_PHRASES;

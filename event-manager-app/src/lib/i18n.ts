@@ -102,13 +102,20 @@ export function localizeStatus(
 const CATEGORY_KEY_MAP: Record<string, TranslationKey> = {
   'audio & visual': 'cat.av',
   'audio and visual': 'cat.av',
+  'audiovisual (av)': 'cat.av',
+  'technical & audiovisual': 'cat.av',
   'event production': 'cat.production',
+  'planning & strategy': 'cat.production',
   'stage & lighting': 'cat.lighting',
+  'sound & lighting': 'cat.lighting',
   'photography & video': 'cat.photo',
+  'photography & videography': 'cat.photo',
   'catering & hospitality': 'cat.catering',
+  'catering services': 'cat.catering',
   'decor & floral': 'cat.decor',
   'live entertainment': 'cat.entertainment',
   'venue & logistics': 'cat.venue',
+  'registration & ops': 'cat.venue',
 };
 
 export function localizeCategory(
@@ -201,7 +208,7 @@ export function translateLiteral(
   if (!trimmed) return text;
 
   const pack = UI_PHRASES[lang];
-  if (pack && pack[trimmed]) {
+  if (pack && pack[trimmed] && pack[trimmed] !== trimmed) {
     return pack[trimmed];
   }
 

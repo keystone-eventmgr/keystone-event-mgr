@@ -147,7 +147,7 @@ export function GlobalSearchOverlay({
     });
 
     return list;
-  }, [bookings, requests]);
+  }, [bookings, requests, language]);
 
   const filteredResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -222,7 +222,7 @@ export function GlobalSearchOverlay({
                   activeCategory === 'all' && styles.categoryChipTextActive,
                 ]}
               >
-                All
+                {tl('All')}
               </Text>
             </TouchableOpacity>
 
@@ -239,7 +239,7 @@ export function GlobalSearchOverlay({
                   activeCategory === 'events' && styles.categoryChipTextActive,
                 ]}
               >
-                Events
+                {tl('Events')}
               </Text>
             </TouchableOpacity>
 
@@ -256,7 +256,7 @@ export function GlobalSearchOverlay({
                   activeCategory === 'requests' && styles.categoryChipTextActive,
                 ]}
               >
-                Requests
+                {tl('Requests')}
               </Text>
             </TouchableOpacity>
 
@@ -273,7 +273,7 @@ export function GlobalSearchOverlay({
                   activeCategory === 'providers' && styles.categoryChipTextActive,
                 ]}
               >
-                Providers
+                {tl('Providers')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -282,7 +282,7 @@ export function GlobalSearchOverlay({
           <ScrollView style={styles.resultsList} showsVerticalScrollIndicator={false}>
             {!query.trim() && (
               <Text style={styles.recentLabel}>
-                RECENT ITEMS & SHORTCUTS
+                {tl('RECENT ITEMS & SHORTCUTS')}
               </Text>
             )}
 
@@ -290,7 +290,7 @@ export function GlobalSearchOverlay({
               <View style={styles.emptyWrap}>
                 <Text style={styles.emptyTitle}>{t('common.noResults')}</Text>
                 <Text style={styles.emptySubtitle}>
-                  Try checking your query or switching category filters above.
+                  {tl('Try checking your query or switching category filters above.')}
                 </Text>
               </View>
             ) : (
@@ -342,8 +342,8 @@ export function GlobalSearchOverlay({
           {/* Footer Shortcuts Hint */}
           <View style={styles.footerHints}>
             <Text style={styles.hintText}>
-              ↑↓ navigate · <Text style={styles.hintKey}>Enter</Text> open ·{' '}
-              <Text style={styles.hintKey}>Esc</Text> close · role-scoped search
+              ↑↓ {tl('navigate')} · <Text style={styles.hintKey}>Enter</Text> {tl('open')} ·{' '}
+              <Text style={styles.hintKey}>Esc</Text> {tl('close')} · {tl('role-scoped search')}
             </Text>
           </View>
         </View>

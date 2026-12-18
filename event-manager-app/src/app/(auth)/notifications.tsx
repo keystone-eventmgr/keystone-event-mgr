@@ -114,7 +114,7 @@ export default function NotificationsScreen() {
               <Text style={styles.screenTitle}>{t('screen.notifications')}</Text>
               {unreadCount > 0 ? (
                 <View style={styles.unreadBadge}>
-                  <Text style={styles.unreadBadgeText}>{unreadCount} unread</Text>
+                  <Text style={styles.unreadBadgeText}>{unreadCount} {tl('unread')}</Text>
                 </View>
               ) : (
                 <View style={styles.allReadBadge}>
@@ -129,7 +129,7 @@ export default function NotificationsScreen() {
                 onPress={() => setPreferencesVisible(true)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.preferencesBtnText}>⚙️ Preferences</Text>
+                <Text style={styles.preferencesBtnText}>⚙️ {tl('Preferences')}</Text>
               </TouchableOpacity>
 
               {unreadCount > 0 && (
@@ -138,7 +138,7 @@ export default function NotificationsScreen() {
                   onPress={handleMarkAllRead}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.markAllReadText}>{tl('Mark all read')}</Text>
+                  <Text style={styles.markAllReadText}>{t('notif.markAllRead')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -165,7 +165,7 @@ export default function NotificationsScreen() {
                   <Text
                     style={[styles.tabButtonText, isActive && styles.tabButtonTextActive]}
                   >
-                    {tab.label}
+                    {tl(tab.label)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -178,13 +178,13 @@ export default function NotificationsScreen() {
               <Text style={styles.emptyIcon}>🔔</Text>
               <Text style={styles.emptyTitle}>{tl('No notifications in this filter')}</Text>
               <Text style={styles.emptySubtitle}>
-                You are all caught up! Switch to &apos;All&apos; to view previous notifications.
+                {tl("You are all caught up! Switch to 'All' to view previous notifications.")}
               </Text>
             </View>
           ) : (
             groupedList.map((group) => (
-              <View key={group.groupName} style={styles.dateGroupSection}>
-                <Text style={styles.dateGroupHeader}>{group.groupName}</Text>
+              <View key={tl(group.groupName)} style={styles.dateGroupSection}>
+                <Text style={styles.dateGroupHeader}>{tl(group.groupName)}</Text>
 
                 <View style={styles.notificationsCard}>
                   {group.items.map((item, index) => {
@@ -244,7 +244,7 @@ export default function NotificationsScreen() {
                                   getActionTextStyle(item.actionType),
                                 ]}
                               >
-                                {item.actionLabel}
+                                {tl(item.actionLabel)}
                               </Text>
                             </TouchableOpacity>
                           ) : null}
@@ -260,7 +260,7 @@ export default function NotificationsScreen() {
           {/* EXPLANATORY FOOTNOTE BOX FROM PDF */}
           <View style={styles.footnoteBox}>
             <Text style={styles.footnoteText}>
-              Actionable items carry their own button so the next step happens straight from the list. Selecting a row opens the related request, event, or invoice. Unread items are tinted and marked with a dot.
+              {tl('Actionable items carry their own button so the next step happens straight from the list. Selecting a row opens the related request, event, or invoice. Unread items are tinted and marked with a dot.')}
             </Text>
           </View>
         </View>

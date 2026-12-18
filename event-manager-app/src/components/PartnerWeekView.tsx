@@ -36,7 +36,7 @@ interface PartnerWeekViewProps {
 }
 
 export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWeekViewProps) {
-  const { tl } = useTranslation();
+  const { tl, localizeStatus, weekdays } = useTranslation();
   const { isMobile, isTablet } = useResponsive();
   const [events, setEvents] = useState<CalendarWeekEvent[]>(SEED_WEEK_EVENTS);
   const [filters, setFilters] = useState<CalendarFilterState>(INITIAL_CALENDAR_FILTERS);
@@ -150,7 +150,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
             onPress={() => setPerspective((p) => (p === 'provider' ? 'requester' : 'provider'))}
           >
             <Text style={styles.perspectiveText}>
-              {perspective === 'provider' ? 'As provider' : 'As requester'}
+              {perspective === 'provider' ? tl('As provider') : tl('As requester')}
             </Text>
           </TouchableOpacity>
 
@@ -163,7 +163,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.primaryHeaderBtn}>
-            <Text style={styles.primaryHeaderBtnText}>+ New event</Text>
+            <Text style={styles.primaryHeaderBtnText}>{tl('+ New event')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -177,7 +177,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
         >
           <View style={[styles.legendBox, styles.legendSolid]} />
           <Text style={[styles.legendText, !filters.showBooked && styles.legendTextOff]}>
-            Booked (Solid)
+            {tl('Booked (Solid)')}
           </Text>
         </TouchableOpacity>
 
@@ -187,7 +187,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
         >
           <View style={[styles.legendBox, styles.legendDashed]} />
           <Text style={[styles.legendText, !filters.showPending && styles.legendTextOff]}>
-            Pending (Dashed)
+            {tl('Pending (Dashed)')}
           </Text>
         </TouchableOpacity>
 
@@ -197,7 +197,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
         >
           <View style={[styles.legendBox, styles.legendHatched]} />
           <Text style={[styles.legendText, !filters.showUnavailable && styles.legendTextOff]}>
-            Unavailable (Hatched)
+            {tl('Unavailable (Hatched)')}
           </Text>
         </TouchableOpacity>
 
@@ -207,7 +207,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
         >
           <View style={[styles.legendBox, styles.legendTinted]} />
           <Text style={[styles.legendText, !filters.showOpenSlots && styles.legendTextOff]}>
-            Open slots (Tinted)
+            {tl('Open to book (Tinted)')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -222,7 +222,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
               <View style={styles.timeAxisHeaderCell} />
               {WEEK_DAYS.map((wd) => (
                 <View key={wd.fullDate} style={styles.dayHeaderCell}>
-                  <Text style={styles.dayHeaderLabel}>{wd.label}</Text>
+                  <Text style={styles.dayHeaderLabel}>{`${weekdays[new Date(`${wd.fullDate}T00:00:00`).getDay()]} ${wd.dateNum}`}</Text>
                 </View>
               ))}
             </View>
@@ -273,7 +273,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                                 {ev.client}
                               </Text>
                               {ev.status === 'pending' && (
-                                <Text style={styles.pendingTag}>· pending</Text>
+                                <Text style={styles.pendingTag}>· {tl('Pending')}</Text>
                               )}
                             </TouchableOpacity>
                           );
@@ -312,7 +312,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                       : styles.pillTextUnavailable,
                   ]}
                 >
-                  {selectedEvent.status.toUpperCase()}
+                  {localizeStatus(selectedEvent.status)}
                 </Text>
               </View>
             </View>
@@ -323,7 +323,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                 {selectedEvent.dayLabel} Nov, {selectedEvent.startTime} – {selectedEvent.endTime}
               </Text>
               <Text style={styles.previewClient}>
-                {selectedEvent.client} {selectedEvent.status === 'pending' ? '· Pending' : ''}
+                {selectedEvent.client} {selectedEvent.status === 'pending' ? `· ${tl('Pending')}` : ''}
               </Text>
 
               {selectedEvent.location && (
@@ -347,7 +347,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
                   onPress={() => handleConfirm(selectedEvent.id)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.confirmBtnText}>✓ Confirm</Text>
+                  <Text style={styles.confirmBtnText}>✓ {tl('Confirm')}</Text>
                 </TouchableOpacity>
               )}
 
@@ -389,7 +389,7 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{tl('Propose Alternative Time')}</Text>
             <Text style={styles.modalSubtitle}>
-              Suggest a new time window for {selectedEvent?.title} ({selectedEvent?.client}).
+              {tl('Suggest a new time window for')} {selectedEvent?.title} ({selectedEvent?.client}).
             </Text>
 
             <View style={styles.timeInputsRow}>
@@ -443,14 +443,14 @@ export function PartnerWeekView({ onOpenEventDetails, onViewChange }: PartnerWee
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>{tl('Set Weekly Availability')}</Text>
             <Text style={styles.modalSubtitle}>
-              Configure open slots and block days. Requesters will only be able to instant book within open slots.
+              {tl('Configure open slots and block days. Requesters will only be able to instant book within open slots.')}
             </Text>
 
             <View style={styles.quickAvailabilityInfo}>
               <Text style={styles.quickAvailText}>
-                • Operating Hours: Mon – Fri, 09:00 – 18:00{'\n'}
-                • Weekends: Closed{'\n'}
-                • Minimum lead time: 3 days
+                • {tl('Operating Hours')}: {tl('Mon – Fri')}, 09:00 – 18:00{'\n'}
+                • {tl('Weekends')}: {tl('Closed')}{'\n'}
+                • {tl('Minimum lead time')}: 3 {tl('days')}
               </Text>
             </View>
 

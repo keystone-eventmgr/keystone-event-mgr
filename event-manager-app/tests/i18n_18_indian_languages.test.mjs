@@ -90,6 +90,25 @@ describe('18 Indian Languages + English i18n Engine', () => {
     assert.ok(formatLocalizedDate('2026-12-16', 'hi').length > 0);
   });
 
+  it('localizes calendar/map aliases and route-owned operational literals in the target locales', () => {
+    for (const lang of ['hi', 'kn', 'te']) {
+      assert.notEqual(localizeCategory('Audiovisual (AV)', lang), 'Audiovisual (AV)');
+      assert.notEqual(localizeCategory('Sound & Lighting', lang), 'Sound & Lighting');
+      assert.notEqual(localizeCategory('Planning & Strategy', lang), 'Planning & Strategy');
+      assert.notEqual(localizeCategory('Registration & Ops', lang), 'Registration & Ops');
+      assert.notEqual(localizeStatus('pending', lang), 'PENDING');
+      for (const phrase of [
+        'Select To Date',
+        'Show Past History (View-Only)',
+        'PENDING CONFIRMATION',
+        'Navigate to',
+        'Create Work Order Now',
+      ]) {
+        assert.notEqual(translateLiteral(phrase, lang), phrase, `${phrase} should translate in ${lang}`);
+      }
+    }
+  });
+
   it('provides 100% key parity in UI_PHRASES and translates partner-flow literals across all 18 Indian languages', () => {
     const indianCodes = SUPPORTED_LANGUAGES.filter((l) => l.code !== 'en').map((l) => l.code);
     const baseKeys = Object.keys(UI_PHRASES.hi || {});

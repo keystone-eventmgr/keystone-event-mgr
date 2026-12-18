@@ -234,14 +234,14 @@ export default function ReferralDashboard() {
           </View>
           <View style={styles.tierTag}>
             <Text style={styles.tierTagText}>
-              {tier.toUpperCase()} TIER • {rewardRate * 100}% COMMISSION
+              {tl(`${tier.toUpperCase()} TIER`)} • {rewardRate * 100}% {tl('COMMISSION')}
             </Text>
           </View>
         </View>
 
         <Text style={styles.heroTitle}>{tl('Partner Referral Engine')}</Text>
         <Text style={styles.heroSubtitle}>
-          Share your partner link with venues, artists, and event organizers. Earn recurring tiered commission on every service booked.
+          {tl('Share your partner link with venues, artists, and event organizers. Earn recurring tiered commission on every service booked.')}
         </Text>
 
         {/* Link Box */}
@@ -390,7 +390,7 @@ export default function ReferralDashboard() {
               accessibilityLabel={tl('Cards view')}
             >
               <Text style={[styles.viewModeBtnText, viewMode === 'cards' && styles.viewModeBtnTextActive]}>
-                ▦ Cards
+                ▦ {tl('Cards')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -400,7 +400,7 @@ export default function ReferralDashboard() {
               accessibilityLabel={tl('Table view')}
             >
               <Text style={[styles.viewModeBtnText, viewMode === 'table' && styles.viewModeBtnTextActive]}>
-                ▤ Table
+                ▤ {tl('Table')}
               </Text>
             </TouchableOpacity>
           </View>

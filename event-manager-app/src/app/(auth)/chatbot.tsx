@@ -254,7 +254,7 @@ export default function ChatbotScreen() {
               onPress={handleClearChat}
               accessibilityLabel={tl('Clear chat history')}
             >
-              <Text style={styles.clearBtnText}>{isMobile || isTablet ? '🗑️' : '🗑️ Clear'}</Text>
+              <Text style={styles.clearBtnText}>{isMobile || isTablet ? '🗑️' : `🗑️ ${tl('Clear')}`}</Text>
             </TouchableOpacity>
           </View>
         </View>

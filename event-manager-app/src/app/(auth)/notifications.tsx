@@ -218,10 +218,10 @@ export default function NotificationsScreen() {
                             ]}
                             numberOfLines={2}
                           >
-                            {item.title}
+                            {tl(item.title)}
                           </Text>
                           <Text style={styles.itemSubtitle} numberOfLines={2}>
-                            {item.subtitle}
+                            {tl(item.subtitle)}
                           </Text>
                         </View>
 

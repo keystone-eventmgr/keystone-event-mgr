@@ -1103,7 +1103,7 @@ export default function CalendarScreen() {
                             setPopoverVisible(true);
                           }}
                         >
-                          <Text style={[styles.popoverAffordanceText, isPastDay && styles.popoverAffordanceTextPast]}>+more</Text>
+                          <Text style={[styles.popoverAffordanceText, isPastDay && styles.popoverAffordanceTextPast]}>{tl('+more')}</Text>
                         </TouchableOpacity>
                       )}
                     </TouchableOpacity>

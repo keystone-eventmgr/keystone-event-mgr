@@ -250,7 +250,7 @@ export default function DiscoveryScreen() {
               onPress={() => setSelectedCityPickerOpen(true)}
               activeOpacity={0.8}
             >
-              <Text style={styles.dropdownBtnLabel}>📍 {selectedCity}</Text>
+              <Text style={styles.dropdownBtnLabel}>📍 {tl(selectedCity)}</Text>
               <Text style={styles.dropdownChevron}>▼</Text>
             </TouchableOpacity>
 
@@ -261,7 +261,7 @@ export default function DiscoveryScreen() {
               activeOpacity={0.8}
             >
               <Text style={styles.dropdownBtnLabel}>
-                💰 {selectedBudgetOption.label}
+                💰 {tl(selectedBudgetOption.label)}
               </Text>
               <Text style={styles.dropdownChevron}>▼</Text>
             </TouchableOpacity>
@@ -585,7 +585,7 @@ export default function DiscoveryScreen() {
                     selectedCity === c && styles.pickerMenuTextActive,
                   ]}
                 >
-                  {c}
+                  {tl(c)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -625,7 +625,7 @@ export default function DiscoveryScreen() {
                     selectedBudgetIndex === idx && styles.pickerMenuTextActive,
                   ]}
                 >
-                  {opt.label}
+                  {tl(opt.label)}
                 </Text>
               </TouchableOpacity>
             ))}

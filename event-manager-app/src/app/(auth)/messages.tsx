@@ -268,7 +268,7 @@ export default function MessagesScreen() {
                                   getStatusTextStyle(thread.statusStyle),
                                 ]}
                               >
-                                {thread.statusBadge}
+                                {tl(thread.statusBadge)}
                               </Text>
                             </View>
                           )}

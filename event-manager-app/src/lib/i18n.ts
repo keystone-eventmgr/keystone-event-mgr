@@ -123,7 +123,8 @@ export function localizeCategory(
   lang: LanguageCode = currentLanguage
 ): string {
   const key = CATEGORY_KEY_MAP[category.trim().toLowerCase()];
-  return key ? t(key, lang) : category;
+  if (key) return t(key, lang);
+  return translateLiteral(category, lang);
 }
 
 export function formatLocalizedDate(

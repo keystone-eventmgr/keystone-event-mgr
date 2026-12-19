@@ -6,6 +6,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { router, usePathname, useGlobalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResponsive } from '@/lib/useResponsive';
 import { useTranslation } from '@/lib/useTranslation';
 import type { TranslationKey } from '@/lib/i18n';
@@ -32,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
 export default function MobileBottomNav() {
   const { isMobile } = useResponsive();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ mode?: string }>();
 
@@ -54,7 +56,7 @@ export default function MobileBottomNav() {
   const activeTab = getActiveTab();
 
   return (
-    <View style={styles.bottomBarWrapper}>
+    <View style={[styles.bottomBarWrapper, { paddingBottom: Math.max(insets.bottom + 6, 12) }]}>
       <View style={styles.navRow}>
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.key;
@@ -70,7 +72,12 @@ export default function MobileBottomNav() {
               <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
                 {item.icon}
               </Text>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
+              <Text
+                style={[styles.tabLabel, isActive && styles.tabLabelActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
+              >
                 {t(item.labelKey)}
               </Text>
             </TouchableOpacity>
@@ -86,9 +93,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#E2E8F0',
-    paddingBottom: 16,
+    paddingBottom: 12,
     paddingTop: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.06,
@@ -99,15 +106,15 @@ const styles = StyleSheet.create({
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
   },
   tabButton: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
-    paddingHorizontal: 3,
+    paddingHorizontal: 2,
     borderRadius: 8,
-    minWidth: 44,
+    minWidth: 0,
     flex: 1,
   },
   tabButtonActive: {
@@ -124,6 +131,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '500',
     color: '#64748B',
+    textAlign: 'center',
   },
   tabLabelActive: {
     color: '#D97706',

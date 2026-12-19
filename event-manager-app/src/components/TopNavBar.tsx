@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { router, usePathname, useGlobalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlobalSearchOverlay, type SearchResultItem } from '@/components/GlobalSearchOverlay';
 import { AlertPreferencesModal } from '@/components/AlertPreferencesModal';
 import { useResponsive } from '@/lib/useResponsive';
@@ -89,11 +90,20 @@ export default function TopNavBar() {
 
   const { isMobile } = useResponsive();
   const { t, tl } = useTranslation();
+  const insets = useSafeAreaInsets();
   const activeNavItem = NAV_ITEMS.find(i => i.key === activeTab);
 
   return (
-    <View style={styles.headerWrapper}>
-      <View style={styles.topBarContent}>
+    <View
+      style={[
+        styles.headerWrapper,
+        {
+          paddingTop: Math.max(insets.top + 6, 10),
+          paddingHorizontal: isMobile ? 12 : 20,
+        },
+      ]}
+    >
+      <View style={[styles.topBarContent, isMobile && styles.topBarContentMobile]}>
         {/* On mobile, show brand badge; on tablet/desktop, show full navigation tabs */}
         {isMobile ? (
           <View style={styles.mobileBrandRow}>
@@ -132,52 +142,60 @@ export default function TopNavBar() {
         )}
 
         {/* Global Utilities: Language, Search (X10) & Alerts (X11) */}
-        <View style={styles.utilitiesRow}>
+        <View style={[styles.utilitiesRow, isMobile && styles.utilitiesRowMobile]}>
           <LanguageSwitcher compact />
           <TouchableOpacity
-            style={styles.searchTrigger}
+            style={[styles.searchTrigger, isMobile && styles.utilityCompactBtn]}
             onPress={() => setSearchOverlayVisible(true)}
             activeOpacity={0.8}
             accessibilityLabel={tl('Search events, requests, providers')}
           >
             <Text style={styles.searchTriggerIcon}>🔍</Text>
-            <Text style={styles.searchTriggerPlaceholder}>{t('nav.search')}</Text>
-            <View style={styles.slashKeyBadge}>
-              <Text style={styles.slashKeyText}>/</Text>
-            </View>
+            {!isMobile && (
+              <>
+                <Text style={styles.searchTriggerPlaceholder}>{t('nav.search')}</Text>
+                <View style={styles.slashKeyBadge}>
+                  <Text style={styles.slashKeyText}>/</Text>
+                </View>
+              </>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.alertsTrigger}
+            style={[styles.alertsTrigger, isMobile && styles.utilityCompactBtn]}
             onPress={() => router.push('/(auth)/messages' as any)}
             activeOpacity={0.8}
             accessibilityLabel={tl('Messages')}
             testID="top-nav-messages-btn"
           >
             <Text style={styles.alertsIcon}>💬</Text>
-            <Text style={styles.alertsBadgeText}>{t('nav.messages')} (2)</Text>
+            <Text style={styles.alertsBadgeText}>
+              {isMobile ? '(2)' : `${t('nav.messages')} (2)`}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.alertsTrigger}
+            style={[styles.alertsTrigger, isMobile && styles.utilityCompactBtn]}
             onPress={() => router.push('/(auth)/notifications' as any)}
             activeOpacity={0.8}
             accessibilityLabel={tl('Notifications')}
             testID="top-nav-notifications-btn"
           >
             <Text style={styles.alertsIcon}>🔔</Text>
-            <Text style={styles.alertsBadgeText}>{t('nav.alerts')} (5)</Text>
+            <Text style={styles.alertsBadgeText}>
+              {isMobile ? '(5)' : `${t('nav.alerts')} (5)`}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.adminSwitchBtn}
+            style={[styles.adminSwitchBtn, isMobile && styles.utilityCompactBtn]}
             onPress={() => router.push('/(admin)/overview' as any)}
             activeOpacity={0.8}
             accessibilityLabel={tl('Admin Console')}
             testID="top-nav-admin-console-btn"
           >
             <Text style={styles.adminSwitchIcon}>⚙️</Text>
-            <Text style={styles.adminSwitchText}>{tl('Admin')}</Text>
+            {!isMobile && <Text style={styles.adminSwitchText}>{tl('Admin')}</Text>}
           </TouchableOpacity>
         </View>
       </View>
@@ -214,6 +232,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 12,
+  },
+  topBarContentMobile: {
+    gap: 8,
   },
   mobileBrandRow: {
     flexDirection: 'row',
@@ -281,6 +302,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flexWrap: 'wrap',
+    flexShrink: 1,
+  },
+  utilitiesRowMobile: {
+    gap: 6,
+    width: '100%',
+    justifyContent: 'flex-start',
+  },
+  utilityCompactBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    gap: 4,
   },
   searchTrigger: {
     flexDirection: 'row',

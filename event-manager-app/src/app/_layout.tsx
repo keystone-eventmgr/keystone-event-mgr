@@ -1,14 +1,13 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import DeviceModeSwitcher from '@/components/DeviceModeSwitcher';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   return (
-    <>
+    <SafeAreaProvider>
       <Stack screenOptions={{ headerShown: false }} />
-      <DeviceModeSwitcher />
-    </>
+    </SafeAreaProvider>
   );
 }

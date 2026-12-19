@@ -951,19 +951,21 @@ export default function CalendarScreen() {
         <View style={[styles.calendarLayoutWrapper, isTablet && styles.calendarTabletDualPane]}>
           <View style={[styles.calendarLeftPane, isTablet && styles.calendarLeftPaneTablet]}>
             {/* APPLE-INSPIRED MINI CALENDAR CARD (VISIBLE ACROSS ALL 5 CALENDAR OPTIONS) */}
-            <View style={styles.monthCard}>
+            <View style={[styles.monthCard, isMobile && styles.monthCardMobile]}>
         {/* Navigation Bar */}
-        <View style={styles.monthHeader}>
-          <Text style={styles.monthTitle}>{formatMonthYear(currentMonth)}</Text>
-          <View style={styles.monthControls}>
-            <TouchableOpacity style={styles.todayButton} onPress={handleJumpToday}>
-              <Text style={styles.todayButtonText}>{t('calendar.today')}</Text>
+        <View style={[styles.monthHeader, isMobile && styles.monthHeaderMobile]}>
+          <Text style={[styles.monthTitle, isMobile && styles.monthTitleMobile]} numberOfLines={1} adjustsFontSizeToFit>
+            {formatMonthYear(currentMonth)}
+          </Text>
+          <View style={[styles.monthControls, isMobile && styles.monthControlsMobile]}>
+            <TouchableOpacity style={[styles.todayButton, isMobile && styles.todayButtonMobile]} onPress={handleJumpToday}>
+              <Text style={[styles.todayButtonText, isMobile && styles.todayButtonTextMobile]}>{t('calendar.today')}</Text>
             </TouchableOpacity>
-            <Text style={styles.yearTitle}>{currentMonth.getFullYear()}</Text>
-            <TouchableOpacity style={styles.navArrow} onPress={handlePrevMonth} accessibilityLabel={tl('Previous month')}>
+            <Text style={[styles.yearTitle, isMobile && styles.yearTitleMobile]}>{currentMonth.getFullYear()}</Text>
+            <TouchableOpacity style={[styles.navArrow, isMobile && styles.navArrowMobile]} onPress={handlePrevMonth} accessibilityLabel={tl('Previous month')}>
               <Text style={styles.navArrowText}>‹</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.navArrow} onPress={handleNextMonth} accessibilityLabel={tl('Next month')}>
+            <TouchableOpacity style={[styles.navArrow, isMobile && styles.navArrowMobile]} onPress={handleNextMonth} accessibilityLabel={tl('Next month')}>
               <Text style={styles.navArrowText}>›</Text>
             </TouchableOpacity>
           </View>
@@ -2352,29 +2354,51 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 4,
   },
+  monthCardMobile: {
+    padding: 12,
+    borderRadius: 16,
+  },
   monthHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 20,
     paddingHorizontal: 8,
+  },
+  monthHeaderMobile: {
+    marginBottom: 12,
+    paddingHorizontal: 2,
+    gap: 6,
   },
   monthTitle: {
     fontSize: 28,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: -0.5,
+    flexShrink: 1,
+  },
+  monthTitleMobile: {
+    fontSize: 20,
   },
   monthControls: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    flexShrink: 0,
+  },
+  monthControlsMobile: {
+    gap: 6,
   },
   yearTitle: {
     fontSize: 18,
     fontWeight: '600',
     color: '#94A3B8',
     letterSpacing: 0.2,
+  },
+  yearTitleMobile: {
+    fontSize: 15,
   },
   todayButton: {
     backgroundColor: 'rgba(245, 166, 35, 0.15)',
@@ -2384,10 +2408,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(245, 166, 35, 0.3)',
   },
+  todayButtonMobile: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   todayButtonText: {
     color: '#F5A623',
     fontSize: 13,
     fontWeight: '600',
+  },
+  todayButtonTextMobile: {
+    fontSize: 12,
   },
   navArrow: {
     width: 32,
@@ -2396,6 +2427,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  navArrowMobile: {
+    width: 28,
+    height: 28,
   },
   navArrowText: {
     fontSize: 22,
@@ -2412,7 +2447,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   weekdayLabel: {
-    width: 48,
+    flex: 1,
     textAlign: 'center',
     fontSize: 14,
     fontWeight: '700',
@@ -2437,7 +2472,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 166, 35, 0.12)',
   },
   dayCell: {
-    width: 48,
+    flex: 1,
     height: 68,
     alignItems: 'center',
     justifyContent: 'flex-start',

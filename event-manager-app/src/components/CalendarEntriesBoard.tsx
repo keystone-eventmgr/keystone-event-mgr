@@ -3,7 +3,7 @@
  * Shared across Today, Week, Month, Full List, and Select From Date – To Date views.
  * Enforces strict view-only styling & disabled actions for past dates.
  */
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -39,7 +39,10 @@ interface CalendarEntriesBoardProps {
   onCreateWorkOrder: (date: Date) => void;
 }
 
-export function CalendarEntriesBoard({
+const INITIAL_VISIBLE_DAYS = 14;
+const LOAD_MORE_STEP = 14;
+
+export const CalendarEntriesBoard = React.memo(function CalendarEntriesBoard({
   viewMode,
   rangeStart,
   rangeEnd,
@@ -57,10 +60,31 @@ export function CalendarEntriesBoard({
 }: CalendarEntriesBoardProps) {
   const { t, tl, language } = useTranslation();
   const [selectedVerticalFilter, setSelectedVerticalFilter] = useState<string>('ALL');
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_DAYS);
 
-  const totalBooked = days.reduce((sum, d) => sum + d.bookings.length, 0);
-  const totalAvailable = days.reduce((sum, d) => sum + d.slots.length, 0);
-  const totalPending = days.reduce((sum, d) => sum + d.pendingRequests.length, 0);
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_DAYS);
+  }, [viewMode, rangeStart, rangeEnd, selectedVerticalFilter]);
+
+  const { totalBooked, totalAvailable, totalPending } = useMemo(() => {
+    let booked = 0;
+    let available = 0;
+    let pending = 0;
+    for (let i = 0; i < days.length; i++) {
+      booked += days[i].bookings.length;
+      available += days[i].slots.length;
+      pending += days[i].pendingRequests.length;
+    }
+    return { totalBooked: booked, totalAvailable: available, totalPending: pending };
+  }, [days]);
+
+  const activeVerticalDef = useMemo(() => {
+    if (selectedVerticalFilter === 'ALL') return null;
+    return CORE_SERVICE_VERTICALS.find((v) => v.label === selectedVerticalFilter) || null;
+  }, [selectedVerticalFilter]);
+
+  const visibleDays = useMemo(() => days.slice(0, visibleCount), [days, visibleCount]);
+  const remainingDaysCount = Math.max(0, days.length - visibleDays.length);
 
   const rangeLabel =
     viewMode === 'today'
@@ -162,7 +186,8 @@ export function CalendarEntriesBoard({
           </Text>
         </View>
       ) : (
-        days.map((day) => {
+        <>
+        {visibleDays.map((day) => {
           const isSelected =
             day.date.getFullYear() === selectedDate.getFullYear() &&
             day.date.getMonth() === selectedDate.getMonth() &&
@@ -174,23 +199,19 @@ export function CalendarEntriesBoard({
               : day.verticals.filter((v) => v.vertical === selectedVerticalFilter);
 
           const filteredBookings =
-            selectedVerticalFilter === 'ALL'
+            !activeVerticalDef
               ? day.bookings
               : day.bookings.filter((b) => {
-                  const vert = CORE_SERVICE_VERTICALS.find((v) => v.label === selectedVerticalFilter);
-                  if (!vert) return true;
                   const hay = `${b.partnerId} ${b.providerId}`.toLowerCase();
-                  return vert.keywords.some((kw) => hay.includes(kw));
+                  return activeVerticalDef.keywords.some((kw) => hay.includes(kw));
                 });
 
           const filteredRequests =
-            selectedVerticalFilter === 'ALL'
+            !activeVerticalDef
               ? [...day.incomingRequests, ...day.workOrders]
               : [...day.incomingRequests, ...day.workOrders].filter((r) => {
-                  const vert = CORE_SERVICE_VERTICALS.find((v) => v.label === selectedVerticalFilter);
-                  if (!vert) return true;
                   const hay = `${r.serviceName} ${r.category || ''} ${r.message}`.toLowerCase();
-                  return vert.keywords.some((kw) => hay.includes(kw));
+                  return activeVerticalDef.keywords.some((kw) => hay.includes(kw));
                 });
 
           return (
@@ -351,11 +372,24 @@ export function CalendarEntriesBoard({
               )}
             </View>
           );
-        })
+        })}
+        {remainingDaysCount > 0 && (
+          <TouchableOpacity
+            style={styles.loadMoreBtn}
+            onPress={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+          >
+            <Text style={styles.loadMoreBtnText}>
+              {tl('Load more days')} ({remainingDaysCount})
+            </Text>
+          </TouchableOpacity>
+        )}
+        </>
       )}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   boardContainer: {
@@ -363,6 +397,22 @@ const styles = StyleSheet.create({
     maxWidth: 960,
     alignSelf: 'center',
     gap: 12,
+  },
+  loadMoreBtn: {
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  loadMoreBtnText: {
+    color: '#F5A623',
+    fontSize: 14,
+    fontWeight: '700',
   },
   headerCard: {
     backgroundColor: '#FFFFFF',

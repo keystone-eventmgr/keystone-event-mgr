@@ -75,6 +75,11 @@ const VENDOR_PROVIDERS = [
   'CleanWrap Teardown & Evaluation',
 ];
 
+const toFastDateKey = (d: Date | string | number): string => {
+  const dt = d instanceof Date ? d : new Date(d);
+  return `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
+};
+
 const isSameDay = (d1: Date | string | number, d2: Date | string | number) => {
   const date1 = d1 instanceof Date ? d1 : new Date(d1);
   const date2 = d2 instanceof Date ? d2 : new Date(d2);
@@ -362,13 +367,70 @@ export default function CalendarScreen() {
     };
   }, []);
 
-  // Calendar Month Days Calculation
+  // Single O(N) date index for month grid cells to prevent JS-thread freezes on Android
+  const calendarDateIndex = useMemo(() => {
+    const bookedKeys = new Set<string>();
+    const slotKeys = new Set<string>();
+    const pendingKeys = new Set<string>();
+    const workOrderKeys = new Set<string>();
+
+    for (let i = 0; i < bookings.length; i++) {
+      const b = bookings[i];
+      if (b.status !== 'cancelled') bookedKeys.add(toFastDateKey(b.date));
+    }
+    for (let i = 0; i < slots.length; i++) {
+      slotKeys.add(toFastDateKey(slots[i].date));
+    }
+    for (let i = 0; i < requests.length; i++) {
+      const r = requests[i];
+      const key = toFastDateKey(r.date);
+      if (r.status === 'open') pendingKeys.add(key);
+      if (r.type === 'work_order') workOrderKeys.add(key);
+    }
+
+    return { bookedKeys, slotKeys, pendingKeys, workOrderKeys };
+  }, [bookings, slots, requests]);
+
+  // Calendar Month Days Calculation — O(42) Set lookups
   const calendarDays = useMemo(() => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
     const firstDayIndex = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const { bookedKeys, slotKeys, pendingKeys, workOrderKeys } = calendarDateIndex;
+
+    const pushDay = (
+      list: {
+        date: Date;
+        isCurrentMonth: boolean;
+        dayNumber: number;
+        hasAvailability: boolean;
+        hasBookings: boolean;
+        hasPendingRequests: boolean;
+        hasWorkOrders: boolean;
+        hasAppointments: boolean;
+      }[],
+      date: Date,
+      dayNumber: number,
+      isCurrentMonth: boolean
+    ) => {
+      const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      const hasBookings = bookedKeys.has(key);
+      const hasPendingRequests = pendingKeys.has(key);
+      const hasWorkOrders = workOrderKeys.has(key);
+      list.push({
+        date,
+        isCurrentMonth,
+        dayNumber,
+        hasAvailability: slotKeys.has(key),
+        hasBookings,
+        hasPendingRequests,
+        hasWorkOrders,
+        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
+      });
+    };
 
     const days: {
       date: Date;
@@ -384,61 +446,22 @@ export default function CalendarScreen() {
     // Leading days from previous month
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const day = daysInPrevMonth - i;
-      const date = new Date(year, month - 1, day);
-      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
-      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
-      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
-      days.push({
-        date,
-        isCurrentMonth: false,
-        dayNumber: day,
-        hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings,
-        hasPendingRequests,
-        hasWorkOrders,
-        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
-      });
+      pushDay(days, new Date(year, month - 1, day), day, false);
     }
 
     // Current month days
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(year, month, day);
-      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
-      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
-      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
-      days.push({
-        date,
-        isCurrentMonth: true,
-        dayNumber: day,
-        hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings,
-        hasPendingRequests,
-        hasWorkOrders,
-        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
-      });
+      pushDay(days, new Date(year, month, day), day, true);
     }
 
     // Trailing days to fill grid
     const remainingCells = (7 - (days.length % 7)) % 7;
     for (let day = 1; day <= remainingCells; day++) {
-      const date = new Date(year, month + 1, day);
-      const hasBookings = bookings.some(b => isSameDay(b.date, date) && b.status !== 'cancelled');
-      const hasPendingRequests = requests.some(r => isSameDay(r.date, date) && r.status === 'open');
-      const hasWorkOrders = requests.some(r => isSameDay(r.date, date) && r.type === 'work_order');
-      days.push({
-        date,
-        isCurrentMonth: false,
-        dayNumber: day,
-        hasAvailability: slots.some(s => isSameDay(s.date, date)),
-        hasBookings,
-        hasPendingRequests,
-        hasWorkOrders,
-        hasAppointments: hasBookings || hasPendingRequests || hasWorkOrders,
-      });
+      pushDay(days, new Date(year, month + 1, day), day, false);
     }
 
     return days;
-  }, [currentMonth, slots, bookings, requests]);
+  }, [currentMonth, calendarDateIndex]);
 
   // Group calendarDays into 7-day week rows so Week mode can highlight the active week with a box
   const calendarWeeks = useMemo(() => {
@@ -915,6 +938,8 @@ export default function CalendarScreen() {
         ref={scrollViewRef}
         style={styles.container}
         contentContainerStyle={[styles.contentContainer, isMobile && { paddingBottom: 90 }]}
+        keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={Platform.OS === 'android'}
       >
         {/* WIREFRAME R1 / X1 TOP CONFLICT ALERT BANNER */}
         {primaryTab === 'calendar' && topConflict && !topConflict.resolved && (
@@ -1040,7 +1065,7 @@ export default function CalendarScreen() {
                       : {};
 
                   return (
-                    <View key={`${weekIdx}-${index}`} {...webContextProps}>
+                    <View key={`${weekIdx}-${index}`} style={styles.dayCellWrapper} {...webContextProps}>
                     <TouchableOpacity
                       style={[
                         styles.dayCell,
@@ -2470,6 +2495,9 @@ const styles = StyleSheet.create({
   weekRowHighlightedBox: {
     borderColor: '#F5A623',
     backgroundColor: 'rgba(245, 166, 35, 0.12)',
+  },
+  dayCellWrapper: {
+    flex: 1,
   },
   dayCell: {
     flex: 1,

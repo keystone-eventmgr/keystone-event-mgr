@@ -263,9 +263,81 @@ export function buildDayEntriesSummary(
   };
 }
 
+function indexItemsByDateKey<T extends { date: Date | string | number }>(
+  items: T[],
+  predicate?: (item: T) => boolean
+): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (predicate && !predicate(item)) continue;
+    const key = toDateKey(item.date);
+    const bucket = map.get(key);
+    if (bucket) {
+      bucket.push(item);
+    } else {
+      map.set(key, [item]);
+    }
+  }
+  return map;
+}
+
+function buildDaySummaryFromBuckets(
+  date: Date,
+  dateKey: string,
+  dayBookings: Booking[],
+  daySlots: AvailabilitySlot[],
+  dayRequests: ServiceRequest[],
+  dayConflicts: ConflictRecord[],
+  today: Date,
+  todayKey: string,
+  todayTime: number
+): DayEntriesSummary {
+  const target = normalizeDateStart(date);
+  const incomingRequests = dayRequests.filter((r) => r.type !== 'work_order');
+  const workOrders = dayRequests.filter((r) => r.type === 'work_order');
+  const pendingRequests = dayRequests.filter((r) => r.status === 'open');
+
+  // Precompute lowercase searchable text once per item instead of per vertical.
+  const bookingTexts = dayBookings.map((b) => `${b.partnerId} ${b.providerId}`.toLowerCase());
+  const pendingTexts = pendingRequests.map((r) => `${r.serviceName} ${r.category || ''} ${r.message}`.toLowerCase());
+
+  const verticals: VerticalBreakdownItem[] = CORE_SERVICE_VERTICALS.map((v) => {
+    let bookedCount = 0;
+    for (let i = 0; i < bookingTexts.length; i++) {
+      if (v.keywords.some((kw) => bookingTexts[i].includes(kw))) bookedCount++;
+    }
+    let pendingCount = 0;
+    for (let i = 0; i < pendingTexts.length; i++) {
+      if (v.keywords.some((kw) => pendingTexts[i].includes(kw))) pendingCount++;
+    }
+    return {
+      vertical: v.label,
+      icon: v.icon,
+      bookedCount,
+      availableCount: daySlots.length,
+      pendingCount,
+    };
+  });
+
+  return {
+    date: target,
+    dateKey,
+    isPast: target.getTime() < todayTime,
+    isToday: dateKey === todayKey,
+    bookings: dayBookings,
+    slots: daySlots,
+    incomingRequests,
+    workOrders,
+    pendingRequests,
+    conflicts: dayConflicts,
+    verticals,
+  };
+}
+
 /**
  * Generates an ordered list of DayEntriesSummary for a date range [start, end] inclusive.
- * For Full List or large ranges, if `onlyWithEntries` is true, returns only days that have bookings, slots, requests, or conflicts.
+ * Indexes all records in O(N) once so multi-month / full-list views never freeze mobile JS threads.
  */
 export function buildRangeEntries(
   start: Date,
@@ -278,46 +350,70 @@ export function buildRangeEntries(
 ): DayEntriesSummary[] {
   const s = normalizeDateStart(start);
   const e = normalizeDateStart(end);
+  const today = getSystemToday();
+  const todayKey = toDateKey(today);
+  const todayTime = today.getTime();
   const results: DayEntriesSummary[] = [];
 
+  // Single O(N) pass to bucket all records by YYYY-MM-DD key
+  const bookingsMap = indexItemsByDateKey(bookings, (b) => b.status !== 'cancelled');
+  const slotsMap = indexItemsByDateKey(slots);
+  const requestsMap = indexItemsByDateKey(requests);
+  const conflictsMap = indexItemsByDateKey(conflicts, (c) => !c.resolved);
+
+  const pushIfIncluded = (d: Date, key: string) => {
+    const dayBookings = bookingsMap.get(key) || [];
+    const daySlots = slotsMap.get(key) || [];
+    const dayRequests = requestsMap.get(key) || [];
+    const dayConflicts = conflictsMap.get(key) || [];
+    if (
+      options.onlyWithEntries &&
+      dayBookings.length === 0 &&
+      daySlots.length === 0 &&
+      dayRequests.length === 0 &&
+      dayConflicts.length === 0
+    ) {
+      return;
+    }
+    results.push(
+      buildDaySummaryFromBuckets(
+        d,
+        key,
+        dayBookings,
+        daySlots,
+        dayRequests,
+        dayConflicts,
+        today,
+        todayKey,
+        todayTime
+      )
+    );
+  };
+
   if (options.includePastInFullList) {
-    // Collect all unique dates from bookings/slots/requests that are before `s`
-    const allDates = new Map<string, Date>();
-    [...bookings, ...slots, ...requests].forEach((item) => {
-      const d = normalizeDateStart(item.date);
-      if (d.getTime() < s.getTime()) {
-        allDates.set(toDateKey(d), d);
-      }
-    });
-    const sortedPast = Array.from(allDates.values()).sort((a, b) => a.getTime() - b.getTime());
-    sortedPast.forEach((d) => {
-      const summary = buildDayEntriesSummary(d, bookings, slots, requests, conflicts);
-      if (
-        !options.onlyWithEntries ||
-        summary.bookings.length > 0 ||
-        summary.slots.length > 0 ||
-        summary.incomingRequests.length > 0 ||
-        summary.workOrders.length > 0
-      ) {
-        results.push(summary);
-      }
-    });
+    const startTime = s.getTime();
+    const pastKeys = new Map<string, Date>();
+    const collectPast = (map: Map<string, { date: Date | string | number }[]>) => {
+      map.forEach((_, key) => {
+        if (pastKeys.has(key)) return;
+        const [y, m, d] = key.split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        if (dt.getTime() < startTime) pastKeys.set(key, dt);
+      });
+    };
+    collectPast(bookingsMap);
+    collectPast(slotsMap);
+    collectPast(requestsMap);
+    const sortedPast = Array.from(pastKeys.entries()).sort((a, b) => a[1].getTime() - b[1].getTime());
+    for (let i = 0; i < sortedPast.length; i++) {
+      pushIfIncluded(sortedPast[i][1], sortedPast[i][0]);
+    }
   }
 
   const cursor = new Date(s);
   let guard = 0;
   while (cursor.getTime() <= e.getTime() && guard < 1096) {
-    const summary = buildDayEntriesSummary(cursor, bookings, slots, requests, conflicts);
-    if (
-      !options.onlyWithEntries ||
-      summary.bookings.length > 0 ||
-      summary.slots.length > 0 ||
-      summary.incomingRequests.length > 0 ||
-      summary.workOrders.length > 0 ||
-      summary.conflicts.length > 0
-    ) {
-      results.push(summary);
-    }
+    pushIfIncluded(new Date(cursor), toDateKey(cursor));
     cursor.setDate(cursor.getDate() + 1);
     guard++;
   }
